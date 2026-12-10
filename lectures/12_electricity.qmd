@@ -1,0 +1,258 @@
+---
+title: "Week 12: Case Study 3 – Electricity Consumption in Türkiye"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import matplotlib.pyplot as plt
+import numpy as np
+import polars as pl
+import seaborn as sns
+
+pl.Config.set_tbl_rows(20);
+```
+
+# The questions and the data
+
+## Questions
+
+1. How has electricity consumption developed since 2016?
+2. What does the seasonal pattern look like?
+3. Does consumption move with industrial production?
+
+## The data
+
+| File | Content | Frequency |
+|------|---------|-----------|
+| `evds_electricity_weekly.csv` | production, imports, exports, consumption (MWh); since February 2026 also renewable and non-renewable production, storage | weekly totals, 2016– |
+| `evds_ipi.csv` | industrial production index, seasonally and calendar adjusted | monthly |
+| `evds_meta.csv` | names, units, sources | |
+
+```{python}
+meta = pl.read_csv("../data/evds_meta.csv")
+meta.filter(pl.col("FILE") == "evds_electricity_weekly.csv").select(
+    "SERIE_CODE", "SERIE_NAME_ENG", "FREQUENCY_STR", "DEFAULT_AGG_METHOD_STR", "START_DATE", "END_DATE")
+```
+
+- The series are published **daily** by the Turkish Electricity Transmission Corporation (TEİAŞ). The weekly totals were computed by EVDS on download (`frequency=3`, `aggregation="sum"`); the default aggregation would have been the mean.
+
+# Cleaning
+
+## Read, rename, parse
+
+```{python}
+names = {"Tarih": "date", "YEARWEEK": "yearweek",
+         "TP_ELEKTUKETIM_URT": "production", "TP_ELEKTUKETIM_URTYMZ": "nonrenewable",
+         "TP_ELEKTUKETIM_URTYB": "renewable", "TP_ELEKTUKETIM_DEPODJ": "storage_out",
+         "TP_ELEKTUKETIM_DEPOSJ": "storage_in", "TP_ELEKTUKETIM_ITH": "imports",
+         "TP_ELEKTUKETIM_IHR": "exports", "TP_ELEKTUKETIM_TKT1": "consumption"}
+el = (
+    pl.read_csv("../data/evds_electricity_weekly.csv", infer_schema_length=0)
+    .drop("UNIXTIME")
+    .rename(names)
+    .with_columns(pl.col("date").str.to_date("%d-%m-%Y"),
+                  pl.all().exclude("date", "yearweek").cast(pl.Float64) / 1e6)   # MWh -> TWh
+)
+el.select("date", "yearweek", "production", "imports", "exports", "consumption").head(3)
+```
+
+## What is a week here?
+
+```{python}
+print(el["date"].dt.weekday().unique().to_list())           # 1 = Monday ... 7 = Sunday
+print(el.select(pl.col("date").diff().dt.total_days().unique().alias("days")).drop_nulls())
+```
+
+- Every date is a Friday, seven days apart. But is the Friday the **last** day of the week or the first?
+- Look at the first and the last weeks:
+
+```{python}
+pl.concat([el.head(2), el.tail(2)]).select("date", "consumption")
+```
+
+- A normal week is about 5–7 TWh. The first week (Friday 1 January 2016) has about 0.65 TWh: **one day**. The data start on 1 January, so the week must end on that Friday: weeks run from **Saturday to Friday** and carry the date of the Friday.
+- The last week (Friday 11 December 2026) has about 2 TWh: two days. The data end on Sunday 6 December (see `END_DATE`), so the week contains Saturday and Sunday only.
+- Partial weeks must not be compared with full ones.
+
+## Days in each week
+
+```{python}
+first_day = pl.date(2016, 1, 1)
+last_day = pl.date(2026, 12, 6)
+el = el.with_columns(
+    start=pl.max_horizontal(pl.col("date") - pl.duration(days=6), first_day),
+    end=pl.min_horizontal(pl.col("date"), last_day),
+).with_columns(days=(pl.col("end") - pl.col("start")).dt.total_days() + 1)
+el["days"].value_counts().sort("days")
+```
+
+## An identity as a check
+
+- What is produced or imported is consumed or exported:
+$$
+\text{production} + \text{imports} - \text{exports} = \text{consumption}.
+$$
+
+```{python}
+el.select(
+    (100 * (pl.col("production") + pl.col("imports") - pl.col("exports") - pl.col("consumption"))
+     / pl.col("consumption")).abs().max().alias("max_gap_%")
+)
+```
+
+- The identity holds up to rounding in every week.
+
+## New series start in the middle of a week
+
+```{python}
+el.filter(pl.col("renewable").is_not_null()).select(
+    "date", "production", pl.col("renewable") + pl.col("nonrenewable")).head(3)
+```
+
+- Renewable and non-renewable production start on 1 February 2026, a Sunday. The week ending on Friday 6 February has 7 days of total production but only 6 days of the two parts: their sum is about 6/7 of the total. A new series can start inside a week too.
+
+# From weeks to months and years
+
+## The problem
+
+- A week does not belong to one month: the week ending on Friday 6 February 2026 has one day in January.
+- Two ways to aggregate:
+  1. **by label**: give the whole week to the month of its Friday (simple, wrong at the edges);
+  2. **by day**: split each week into its days, give each day $1/\text{days}$ of the week, then sum the days of each month. This assumes that consumption is the same on every day of a week.
+
+## Splitting weeks into days
+
+```{python}
+daily = (
+    el.select("start", "end", "days", "consumption", "production", "imports", "exports")
+    .with_columns(day=pl.date_ranges("start", "end", interval="1d"))
+    .explode("day")
+    .with_columns(pl.col("consumption", "production", "imports", "exports") / pl.col("days"))
+    .select("day", "consumption", "production", "imports", "exports")
+)
+print(daily.height, daily["day"].min(), daily["day"].max(), daily["day"].is_duplicated().sum())
+```
+
+- `pl.date_ranges` creates the list of days of each week; `explode` turns the list into rows.
+- Check: one row per calendar day, no gaps, no duplicates. The total is unchanged:
+
+```{python}
+print(round(daily["consumption"].sum(), 6), round(el["consumption"].sum(), 6))
+```
+
+## The two methods compared
+
+```{python}
+by_label = el.group_by(pl.col("date").dt.year().alias("year")).agg(pl.col("consumption").sum().alias("by_label"))
+by_day = daily.group_by(pl.col("day").dt.year().alias("year")).agg(pl.col("consumption").sum().alias("by_day"))
+(
+    by_label.join(by_day, on="year").sort("year")
+    .with_columns(diff_pct=100 * (pl.col("by_label") / pl.col("by_day") - 1))
+)
+```
+
+- By label, a year gets 52 or 53 weeks: up to a week more or less than its 365 days. By day, every year gets its days. 2026 is incomplete in both.
+
+## Monthly consumption
+
+```{python}
+monthly = (
+    daily.group_by(pl.col("day").dt.truncate("1mo").alias("month"))
+    .agg(pl.col("consumption").sum(), pl.len().alias("days"))
+    .sort("month")
+    .with_columns(per_day=pl.col("consumption") / pl.col("days"))
+)
+monthly.tail(3)
+```
+
+- Months have 28–31 days: compare **consumption per day**, not monthly totals.
+- December 2026 has 6 days: drop it from monthly comparisons.
+
+# From data to information
+
+## Weekly consumption and its trend
+
+```{python}
+full = el.filter(pl.col("days") == 7)
+full = full.with_columns(trend=pl.col("consumption").rolling_mean(52, center=True))
+fig, ax = plt.subplots(figsize=(9, 3.8))
+ax.plot(full["date"], full["consumption"], color="lightgrey", label="weekly (full weeks)")
+ax.plot(full["date"], full["trend"], color="tab:blue", label="52-week centered mean")
+ax.set_ylabel("Consumption (TWh per week)")
+ax.legend(frameon=False)
+fig.text(0.01, -0.02, "Source: CBRT EVDS (TEİAŞ).", fontsize=8)
+plt.show()
+```
+
+- The grey line moves around the trend in a regular yearly pattern; sharp one-week drops stand out.
+
+## The seasonal pattern
+
+```{python}
+m = monthly.filter(pl.col("days") >= 28).with_columns(
+    year=pl.col("month").dt.year(), mon=pl.col("month").dt.month())
+h = m.pivot(on="year", index="mon", values="per_day").sort("mon")
+fig, ax = plt.subplots(figsize=(9, 4))
+sns.heatmap(h.drop("mon").to_numpy() * 1000, cmap="viridis", annot=True, fmt=".0f",
+            xticklabels=h.columns[1:], yticklabels=h["mon"].to_list(),
+            cbar_kws={"label": "GWh per day"}, ax=ax)
+ax.set_xlabel("Year")
+ax.set_ylabel("Month")
+plt.show()
+```
+
+- Read down a column: within a year, which months have the highest daily consumption? Read along a row: how does the same month change over the years?
+
+## Growth over 12 months
+
+```{python}
+g = monthly.filter(pl.col("days") >= 28).with_columns(
+    yoy=100 * pl.col("per_day").pct_change(12))
+fig, ax = plt.subplots(figsize=(9, 3.5))
+ax.bar(g["month"], g["yoy"], width=25, color=np.where(g["yoy"] >= 0, "tab:blue", "tab:red"))
+ax.axhline(0, color="black", linewidth=0.8)
+ax.set_ylabel("Consumption per day,\nchange over 12 months (%)")
+plt.show()
+```
+
+- Comparing a month with the same month a year earlier removes most of the seasonal pattern.
+
+## Electricity and industry
+
+```{python}
+ipi = (
+    pl.read_csv("../data/evds_ipi.csv", infer_schema_length=0)
+    .select((pl.col("Tarih") + "-1").str.to_date("%Y-%m-%d").alias("month"),
+            pl.col("TP_TSANAYMT2021_BCD").cast(pl.Float64).alias("ipi"))
+)
+yr = (
+    m.join(ipi, on="month", how="inner")
+    .group_by("year").agg(pl.col("per_day").mean(), pl.col("ipi").mean(), pl.len().alias("months"))
+    .filter(pl.col("months") == 12)
+    .sort("year")
+    .with_columns(el_gr=100 * pl.col("per_day").pct_change(), ipi_gr=100 * pl.col("ipi").pct_change())
+    .drop_nulls("el_gr")
+)
+fig, ax = plt.subplots(figsize=(6, 4.5))
+ax.scatter(yr["ipi_gr"], yr["el_gr"])
+for row in yr.iter_rows(named=True):
+    ax.annotate(str(row["year"]), (row["ipi_gr"], row["el_gr"]), xytext=(4, 2), textcoords="offset points", fontsize=8)
+ax.axhline(0, color="grey", linewidth=0.8)
+ax.axvline(0, color="grey", linewidth=0.8)
+ax.set_xlabel("Industrial production, annual change (%)")
+ax.set_ylabel("Electricity consumption per day,\nannual change (%)")
+plt.show()
+print("correlation:", round(yr.select(pl.corr("ipi_gr", "el_gr")).item(), 2), "over", yr.height, "years")
+```
+
+- Only complete years with both series. With so few points, the correlation is a description, not evidence.
+- The industrial production index is seasonally and calendar adjusted; for annual averages this matters little.
+
+# Summary
+
+- Find out what a period means before aggregating: here, Saturday–Friday weeks dated by the Friday. Partial weeks at both ends, and where a series starts.
+- Check accounting identities: production + imports − exports = consumption.
+- Weeks do not fit into months or years: split them into days (`date_ranges` + `explode`) and state the assumption.
+- Compare per day; compare a month with the same month a year earlier; keep incomplete periods out.

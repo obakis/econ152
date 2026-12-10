@@ -1,0 +1,256 @@
+---
+title: "Week 9: Data Collection from National and International Institutions"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import os
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import polars as pl
+
+pl.Config.set_tbl_rows(20);
+```
+
+# Where the data come from
+
+## Institutions and their portals
+
+| Institution | Portal | Access |
+|-------------|--------|--------|
+| TurkStat (TÜİK) | <https://www.tuik.gov.tr> | tables to download (Excel) |
+| Central Bank (CBRT), EVDS | <https://evds3.tcmb.gov.tr/anasayfa> | download and API |
+| World Bank Open Data | <https://data.worldbank.org> | download and API |
+| Eurostat | <https://ec.europa.eu/eurostat/web/main/data/database> | download and API |
+| OECD Data Explorer | <https://www.oecd.org/en/data.html> | download and API |
+
+- **Download**: you click, choose the series, get a file. Fine once; hard to repeat exactly.
+- **API** (application programming interface): you ask for the data with a program. The request is written down in your code, so you (and anyone else) can repeat it and update it next month.
+- This week: the CBRT's EVDS and its API.
+
+## What is in EVDS
+
+```{python}
+groups = pl.read_csv("../data/evds_groups.csv", infer_schema_length=0)
+print(groups.height, "data groups")
+(
+    groups.filter(pl.col("DATAGROUP_NAME_ENG").str.contains("Consumer Price Index"))
+    .select("DATAGROUP_CODE", "DATAGROUP_NAME_ENG", "FREQUENCY_STR", "START_DATE")
+)
+```
+
+- EVDS is organized as **main category → data group → series**. Every series has a code, such as `TP.TUKFIY2025.GENEL` (CPI, general index).
+- The table above comes from the EVDS catalog, downloaded with the API (`data/_fetch/evds_catalog.py`).
+- Many groups are marked "(Archive)": an old base year or a discontinued series. Use the current one unless you need the old one.
+
+# The EVDS API
+
+## The API key
+
+- EVDS requires an account. The key is under *My Profile → Copy API Key*.
+- The key identifies **you**. It never goes into a notebook, a report or a GitHub repository.
+- Keep it in an environment variable, set for the current terminal only:
+
+```powershell
+$env:EVDS_API_KEY = "your key"     # PowerShell (Windows)
+```
+
+```bash
+export EVDS_API_KEY="your key"     # macOS, Linux
+```
+
+- In Python, read it from the environment:
+
+```{python}
+#| eval: false
+key = os.environ["EVDS_API_KEY"]
+```
+
+- Google Colab: store it under *Secrets* (key icon on the left) and read it with `from google.colab import userdata; key = userdata.get("EVDS_API_KEY")`.
+
+## A request is a URL
+
+- The API answers a web address with parameters. The key is sent in the request **header**, not in the address:
+
+```{python}
+#| eval: false
+import requests
+
+url = "https://evds3.tcmb.gov.tr/igmevdsms-dis/"
+params = "series=TP.DK.USD.A.YTL-TP.DK.EUR.A.YTL&startDate=01-01-2024&endDate=31-12-2024&type=json"
+response = requests.get(url + params, headers={"key": key})
+print(response.status_code)          # 200 = OK
+data = response.json()["items"]      # list of dictionaries, one per date
+```
+
+- Several series are joined with `-`; dates are written `dd-mm-yyyy`; `type=json` asks for JSON.
+- The answer is JSON: a list of records, one per date, each with the date and one entry per series.
+
+## The `evds` package
+
+- The package writes the URL for you:
+
+```{python}
+#| eval: false
+from evds import evdsAPI
+
+evds = evdsAPI(os.environ["EVDS_API_KEY"], lang="ENG")
+evds.main_categories                          # main categories
+evds.get_sub_categories(2)                    # data groups of main category 2
+evds.get_series("bie_dkdovytl")               # series of a data group
+rows = evds.get_data(["TP.DK.USD.A.YTL", "TP.DK.EUR.A.YTL"],
+                     startdate="01-01-2000", enddate="01-12-2026",
+                     frequency=5, aggregation_types="avg", raw=True)
+fx = pl.DataFrame(rows)
+```
+
+- `raw=True` returns the JSON records; `pl.DataFrame` turns them into a polars DataFrame. Without it the package returns a pandas DataFrame.
+
+## Options of `get_data`
+
+| Parameter | Meaning | Values |
+|-----------|---------|--------|
+| `frequency` | frequency of the result | 1 daily, 2 workday, 3 weekly, 4 twice a month, 5 monthly, 6 quarterly, 7 semiannual, 8 annual |
+| `aggregation_types` | how to aggregate to a lower frequency | `avg`, `min`, `max`, `first`, `last`, `sum` |
+| `formulas` | transformation computed by EVDS | 1 % change, 2 difference, 3 annual % change, 4 annual difference, ... |
+
+- Each series has a **default** aggregation. For the exchange rate it is the average; for electricity consumption (MWh per day) it is also the average, so a monthly value would be the average **day**. For a monthly total you must ask for `sum`.
+- Prefer to download levels and compute changes yourself: you then know exactly what was computed.
+
+## Limits
+
+- One request returns **at most 1000 observations** per series. Daily data since 2016 are about 4000 days: ask for a lower frequency, or split the period into several requests.
+- Be polite: a short pause (`time.sleep(0.3)`) between requests.
+
+# Download once, then work with the file
+
+## Save what the API returns
+
+- The course data were downloaded once with `data/_fetch/evds_download.py` and saved **as delivered**: every column as text.
+- Your notebook should not call the API every time it runs: the data change (revisions, new months), the key may not be available, the server may be down.
+- Pattern: download if the file does not exist, otherwise read the file.
+
+```{python}
+#| eval: false
+path = Path("data/evds_fx_monthly.csv")
+if not path.exists():
+    rows = evds.get_data(["TP.DK.USD.A.YTL", "TP.DK.EUR.A.YTL"], startdate="01-01-2000",
+                         enddate="01-12-2026", frequency=5, aggregation_types="avg", raw=True)
+    pl.DataFrame(rows).write_csv(path)
+fx_raw = pl.read_csv(path, infer_schema_length=0)
+```
+
+- Write down the download date: EVDS series are revised.
+
+# Cleaning the API output
+
+## What we got
+
+```{python}
+fx_raw = pl.read_csv("../data/evds_fx_monthly.csv", infer_schema_length=0)
+print(fx_raw.shape)
+fx_raw.head(3)
+```
+
+- `Tarih`: the date as text, `year-month` without a leading zero (`2000-1`).
+- Series codes as column names, with `_` instead of `.`.
+- `UNIXTIME`: the date once more, as seconds since 1970. We do not need it.
+
+## Names from the metadata
+
+```{python}
+meta = pl.read_csv("../data/evds_meta.csv")
+(
+    meta.filter(pl.col("FILE") == "evds_fx_monthly.csv")
+    .select("SERIE_CODE", "SERIE_NAME_ENG", "FREQUENCY_STR", "DEFAULT_AGG_METHOD_STR")
+)
+```
+
+- The series are published daily (`GÜNLÜK`); the file has monthly averages because we asked EVDS for `frequency=5`, `avg`.
+
+## Dates
+
+```{python}
+#| error: true
+fx_raw.select(pl.col("Tarih").str.to_date("%Y-%m"))
+```
+
+- `%Y-%m` does not read `2000-1`: a date needs a day, and the month has no leading zero. Add the day and use `%Y-%m-%d`:
+
+```{python}
+fx = (
+    fx_raw.drop("UNIXTIME")
+    .rename({"Tarih": "date", "TP_DK_USD_A_YTL": "usd", "TP_DK_EUR_A_YTL": "eur"})
+    .with_columns(
+        (pl.col("date") + "-1").str.to_date("%Y-%m-%d"),
+        pl.col("usd", "eur").cast(pl.Float64),
+    )
+)
+fx.head(3)
+```
+
+- Weekly and daily EVDS files write dates as `dd-mm-yyyy`: `str.to_date("%d-%m-%Y")`.
+
+## Checks
+
+```{python}
+print(fx.null_count())
+print(fx.select(pl.col("date").diff().dt.total_days().unique().sort()))
+print(fx["date"].min(), fx["date"].max())
+```
+
+- No missing values; consecutive dates are 28–31 days apart: every month is there once.
+- The last month may be incomplete: its average covers only the days published so far.
+
+# From data to information
+
+## Levels on a log scale
+
+```{python}
+fig, ax = plt.subplots(figsize=(8, 3.5))
+ax.plot(fx["date"], fx["usd"], label="US dollar")
+ax.plot(fx["date"], fx["eur"], label="Euro")
+ax.set_yscale("log")
+ax.set_ylabel("TRY per unit (log scale)")
+ax.legend(frameon=False)
+fig.text(0.01, -0.02, "Source: CBRT EVDS, buying rates, monthly averages.", fontsize=8)
+plt.show()
+```
+
+## Annual change
+
+```{python}
+fx = fx.sort("date").with_columns(
+    usd_yoy=100 * pl.col("usd").pct_change(12),
+)
+fig, ax = plt.subplots(figsize=(8, 3.5))
+ax.plot(fx["date"], fx["usd_yoy"])
+ax.axhline(0, color="black", linewidth=0.8)
+ax.set_ylabel("Change over 12 months (%)")
+ax.set_title("TRY per US dollar")
+plt.show()
+```
+
+## A table by year
+
+```{python}
+(
+    fx.group_by(pl.col("date").dt.year().alias("year"))
+    .agg(pl.col("usd").mean().round(2).alias("usd_mean"),
+         pl.len().alias("months"))
+    .sort("year")
+    .tail(6)
+)
+```
+
+- Keep the number of months: an annual mean over fewer than 12 months is not comparable with the others. And check the last month: December 2026 is counted, but it covers only the days published when the file was downloaded.
+
+# Summary
+
+- An API request is a URL with parameters; the key goes in the header and stays in an environment variable.
+- Read the catalog (main category → data group → series) and the metadata (unit, frequency, default aggregation) before you download.
+- Download once, save as delivered, record the date; clean in your notebook.
+- EVDS output: dates as text, codes as column names, numbers as text. Parse, rename, cast, check.

@@ -1,0 +1,100 @@
+================================================================================
+CHOOSING AN EDITOR: GOOGLE COLAB vs. POSITRON vs. VS CODE
+================================================================================
+
+1. WHICH ONE SHOULD I CHOOSE?
+--------------------------------------------------------------------------------
+For the weekly lectures, the Python code we write, the analyses and the
+figures, all three environments give the same results. They all use the same
+Python libraries (polars, matplotlib, seaborn, statsmodels, etc.); package
+versions may differ, so very small differences in output are possible.
+
+However, the midterm and final project reports are prepared with Jupyter or
+Quarto, so choose knowing the pros and cons of the three options:
+
+- Setting up from scratch on your own computer -> POSITRON + UV (Recommended)
+- VS Code already installed on your computer -> VS CODE + UV (keep your setup
+  and only add Quarto and the extensions)
+- Slow computer, installation problems, or a tablet/other device
+  -> GOOGLE COLAB
+- School computers (because of the security policy) -> GOOGLE COLAB
+
+
+2. COMPARISON TABLE
+--------------------------------------------------------------------------------
+Feature            Positron + uv          VS Code + uv           Google Colab
+--------------------------------------------------------------------------------
+Installation       Python, uv, Positron   uv, Quarto CLI and     No installation;
+                   and Quarto.            extensions.            runs in the browser.
+
+Internet           Works offline after    Works offline after    Needs a permanent
+connection         installation.          installation.          internet connection.
+
+Reading files      Excel/CSV files in     Excel/CSV files in     Uploaded files are
+and data           the local folder are   the local folder are   deleted when the
+                   read directly.         read directly.         session ends.
+
+Saving work        Files stay on your     Files stay on your     Must be saved to
+                   computer.              computer.              Google Drive or
+                                                                 GitHub by hand.
+
+Reports/project    Quarto built in. HTML, Quarto CLI + the VS    Quarto is not built
+(Quarto)           PDF and Word with one  Code Quarto extension  in. A local install
+                   click.                 must be installed.     is needed to render
+                                                                 reports.
+
+
+3. DAILY WORKFLOW AND PACKAGE INSTALLATION
+--------------------------------------------------------------------------------
+The course materials use the standard `pyproject.toml` file.
+
+* Positron + uv:
+  Run `uv sync` in the terminal in the course folder. All course packages are
+  installed automatically.
+
+* VS Code + uv:
+  Students who already have VS Code do not need a new editor (Positron is built
+  on VS Code). To see the "Preview" button for `.qmd` files and to render
+  reports, complete these 3 steps:
+  1. Quarto CLI: download and install Quarto from quarto.org
+     (notes_setup.txt already does this).
+  2. VS Code extensions: install these 3 extensions from the Extensions tab
+     (Ctrl+Shift+X):
+     - Python (Microsoft)
+     - Jupyter (Microsoft)
+     - Quarto (Quarto; required for the Preview button and render commands)
+  3. Packages: run `uv sync` in the terminal in the course folder and choose
+     the `.venv` environment as the Python interpreter in VS Code.
+
+* Google Colab:
+  Colab does not create a `.venv`; packages are installed directly into the
+  cloud session. In the first cell of a new Colab notebook run
+    !wget -q https://obakis.github.io/econ152/pyproject.toml
+    !pip install .
+  or, with uv:
+    !pip install uv && uv pip install --system -r pyproject.toml
+  If wget does not work, write the contents of the course `pyproject.toml`
+  with `%%writefile pyproject.toml` and then run `!pip install .`.
+
+
+4. PREPARING REPORTS
+--------------------------------------------------------------------------------
+During the semester you can write your code in Google Colab as `.ipynb`
+(Jupyter Notebook) files without problems. But to prepare the project report
+and to produce HTML / PDF / DOCX output:
+- Positron and VS Code users do this directly on their own computers.
+- Students who used Colab all semester install Quarto on their own computer
+  for the report and turn the `.ipynb` file downloaded from Colab into a
+  report with `quarto render file_name.ipynb`.
+- For PDF output: whichever editor you choose, run `quarto install tinytex`
+  once in the terminal so that Quarto can produce PDF (not needed for HTML or
+  Word output).
+
+
+5. ADVICE
+--------------------------------------------------------------------------------
+If possible, use Positron + uv (or your existing VS Code setup) from the first
+week; you will not need to switch at the end of the semester. If you hit a
+technical problem during installation, start the course with Google Colab
+without losing time; you will be able to follow the course fully.
+================================================================================

@@ -1,0 +1,238 @@
+DAILY WORKFLOW: JUPYTERLAB, POSITRON, COLAB AND QUARTO
+The installations in notes_setup.txt are assumed to be done.
+
+PATHS
+  <work_path> : the folder chosen in notes_setup.txt, step W1
+                Windows: $env:WORK_PATH  (e.g. C:\work)
+                macOS  : ~/work
+Where commands differ, the Windows (PowerShell) version comes first,
+then macOS (Terminal). One-line commands are the same on both.
+
+
+PART 0: COURSE FOLDER AND ENVIRONMENT (ONCE ONLY)
+
+1. Create the course folder and go into it:
+   Windows:
+   New-Item -ItemType Directory -Force "$env:WORK_PATH\econ152"
+   cd "$env:WORK_PATH\econ152"
+   macOS:
+   mkdir -p ~/work/econ152
+   cd ~/work/econ152
+
+2. Download pyproject.toml and uv.lock from the course page and put
+   them into this folder. Also create a "data" subfolder: the labs
+   read their data files from data/<file>.
+
+3. Set up the environment:
+   uv sync
+   (A .venv subfolder is created in the folder and the packages are
+   installed. The first time may take a few minutes.)
+
+4. Check:
+   uv run python -c "import sys; print(sys.executable)"
+   Expected:
+   Windows: <work_path>\econ152\.venv\Scripts\python.exe
+   macOS  : /Users/<your-name>/work/econ152/.venv/bin/python
+
+If pyproject.toml / uv.lock on the course page are updated, put the
+new ones into this folder and run "uv sync" again.
+
+
+PART 1: OPENING THE FOLDER IN POSITRON
+
+1. In Positron, open the <work_path>\econ152 folder with
+   File -> Open Folder...
+2. Open a terminal with Terminal -> New Terminal. The terminal opens
+   in the course folder; run the commands below there.
+
+
+PART 2: JUPYTERLAB (IN THE BROWSER)
+
+1. In the terminal:
+   uv run jupyter lab
+   JupyterLab opens in the browser (http://localhost:8888/lab).
+
+2. Click "Python 3 (ipykernel)" in the "Notebook" row.
+
+3. Paste the following into the first code cell and run it with
+   Shift+Enter:
+import os, sys
+print("Working Directory:", os.getcwd())
+print("Python Executable:", sys.executable)
+
+CHECK: the "Python Executable" output must end with
+   Windows: .venv\Scripts\python.exe
+   macOS  : .venv/bin/python
+If you see another path (e.g. Anaconda or C:\Python3x\...), close
+JupyterLab and restart it in the course folder with
+"uv run jupyter lab".
+
+To close: in JupyterLab, File -> Shut Down.
+
+
+PART 3: NOTEBOOKS INSIDE POSITRON
+
+1. Create a new file in Positron's file explorer and name it
+   first_try.ipynb (or open the file you created in JupyterLab).
+
+2. Click the kernel/interpreter selector at the top right of the
+   notebook. Choose the .venv environment in your course folder:
+   Windows: <work_path>\econ152\.venv\Scripts\python.exe
+   macOS  : ~/work/econ152/.venv/bin/python
+
+3. Run the check cell from Part 2; the same CHECK applies.
+
+
+PART 4: MARKDOWN CELLS (TEXT, HEADINGS, EQUATIONS)
+
+1. Click the cell -> press Esc (the left edge turns blue,
+   Command Mode).
+2. Press M on the keyboard (or choose "Markdown" instead of "Code"
+   in the drop-down list on the toolbar).
+3. Type the content:
+   - Headings: # Title, ## Section, ### Subsection (a space after # is required)
+   - Inline math: $\pi_t = 100 \times (P_t / P_{t-1} - 1)$
+   - Display math:
+     $$\text{real}_t = \frac{\text{nominal}_t}{P_t} \times 100$$
+4. Render with Shift + Enter. (Back to Code mode: Esc -> Y)
+
+- Esc + Y  -> Code cell
+- Esc + M  -> Markdown cell
+- Esc + R  -> Raw cell
+
+
+PART 5: EXPORTING (HTML, PDF, DOCX)
+
+BEFORE exporting: restart the kernel and run all cells
+(JupyterLab: Kernel -> Restart Kernel and Run All Cells).
+Save the notebook.
+
+METHOD 1: Quarto (RECOMMENDED; HTML, PDF and DOCX)
+uv run quarto render first_try.ipynb --to html
+uv run quarto render first_try.ipynb --to pdf
+uv run quarto render first_try.ipynb --to docx
+
+METHOD 2: JupyterLab menu (HTML ONLY)
+File -> Save and Export Notebook As... -> HTML
+(The PDF and other options in this menu do not work with this setup;
+use Method 1 for them.)
+
+
+PART 6: ADDING A NEW PACKAGE WHILE JUPYTERLAB IS RUNNING
+
+While JupyterLab runs, its terminal is busy. Open a new terminal tab
+in Positron (+) and, in the course folder:
+uv add <package-name>
+
+NOTE: After adding a package, do Kernel -> Restart Kernel in
+JupyterLab.
+
+
+PART 7: RENDERING QMD FILES
+
+So that the Python code in .qmd files runs with the .venv in the
+course folder, always start Quarto commands with "uv run".
+
+RENDER: produces the output file once.
+uv run quarto render file.qmd                 (default: HTML)
+uv run quarto render file.qmd --to pdf
+uv run quarto render file.qmd --to docx
+The output is written next to the .qmd file (file.html, file.pdf ...).
+
+PREVIEW: live preview while you work.
+uv run quarto preview file.qmd
+The output opens in the browser. Each time you save the .qmd file the
+preview refreshes by itself. To stop: Ctrl+C in the terminal.
+
+Which one when:
+  - While writing and correcting        -> preview
+  - Final output to submit / to share   -> render
+
+
+PART 8: WORKING WITH GOOGLE COLAB
+
+1) Opening and naming a new notebook
+Go to https://colab.research.google.com/ and click "+ New Notebook".
+- Click "Untitled0.ipynb" at the top left and give the file a
+  meaningful name (for example week1_analysis.ipynb).
+- Use the grey boxes (Code cells) for code and the "+ Text" button
+  for notes. Run a cell with the "Play" (>) icon on its left or with
+  Shift + Enter.
+
+2) Installing the course packages
+Paste these lines into the first code cell and run it:
+
+!wget -q https://obakis.github.io/econ152/pyproject.toml
+!pip install . --quiet
+print("All packages installed!")
+
+If wget does not work, write the contents of pyproject.toml (from the
+course page) into the first cell with
+%%writefile pyproject.toml
+and run "!pip install . --quiet" in the next cell.
+
+Note: %%writefile file.abc is not a Python command but a
+Jupyter/Colab "magic" command. It must be on the very first line of
+the cell; it writes all following lines into file.abc.
+
+Colab does NOT create a .venv folder: it runs in an isolated cloud
+container and installs the packages into Colab's own Python.
+
+3) Uploading and reading a data file
+Colab runs in the browser and cannot see C:/ or your Desktop.
+- Click the "Files" (folder) icon on the far left.
+- Create a folder named data (right click > New folder) and upload
+  the data file into it (for example tur_gdp-un-inf.xlsx). The labs
+  then work unchanged:
+
+import polars as pl
+
+df = pl.read_excel("data/tur_gdp-un-inf.xlsx")
+df.head()
+
+- Or read the file directly from the course page:
+  pl.read_csv("https://obakis.github.io/econ152/data/<file>")
+
+4) Warning: Colab sessions are temporary!
+Your code and text in Colab are saved; BUT the files you uploaded and
+the packages you installed live in temporary session memory. If you
+close the browser tab or stay idle for a long time, the server is
+reset. When you reopen the notebook:
+- Run the install cell again (or Runtime > Run all),
+- Upload your data files again.
+
+5) Saving your work: "Save", "Save a copy in Drive", "GitHub",
+   "Download" (File menu)
+
+- File > Save (or Ctrl + S):
+  Saves the notebook into the "Colab Notebooks" folder of your Google
+  Drive and overwrites it. (If you opened the notebook from someone
+  else's link or from GitHub, it asks you to make a copy first.)
+- File > Save a copy in Drive:
+  Saves an independent copy into your Google Drive (useful for trying
+  different things).
+- File > Download > Download .ipynb:
+  Downloads the notebook into your Downloads folder. (Without
+  Positron/VS Code you cannot open it by double clicking; open it
+  again in Colab with File > Upload notebook.)
+- File > Save a copy in GitHub:
+  Saves your work directly into your own GitHub repository.
+  * Tip 1 (private repositories): to see your private repositories,
+    tick "Access private repositories" under Settings (gear) > GitHub
+    in Colab.
+  * Tip 2 (subfolders): if you type a path such as
+    test/first_colab.ipynb in the "File path" box, GitHub creates the
+    folder.
+  * Tip 3 (manual saving): unlike Drive, GitHub is not saved
+    automatically; save again with Ctrl + S when you are done.
+
+6) Opening a file saved on GitHub in Colab again
+After saving to GitHub, the browser shows the GitHub preview page
+(you cannot run code there), for example:
+https://github.com/<your-account>/<repo>/blob/main/test/first_colab.ipynb
+
+To open it in Colab, replace "github.com" in the address with
+"colab.research.google.com/github":
+https://colab.research.google.com/github/<your-account>/<repo>/blob/main/test/first_colab.ipynb
+
+(Bookmark this link to return to your notebook with one click.)

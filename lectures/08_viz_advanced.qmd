@@ -1,0 +1,223 @@
+---
+title: "Week 8: Advanced Visualization and Exploratory Graphics"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import matplotlib.pyplot as plt
+import numpy as np
+import polars as pl
+import seaborn as sns
+
+pl.Config.set_tbl_rows(20);
+
+prov = pl.read_parquet("../data/provinces.parquet")
+pwt = pl.read_parquet("../data/pwt10.parquet").with_columns(pl.col("country").cast(pl.String))
+el = pl.read_csv("../data/elektrik_df.csv")
+```
+
+# Small multiples
+
+## One panel per group
+
+- Many lines in one plot become unreadable. **Small multiples**: the same plot for each group, with common axes, side by side.
+
+```{python}
+cs = ["Turkey", "Greece", "Poland", "Mexico", "Brazil", "Spain",
+      "Republic of Korea", "Chile", "South Africa"]
+d = (
+    pwt.filter(pl.col("country").is_in(cs), pl.col("year") >= 1980)
+    .with_columns(gdppc=pl.col("rgdpna") / pl.col("pop"))
+    .select("country", "year", "gdppc")
+)
+g = sns.relplot(d.to_pandas(), x="year", y="gdppc", col="country", col_wrap=3,
+                kind="line", height=2.2, aspect=1.4)
+g.set_titles("{col_name}")
+g.set_axis_labels("", "GDP per capita (2017 US$)")
+plt.show()
+```
+
+- Common y-axis: levels can be compared across panels. For growth paths, use an index instead (next slide).
+
+## Index plots
+
+- To compare paths of series with different levels, rebase each to 100 in a common year:
+
+```{python}
+d = d.sort("country", "year").with_columns(
+    idx=100 * pl.col("gdppc") / pl.col("gdppc").filter(pl.col("year") == 2000).first().over("country")
+)
+fig, ax = plt.subplots(figsize=(8, 4))
+for c in ["Turkey", "Greece", "Poland", "Republic of Korea"]:
+    s = d.filter(pl.col("country") == c, pl.col("year") >= 2000)
+    ax.plot(s["year"], s["idx"], label=c)
+    ax.annotate(c, (s["year"][-1], s["idx"][-1]), xytext=(4, 0),
+                textcoords="offset points", va="center", fontsize=9)
+ax.axhline(100, color="grey", linewidth=0.8)
+ax.set_ylabel("GDP per capita, 2000 = 100")
+ax.set_xlim(2000, 2023)
+plt.show()
+```
+
+- Labels at the end of the lines instead of a legend: the reader does not have to match colors.
+
+# Scatter matrices and heatmaps
+
+## Scatter matrix
+
+- All pairwise scatter plots of a few variables, with their distributions on the diagonal:
+
+```{python}
+p24 = prov.filter(pl.col("year") == 2024).with_columns(
+    log_gdp_pc=pl.col("gdp_pc").log(),
+    log_el_pc=pl.col("el_pc").log(),
+)
+cols = ["log_gdp_pc", "log_el_pc", "birth_rate", "div_rate", "mig_rate"]
+g = sns.pairplot(p24.select(cols).to_pandas(), height=1.6, plot_kws={"s": 10})
+plt.show()
+```
+
+## Correlation heatmap
+
+```{python}
+cols = ["log_gdp_pc", "log_el_pc", "birth_rate", "mar_rate", "div_rate", "mig_rate"]
+corr = p24.select(cols).corr().to_numpy()
+fig, ax = plt.subplots(figsize=(5.5, 4.5))
+sns.heatmap(corr, annot=True, fmt=".2f", cmap="RdBu_r", vmin=-1, vmax=1,
+            xticklabels=cols, yticklabels=cols, ax=ax)
+plt.show()
+```
+
+- A diverging color scale centered at 0, fixed from −1 to 1: the colors mean the same thing in every heatmap.
+
+## Heatmap of a seasonal series
+
+```{python}
+m = el.pivot(on="year", index="month", values="el").sort("month")
+fig, ax = plt.subplots(figsize=(7, 4))
+sns.heatmap(m.drop("month").to_numpy() / 1e6, cmap="viridis",
+            xticklabels=m.columns[1:], yticklabels=m["month"].to_list(),
+            cbar_kws={"label": "Electricity consumption (millions)"}, ax=ax)
+ax.set_xlabel("Year")
+ax.set_ylabel("Month")
+plt.show()
+```
+
+- Rows: months, columns: years. The trend runs left to right, the seasonal pattern top to bottom.
+- The unit of `el` is not given in the file; the color bar shows the values divided by one million.
+
+# Contribution charts
+
+## Contributions to growth
+
+- When a total $X = \sum_i x_i$ grows, the **contribution** of component $i$ to the growth of $X$ (in percentage points) is
+
+$$
+c_{i,t} = 100 \times \frac{x_{i,t} - x_{i,t-1}}{X_{t-1}}, \qquad \sum_i c_{i,t} = 100 \times \frac{X_t - X_{t-1}}{X_{t-1}}.
+$$
+
+- Example: contributions of the NUTS-1 regions to the growth of Türkiye's exports (US\$), 2014–2024:
+
+```{python}
+reg = (
+    prov.group_by("nuts1", "year").agg(pl.col("x").sum())
+    .sort("nuts1", "year")
+    .with_columns(total=pl.col("x").sum().over("year"))
+    .with_columns(
+        contrib=100 * pl.col("x").diff().over("nuts1")
+        / pl.col("total").shift(1).over("nuts1")
+    )
+    .drop_nulls("contrib")
+)
+check = reg.group_by("year").agg(pl.col("contrib").sum()).sort("year")
+tot = prov.group_by("year").agg(pl.col("x").sum()).sort("year").with_columns(
+    gr=100 * pl.col("x").pct_change()
+)
+print(check.join(tot, on="year").select("year", "contrib", "gr").head(3))
+```
+
+- The contributions add up to the growth rate of the total.
+- `sum()` skips missing values: Kars has no export value for 2015, so its region's total for 2015 is a little too low. Small here; check it before you trust a sum.
+
+## Stacked bars with the total
+
+```{python}
+w = reg.pivot(on="nuts1", index="year", values="contrib").sort("year")
+regions = [c for c in w.columns if c != "year"]
+years = w["year"].to_numpy()
+pos = np.zeros(len(years))
+neg = np.zeros(len(years))
+colors = sns.color_palette("tab20", len(regions))
+
+fig, ax = plt.subplots(figsize=(9, 4.5))
+for r, col in zip(regions, colors):
+    v = w[r].fill_null(0).to_numpy()
+    base = np.where(v >= 0, pos, neg)
+    ax.bar(years, v, bottom=base, color=col, label=r, width=0.75)
+    pos += np.where(v >= 0, v, 0)
+    neg += np.where(v < 0, v, 0)
+g = tot.filter(pl.col("year") >= years.min())
+ax.plot(g["year"], g["gr"], color="black", marker="o", label="Total growth")
+ax.axhline(0, color="black", linewidth=0.8)
+ax.set_ylabel("Percentage points")
+ax.set_title("Contributions of regions to export growth (US$)")
+ax.legend(ncol=1, fontsize=8, loc="center left", bbox_to_anchor=(1.01, 0.5), frameon=False)
+plt.show()
+```
+
+- Positive and negative contributions are stacked separately from zero; the line shows their sum.
+- tr1 (İstanbul) dominates: a few large units make most of the movement in a total.
+
+## Shares: stacked bars that sum to 100
+
+```{python}
+sh = (
+    prov.group_by("nuts1", "year").agg(pl.col("x").sum())
+    .with_columns(share=100 * pl.col("x") / pl.col("x").sum().over("year"))
+    .pivot(on="nuts1", index="year", values="share")
+    .sort("year")
+)
+regions = sorted(c for c in sh.columns if c != "year")
+fig, ax = plt.subplots(figsize=(9, 4.5))
+bottom = np.zeros(sh.height)
+for r, col in zip(regions, sns.color_palette("tab20", len(regions))):
+    ax.bar(sh["year"], sh[r], bottom=bottom, color=col, label=r, width=0.75)
+    bottom += sh[r].to_numpy()
+ax.set_ylabel("Share of Türkiye's exports (%)")
+ax.set_ylim(0, 100)
+ax.legend(fontsize=8, loc="center left", bbox_to_anchor=(1.01, 0.5), frameon=False)
+plt.show()
+```
+
+- Each bar sums to 100: the chart shows how the total is divided, not how it grows.
+
+# Figures for a poster
+
+## Size and fonts
+
+- A poster is read from 1–2 meters. Make figures at their final size and with large fonts:
+
+```{python}
+with plt.rc_context({"font.size": 16, "axes.titlesize": 18, "axes.labelsize": 16,
+                     "lines.linewidth": 2.5}):
+    fig, ax = plt.subplots(figsize=(10, 5))
+    for c in ["Turkey", "Poland"]:
+        s = d.filter(pl.col("country") == c, pl.col("year") >= 2000)
+        ax.plot(s["year"], s["idx"], label=c)
+    ax.axhline(100, color="grey", linewidth=1)
+    ax.set_ylabel("GDP per capita, 2000 = 100")
+    ax.set_xticks(range(2000, 2021, 5))
+    ax.legend(frameon=False)
+    plt.show()
+```
+
+- Save posters' figures as PDF (vector). One message per figure; remove everything that does not serve it (grid lines, frames, decimals).
+
+# Summary
+
+- Small multiples and index plots compare many paths; label lines directly.
+- Scatter matrices and heatmaps for many variables at once; diverging colors centered at zero for correlations.
+- Contribution charts: components that add up to the total growth; check the sum.
+- Poster figures: final size, large fonts, one message.

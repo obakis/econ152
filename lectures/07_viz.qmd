@@ -1,0 +1,228 @@
+---
+title: "Week 7: Fundamentals of Data Visualization"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import os
+import tempfile
+
+import matplotlib.pyplot as plt
+import matplotlib.ticker as mtick
+import polars as pl
+import seaborn as sns
+
+pl.Config.set_tbl_rows(20);
+
+gdp = pl.read_csv("../data/tur_gdp-un-inf.csv", null_values="NA")
+prov = (
+    pl.read_parquet("../data/provinces.parquet")
+    .with_columns(gdp=pl.col("pop") * pl.col("gdp_pc") / 1e9)          # billion US$
+    .join(pl.read_parquet("../data/nuts1.parquet").select("nuts1", "region").unique(),
+          on="nuts1", how="left", validate="m:1")
+)
+pwt = pl.read_parquet("../data/pwt10.parquet").with_columns(pl.col("country").cast(pl.String))
+```
+
+# Choosing a plot
+
+## Start from the question
+
+| Question | Plot |
+|----------|------|
+| How does a variable change over time? | line plot |
+| How do categories compare? | bar chart (horizontal if the labels are long) |
+| How is a variable distributed? | histogram, box plot |
+| How are two variables related? | scatter plot |
+| How do groups differ in a distribution? | box plots side by side |
+
+- A good figure answers one question. Its title (or caption) can state the answer.
+
+## matplotlib: figure and axes
+
+- `fig, ax = plt.subplots()` creates a **figure** (the page) and an **axes** (one plot on it). Everything is then a method of `ax`:
+
+```{python}
+fig, ax = plt.subplots(figsize=(7, 3))
+ax.plot(gdp["year"], gdp["gdp_gr"])
+ax.set_title("Real GDP growth, Türkiye")
+ax.set_xlabel("Year")
+ax.set_ylabel("Percent")
+plt.show()
+```
+
+- Always: axis labels with units, a title or caption, the source.
+
+# Time series
+
+## Lines, reference lines, shaded periods
+
+```{python}
+fig, ax = plt.subplots(figsize=(8, 3.5))
+ax.plot(gdp["year"], gdp["gdp_gr"], marker="o", markersize=3, color="tab:blue")
+ax.axhline(0, color="black", linewidth=0.8)
+for y in gdp.filter(pl.col("gdp_gr") < 0)["year"]:
+    ax.axvspan(y - 0.5, y + 0.5, color="grey", alpha=0.3)
+ax.set_ylabel("Real GDP growth (%)")
+ax.set_title("Years of negative growth are shaded")
+fig.text(0.01, -0.02, "Source: tur_gdp-un-inf.csv", fontsize=8)
+plt.show()
+```
+
+## Two series with different units
+
+- Avoid two y-axes in one plot: the impression depends on how the two scales are chosen. Use two panels with a common x-axis:
+
+```{python}
+fig, axes = plt.subplots(2, 1, figsize=(8, 5), sharex=True)
+axes[0].plot(gdp["year"], gdp["inf"], color="tab:red")
+axes[0].set_ylabel("Inflation (%)")
+axes[1].plot(gdp["year"], gdp["un"], color="tab:green")
+axes[1].set_ylabel("Unemployment (%)")
+axes[1].set_xlabel("Year")
+plt.tight_layout()
+plt.show()
+```
+
+## Log scale for growing series
+
+```{python}
+fig, axes = plt.subplots(1, 2, figsize=(9, 3.2))
+axes[0].plot(gdp["year"], gdp["cpi94"])
+axes[0].set_title("CPI (1994 = 100), linear scale")
+axes[1].plot(gdp["year"], gdp["cpi94"])
+axes[1].set_yscale("log")
+axes[1].set_title("Same series, log scale")
+plt.tight_layout()
+plt.show()
+```
+
+- On a log scale, equal vertical distances are equal growth rates: the slowdown of inflation after the early 2000s becomes visible.
+
+# Categories and distributions
+
+## Bar charts
+
+```{python}
+top = (
+    prov.filter(pl.col("year") == 2024)
+    .sort("gdp", descending=True)
+    .head(10)
+    .sort("gdp")
+)
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.barh(top["province"], top["gdp"], color="tab:blue")
+ax.set_xlabel("GDP, billion US$ (population × GDP per capita)")
+ax.set_title("Ten largest provincial economies, 2024")
+plt.show()
+```
+
+- Bars must start at zero: their length is the message. Sort them by value.
+
+## Histograms and box plots
+
+```{python}
+p24 = prov.filter(pl.col("year") == 2024)
+fig, axes = plt.subplots(1, 2, figsize=(9, 3.2))
+axes[0].hist(p24["birth_rate"], bins=15, color="tab:blue", edgecolor="white")
+axes[0].set_xlabel("Crude birth rate (per 1,000)")
+axes[0].set_ylabel("Number of provinces")
+axes[1].boxplot(p24["birth_rate"].to_numpy(), vert=False)
+axes[1].set_xlabel("Crude birth rate (per 1,000)")
+axes[1].set_yticks([])
+plt.tight_layout()
+plt.show()
+```
+
+# Relations
+
+## Scatter plots
+
+```{python}
+p19 = (
+    pwt.filter(pl.col("year") == 2019)
+    .with_columns(gdppc=pl.col("rgdpna") / pl.col("pop"))
+    .drop_nulls(["gdppc", "hc"])
+)
+tr = p19.filter(pl.col("country") == "Turkey")
+
+fig, ax = plt.subplots(figsize=(7, 4.5))
+ax.scatter(p19["hc"], p19["gdppc"], s=12, alpha=0.6)
+ax.scatter(tr["hc"], tr["gdppc"], s=40, color="tab:red")
+ax.annotate("Turkey", (tr["hc"].item(), tr["gdppc"].item()),
+            xytext=(8, -4), textcoords="offset points", color="tab:red")
+ax.set_yscale("log")
+ax.yaxis.set_major_formatter(mtick.StrMethodFormatter("{x:,.0f}"))
+ax.set_xlabel("Human capital index (PWT)")
+ax.set_ylabel("Real GDP per capita (log scale)")
+ax.set_title("Countries, 2019")
+plt.show()
+```
+
+- `annotate` labels a few points that matter; labeling all points makes the plot unreadable.
+- `rgdpna / pop`: real GDP at constant national prices (million 2017 US$) per person (millions): US$ per person.
+
+# seaborn
+
+## The same plots with less code
+
+- seaborn draws statistical plots from a data frame (pass `df.to_pandas()`), with groups by `hue`:
+
+```{python}
+cs = ["Turkey", "Spain", "Brazil", "Poland"]
+d = (
+    pwt.filter(pl.col("country").is_in(cs), pl.col("year") >= 1990)
+    .with_columns(gdppc=pl.col("rgdpna") / pl.col("pop"))
+    .select("country", "year", "gdppc")
+)
+fig, ax = plt.subplots(figsize=(8, 3.8))
+sns.lineplot(d.to_pandas(), x="year", y="gdppc", hue="country", ax=ax)
+ax.set_ylabel("Real GDP per capita (2017 US$)")
+ax.set_xlabel("")
+plt.show()
+```
+
+```{python}
+fig, ax = plt.subplots(figsize=(9, 3.8))
+order = p24.group_by("region").agg(pl.col("birth_rate").median()).sort("birth_rate")["region"].to_list()
+sns.boxplot(p24.to_pandas(), x="region", y="birth_rate", order=order, color="tab:blue", showfliers=False, ax=ax)
+sns.stripplot(p24.to_pandas(), x="region", y="birth_rate", order=order, color="black", size=3, ax=ax)
+ax.set_xlabel("")
+ax.set_ylabel("Crude birth rate (per 1,000), 2024")
+ax.tick_params(axis="x", rotation=45)
+plt.setp(ax.get_xticklabels(), ha="right")
+plt.show()
+```
+
+- Box plot + points: the summary and the data at the same time (with 81 provinces, all points fit).
+
+# Saving figures
+
+## Formats and resolution
+
+```{python}
+tmp = tempfile.mkdtemp()
+fig, ax = plt.subplots(figsize=(6, 3))
+ax.plot(gdp["year"], gdp["gdp_gr"])
+ax.set_ylabel("Real GDP growth (%)")
+fig.savefig(os.path.join(tmp, "growth.png"), dpi=300, bbox_inches="tight")
+fig.savefig(os.path.join(tmp, "growth.pdf"), bbox_inches="tight")
+plt.close(fig)
+print(sorted(os.listdir(tmp)))
+```
+
+- PDF (vector): sharp at any size; for printed reports and posters.
+- PNG with `dpi=300`: for Word and slides.
+- `figsize` is in inches: choose the size it will have on the page, so that the fonts have the right size.
+
+# Summary
+
+## Checklist for every figure
+
+1. One question, one figure; the title or caption states it.
+2. Axis labels with units; source under the figure.
+3. Bars start at zero; growing series on a log scale; no double y-axis.
+4. Sort categories; label only the points that matter.
+5. Save at the final size (PDF or PNG at 300 dpi).

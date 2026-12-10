@@ -1,0 +1,64 @@
+---
+title: "ECON152: Data Science with Python"
+toc: false
+number-sections: false
+---
+
+Galatasaray University, Department of Economics. Instructor: Prof. Ozan Bakış.
+
+[Syllabus](syllabus.pdf)
+
+## Getting started
+
+We will do these steps together in the first week.
+
+1. Download [notes_setup.txt](notes_setup.txt){download="notes_setup.txt"}
+   and follow the steps in order (uv, Python, Quarto, TinyTeX, Positron).
+   Quick setup: [setup_python.ps1](setup_python.ps1){download="setup_python.ps1"}
+   on Windows, [setup_python.sh](setup_python.sh){download="setup_python.sh"}
+   on macOS/Linux.
+2. Download [pyproject.toml](pyproject.toml){download="pyproject.toml"} and
+   [uv.lock](uv.lock){download="uv.lock"} into your course folder
+   (`<work_path>\econ152`).
+3. Download [notes_workflow.txt](notes_workflow.txt){download="notes_workflow.txt"}
+   and follow it from Part 0.
+4. To decide which editor to use (Positron, VS Code, Google Colab):
+   [notes_editor.txt](notes_editor.txt){download="notes_editor.txt"}
+
+## First class: Jupyter and Quarto
+
+Files we use after the installation:
+
+- [first_jupyter.ipynb](test/first_jupyter.ipynb){download="first_jupyter.ipynb"}
+- [first_colab.ipynb](test/first_colab.ipynb){download="first_colab.ipynb"}
+- [test_jupyter.ipynb](test/test_jupyter.ipynb){download="test_jupyter.ipynb"}
+- [test_quarto.qmd](test/test_quarto.qmd){download="test_quarto.qmd"}
+
+## Weekly schedule
+
+Lecture notes are in the menu on the left. Put the lab notebook into your
+course folder and the data files into its `data` subfolder.
+`provinces.parquet` and `nuts1.parquet` are built from the TurkStat files in
+lab 4 and used from week 5 on.
+
+| Week | Topic | Lab | Data |
+|------|-------|-----|------|
+| 1 | [Introduction, the Python environment and reproducible reports](lectures/01_intro.qmd) | [lab01_intro.ipynb](lab/lab01_intro.ipynb){download="lab01_intro.ipynb"} | [tur_gdp-un-inf.xlsx](data/tur_gdp-un-inf.xlsx) |
+| 2 | [Data input-output and basic data structures](lectures/02_io.qmd) | [lab02_io.ipynb](lab/lab02_io.ipynb){download="lab02_io.ipynb"} | [tur_gdp-un-inf.xlsx](data/tur_gdp-un-inf.xlsx), [elektrik_df.csv](data/elektrik_df.csv) |
+| 3 | [Data transformation and manipulation](lectures/03_transform.qmd) | [lab03_transform.ipynb](lab/lab03_transform.ipynb){download="lab03_transform.ipynb"} | [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv), [pwt10.parquet](data/pwt10.parquet) |
+| 4 | [Data cleaning and merging](lectures/04_clean_merge.qmd) | [lab04_clean_merge.ipynb](lab/lab04_clean_merge.ipynb){download="lab04_clean_merge.ipynb"} | [il_pop.xls](data/il_pop.xls), [il_gdp_pc.xls](data/il_gdp_pc.xls), [il_el_pc.xls](data/il_el_pc.xls), [il_x.xls](data/il_x.xls), [il_m.xls](data/il_m.xls), [il_birth_rate.xls](data/il_birth_rate.xls), [il_mar_rate.xls](data/il_mar_rate.xls), [il_div_rate.xls](data/il_div_rate.xls), [il_mig_rate.xls](data/il_mig_rate.xls), [nuts1_lab_market.xlsx](data/nuts1_lab_market.xlsx), [prov-nuts_match.xlsx](data/prov-nuts_match.xlsx) |
+| 5 | [Exploratory data analysis and reporting](lectures/05_eda_report.qmd) | [lab05_eda_report.ipynb](lab/lab05_eda_report.ipynb){download="lab05_eda_report.ipynb"} | [provinces.parquet](data/provinces.parquet), [nuts1.parquet](data/nuts1.parquet), [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv) |
+| 6 | Midterm exam: research design report and presentation | [midterm_report.qmd](templates/midterm_report.qmd){download="midterm_report.qmd"} (template) | |
+| 7 | [Fundamentals of data visualization](lectures/07_viz.qmd) | [lab07_viz.ipynb](lab/lab07_viz.ipynb){download="lab07_viz.ipynb"} | [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv), [provinces.parquet](data/provinces.parquet), [nuts1.parquet](data/nuts1.parquet), [pwt10.parquet](data/pwt10.parquet) |
+| 8 | [Advanced visualization and exploratory graphics](lectures/08_viz_advanced.qmd) | [lab08_viz_advanced.ipynb](lab/lab08_viz_advanced.ipynb){download="lab08_viz_advanced.ipynb"} | [provinces.parquet](data/provinces.parquet), [nuts1.parquet](data/nuts1.parquet), [pwt10.parquet](data/pwt10.parquet), [elektrik_df.csv](data/elektrik_df.csv) |
+| 9 | [Data collection from national and international institutions](lectures/09_data_collection.qmd) | [lab09_data_collection.ipynb](lab/lab09_data_collection.ipynb){download="lab09_data_collection.ipynb"} | [evds_groups.csv](data/evds_groups.csv), [evds_meta.csv](data/evds_meta.csv), [evds_ppi.csv](data/evds_ppi.csv), [evds_card.csv](data/evds_card.csv), [evds_fx_monthly.csv](data/evds_fx_monthly.csv) |
+| 10 | [Case study 1: Price indices](lectures/10_price_indices.qmd) | [lab10_price_indices.ipynb](lab/lab10_price_indices.ipynb){download="lab10_price_indices.ipynb"} | [evds_cpi.csv](data/evds_cpi.csv), [evds_cpi2003.csv](data/evds_cpi2003.csv), [evds_cpi_weights.csv](data/evds_cpi_weights.csv), [evds_ppi.csv](data/evds_ppi.csv), [evds_card.csv](data/evds_card.csv), [evds_meta.csv](data/evds_meta.csv) |
+| 11 | [Case study 2: Provincial monthly foreign trade](lectures/11_foreign_trade.qmd) | [lab11_foreign_trade.ipynb](lab/lab11_foreign_trade.ipynb){download="lab11_foreign_trade.ipynb"} | [il_xm_13jan-16dec.xlsx](data/il_xm_13jan-16dec.xlsx), [il_xm_17jan-21dec.xlsx](data/il_xm_17jan-21dec.xlsx), [il_xm_22jan-26nov.xlsx](data/il_xm_22jan-26nov.xlsx), [prov-nuts_match.xlsx](data/prov-nuts_match.xlsx), [provinces.parquet](data/provinces.parquet), [evds_trade_index.csv](data/evds_trade_index.csv) |
+| 12 | [Case study 3: Electricity consumption in Türkiye](lectures/12_electricity.qmd) | [lab12_electricity.ipynb](lab/lab12_electricity.ipynb){download="lab12_electricity.ipynb"} | [evds_electricity_weekly.csv](data/evds_electricity_weekly.csv), [evds_ipi.csv](data/evds_ipi.csv), [evds_meta.csv](data/evds_meta.csv) |
+| 13–14 | Project presentations: poster and oral defense, see the [syllabus](syllabus.pdf) (Assessment System: Final Exam, Poster Presentation Guidelines, Final Submission Documents) | | |
+
+## Resources
+
+- McKinney, W. (2022). *Python for Data Analysis* (3rd ed.), free online:
+  <https://wesmckinney.com/book/>
+- Polars user guide: <https://docs.pola.rs/>

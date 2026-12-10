@@ -1,0 +1,106 @@
+---
+title: "Your research question as the title"
+author:
+  - First Student
+  - Second Student
+date: today
+format:
+  pdf:
+    number-sections: true
+    fontsize: 11pt
+    geometry: margin=2.5cm
+  docx:
+    number-sections: true
+  html:
+    toc: true
+    number-sections: true
+execute:
+  echo: false
+  warning: false
+---
+
+<!--
+ECON152 midterm: research design report (2-3 pages).
+Keep this file in your econ152 folder and your data in its data/ subfolder.
+Render:  uv run quarto render midterm_report.qmd          (PDF)
+         uv run quarto render midterm_report.qmd --to docx
+The example code reads data/provinces.parquet (lab 4); replace it with your data.
+-->
+
+**Contribution statement.** First Student: data download and cleaning, ...
+Second Student: descriptive statistics, figures, ... Both: research question,
+text.
+
+```{python}
+#| label: setup
+import matplotlib.pyplot as plt
+import polars as pl
+
+df = pl.read_parquet("data/provinces.parquet")   # replace with your data
+```
+
+# Research question
+
+State the question in one or two sentences. Why does it matter? What would
+an answer look like?
+
+# Data sources
+
+For each data set: institution, name of the table or series, link, period,
+frequency, unit of observation, units of the variables, and how you obtained
+it (download, API).
+
+# First look at the data
+
+```{python}
+#| label: tbl-summary
+#| tbl-cap: "Summary statistics (replace with your variables)."
+#| output: asis
+tab = (
+    df.filter(pl.col("year") == 2024)
+    .select("gdp_pc", "birth_rate", "mig_rate")
+    .describe()
+    .filter(pl.col("statistic").is_in(["count", "mean", "std", "min", "50%", "max"]))
+)
+with pl.Config(tbl_formatting="ASCII_MARKDOWN", tbl_hide_column_data_types=True,
+               tbl_hide_dataframe_shape=True, float_precision=2):
+    print(tab)
+```
+
+```{python}
+#| label: fig-first
+#| fig-cap: "A first figure (replace with yours)."
+#| fig-width: 6
+#| fig-height: 3
+d = df.filter(pl.col("year") == 2024)
+fig, ax = plt.subplots()
+ax.scatter(d["gdp_pc"], d["birth_rate"])
+ax.set_xlabel("GDP per capita (US$)")
+ax.set_ylabel("Crude birth rate (per 1,000)")
+plt.show()
+```
+
+Describe what @tbl-summary and @fig-first show, in two or three sentences.
+
+# Variables
+
+List the variables you will use: name, definition, unit, source. Which one is
+the outcome, which ones describe the units or the groups you compare?
+
+# Planned method and expected output
+
+Which comparisons, tables and figures will answer the question? Which data
+steps (cleaning, merging, frequency alignment, deflating) are still needed?
+
+# Next steps
+
+What remains to be done until the final report, and who does what.
+
+# Appendix: code {.appendix}
+
+```{python}
+#| echo: true
+#| eval: false
+# Put the longer data-preparation code here (echo: true shows it, eval: false
+# does not run it a second time), or copy the code of your cleaning notebook.
+```

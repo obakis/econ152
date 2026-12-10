@@ -1,0 +1,219 @@
+\PassOptionsToPackage{svgnames}{xcolor}
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{ob}
+\fontselect{fira}
+
+\begin{document}
+
+\title{Syllabus \\ 
+ECON152 : Science des données avec Python}
+%\author{Prof. Ozan Bakış \\ Université Galatasaray}
+\date{}
+
+\maketitle
+
+\section*{Enseignant}
+\begin{itemize}
+    \item Prof. Ozan Bakış, \href{mailto:obakis@gsu.edu.tr}{obakis@gsu.edu.tr}
+    \item Site web et CV : \url{https://obakis.github.io/}
+    \item Bureau : Bâtiment Saray, No : C314 ; Lundi 14h00--16h00 (ou sur rendez-vous)
+\end{itemize}
+
+\section*{Informations sur le cours}
+\begin{itemize}
+    \item Année / Semestre : 2026--2027 / 2\textsuperscript{e} semestre
+    \item Salle / Horaire : IXXX / 11h00--13h00 (XXX)
+    \item Crédits / ECTS : 3 / 4
+    \item Type de cours : Obligatoire ; Prérequis : ECON151
+    \item Page ECTS : \url{https://ects.gsu.edu.tr/tr/program/coursedetails/19599}
+\end{itemize}
+
+\section{Objectif du cours}
+
+L'objectif de ce cours est d'enseigner aux étudiants, de manière appliquée, les processus d'analyse de données économiques au moyen du langage de programmation Python. Dans le cadre du cours, les étudiants acquerront les compétences nécessaires pour extraire des données de manière programmatique à partir des sources de données d'institutions nationales et internationales telles que TÜİK, la TCMB, le BDDK, l'OCDE, la Banque mondiale et Eurostat ; nettoyer les données brutes, les transformer et les préparer à l'analyse.
+
+Dans ce cours, les étudiants n'apprendront pas seulement les techniques de traitement des données, mais aussi, de manière appliquée, comment convertir des variables économiques nominales (PIB, salaires, groupes de dépenses, etc.) en valeurs réelles à l'aide d'indices de prix (IPC/IPP), comment convertir des séries temporelles économiques en séries d'indices sur la base d'une année de référence choisie (=100), et comment décomposer les variations des grandeurs nominales en effet prix et effet réel.
+
+Dans ce contexte, le cours vise à combiner les connaissances théoriques en économie avec les outils de traitement et de visualisation de données basés sur Python, afin de développer de manière avancée la littératie des données, la pensée analytique, la production de recherche reproductible et l'évaluation des politiques économiques fondée sur les données. À la fin du cours, les étudiants seront capables de préparer des rapports dynamiques intégrant code, analyse et interprétation, et de concevoir des projets indépendants de science des données portant sur des problèmes économiques réels.
+
+\section{Contenu}
+
+Le cours commence par l'installation de l'écosystème Python de science des données et de l'environnement Jupyter Notebook/Quarto. Il aborde ensuite l'importation de données avec \texttt{polars}, les structures de données de base, la transformation, la manipulation et le nettoyage des données. Les compétences propres à l'économie, telles que la conversion des séries temporelles économiques en valeurs réelles, l'indexation et la décomposition nominal/réel, sont mises en avant. L'analyse exploratoire des données et les techniques avancées de visualisation avec Matplotlib/Seaborn sont enseignées. Tout au long du semestre, des données sont extraites via des API d'institutions nationales et internationales telles que TÜİK, la TCMB et la Banque mondiale, et des analyses appliquées sont menées à travers trois études de cas différentes (Indices de prix, Commerce extérieur mensuel provincial, Consommation d'électricité).
+
+\section{Acquis d'apprentissage}
+
+Au terme de ce cours, l'étudiant sera capable de :
+
+\begin{enumerate}
+    \item Installer et configurer des environnements de développement de science des données basés sur Python (Jupyter Notebook/Lab, conda/pip, environnements virtuels).
+    \item Extraire des données de manière programmatique à partir des portails de données et des API d'institutions nationales/internationales telles que TÜİK, la TCMB, le BDDK, l'OCDE, la Banque mondiale et Eurostat.
+    \item Importer des données économiques dans différents formats tels que CSV, Excel, JSON et SQL dans des data frames \texttt{polars}, les convertir au format de série temporelle et effectuer un alignement des périodes.
+    \item Convertir des variables économiques nominales (par ex. PIB, salaires) en valeurs réelles à l'aide d'indices de prix appropriés (IPC/IPP) et produire des séries ajustées des effets inflationnistes.
+    \item Convertir des séries temporelles économiques en valeurs d'indice sur la base d'une année de référence choisie (=100) ; aligner différentes séries (par ex. indices de production et de prix) sur la même année de référence afin de les rendre comparables.
+    \item Décomposer les variations des grandeurs nominales (par ex. Revenu national, exportations) en effet prix et effet volume (réel) ; construire l'analyse de contribution de ces composantes avec Python.
+    \item Préparer les jeux de données économiques à l'analyse en appliquant des opérations de filtrage, de regroupement, de fusion et de restructuration avec \texttt{polars}.
+    \item Réaliser des statistiques descriptives, des analyses de distribution, des corrélations et des détections de ruptures structurelles à l'aide de techniques d'analyse exploratoire des données.
+    \item Créer des visualisations économiques de qualité publication et multidimensionnelles (graphiques de séries temporelles, matrices de dispersion, graphiques de contribution des composantes) avec Matplotlib et Seaborn.
+    \item Préparer des notes de politique et des rapports de recherche reproductibles et dynamiques intégrant code, analyse et interprétation économique, grâce à Jupyter Notebook, Markdown et Quarto (sorties HTML, PDF et Word).
+\end{enumerate}
+
+\section{Méthodes d'enseignement}
+
+\begin{itemize}
+    \item Enseignement appliqué assisté par ordinateur : codage en direct, extraction, nettoyage et visualisation de données avec Jupyter Notebook/Lab.
+    \item Discussion conceptuelle et apprentissage intuitif : combinaison de la théorie économique avec les outils de traitement et de visualisation de données basés sur Python.
+    \item Études de cas sur des jeux de données économiques réels : TÜİK, TCMB, OCDE, Banque mondiale, Eurostat, etc.
+    \item Activités d'apprentissage courtes et orientées vers l'application, avec retour immédiat ; les étudiants peuvent recourir à l'IA durant le processus de codage, mais doivent pouvoir expliquer et défendre chaque étape utilisée.
+    \item Production de recherche reproductible : préparation de notes de politique et de rapports dynamiques avec l'intégration de Jupyter et Markdown.
+\end{itemize}
+
+\section{Ressources}
+
+\begin{enumerate}
+\item McKinney, W. (2022). \textit{Python for data analysis: Data wrangling with pandas, NumPy, and Jupyter} (3rd ed.). O'Reilly Media. \url{https://wesmckinney.com}
+    
+    \item Quelques base de données que vous pouvez utiliser :
+    \begin{itemize}
+        \item World Bank Open Data (Indicateurs de développement) : \url{https://data.worldbank.org}
+        \item OECD Data Explorer : \url{https://www.oecd.org/en/data.html}
+        \item Eurostat (statistiques de l'Union européenne) : \url{https://ec.europa.eu/eurostat/web/main/data/database}
+        \item Penn World Table (PWT) : \url{https://www.rug.nl/ggdc/productivity/pwt}
+        \item Institut statistique de Turquie (TÜİK) : \url{https://www.tuik.gov.tr}
+        \item Banque centrale de la République de Turquie (EVDS) : \url{https://evds3.tcmb.gov.tr/anasayfa}
+        \item Présidence de la République de Turquie, Direction de la stratégie et du budget (Indicateurs économiques et sociaux) : \\ \url{https://www.sbb.gov.tr/ekonomik-ve-sosyal-gostergeler}
+     \end{itemize}
+
+\end{enumerate}
+
+\section{Plan hebdomadaire}
+
+\begin{enumerate}
+    \item Introduction à la science des données, installation de l'environnement Python et rapports reproductibles (Jupyter/Quarto)
+    \item Entrées-sorties de données et structures de données de base
+    \item Transformation et manipulation des données
+    \item Nettoyage et fusion des données
+    \item Analyse exploratoire des données et production de rapports (HTML/PDF/Word avec Quarto)
+    \item EXAMEN PARTIEL
+    \item Fondamentaux de la visualisation des données
+    \item Visualisation avancée et graphiques exploratoires
+    \item Collecte de données auprès d'institutions nationales et internationales
+    \item Étude de cas 1 : Indices de prix
+    \item Étude de cas 2 : Commerce extérieur mensuel provincial
+    \item Étude de cas 3 : Consommation d'électricité en Turquie
+    \item PRÉSENTATIONS DE PROJET I
+    \item PRÉSENTATIONS DE PROJET II
+\end{enumerate}
+
+
+\section{Système d'évaluation}
+
+L'évaluation de la réussite dans ce cours sera effectuée selon une méthode éloignée des approches par mémorisation et mesurant la profondeur appliquée et conceptuelle. Le projet de semestre du cours est conçu comme un \textbf{projet de design de recherche que les étudiants mèneront tout au long du semestre}. Dans le cadre de ce projet, les étudiants détermineront à un stade précoce la question de recherche et l'ensemble de données qu'ils utiliseront sur un sujet de leur choix dans le domaine de l'économie, puis intégreront ce design avec un poster, un rapport écrit et une présentation orale à la fin du semestre. Le projet est réalisé en groupes de deux personnes. Le poster, le rapport écrit et la déclaration de contribution sont des productions communes au groupe.
+
+Les groupes sont composés de deux personnes au maximum. La constitution et l'approbation des groupes sont finalisées dans les premières semaines du cours. Aucun changement de groupe n'est effectué sans l'accord de l'enseignant. En cas de nécessité, les étudiants restés seuls peuvent être intégrés à un groupe ou travailler individuellement à la décision de l'enseignant. 
+
+\subsection{Évaluation en cours de semestre (\%40)}
+
+\subsubsection{Examen de mi-semestre : Projet de design de recherche (soumission intermédiaire)}
+
+L'examen de mi-semestre est la \textbf{soumission intermédiaire} du projet de design de recherche mené tout au long du semestre. Les étudiants détermineront les questions de recherche et l'ensemble de données qu'ils utiliseront sur un sujet de leur choix dans le domaine de l'\textbf{économie}. L'examen de mi-semestre se compose de deux éléments :
+
+\begin{enumerate}
+    \item \textbf{Rapport de conception de recherche (2--3 pages) :} Un rapport préparé avec Jupyter ou Quarto. La version imprimée du rapport doit être remise en main propre à l'enseignant \textbf{le jour de la présentation, juste avant le début de la présentation}. Ce rapport doit contenir les sections suivantes :
+    \begin{itemize}
+        \item Titre et question de recherche
+        \item Sources de données (l'étendue et la période doivent être précisées)
+        \item Premier regard sur les données : un tableau récapitulatif ou une figure
+        \item Variables envisagées
+        \item Méthode prévue et résultat attendu
+        \item Déclaration de contribution et prochaines étapes (Au début du rapport, avec les noms des auteurs, une courte note doit préciser les contributions de chaque étudiant à la préparation des données et à l'analyse).
+    \end{itemize}
+
+    \item \textbf{Présentation et soutenance orale (5 minutes) :} Chaque groupe fait une courte présentation de sa conception de recherche. La présentation utilise au maximum 6 diapositives suivant les sections du rapport. Chaque étudiant n'est pas tenu de parler ; un étudiant peut présenter au nom du groupe.
+\end{enumerate}
+
+Dans la section « premier regard sur les données », les étudiants sont censés utiliser les outils de gestion des données et d'analyse descriptive appris durant les quatre premières semaines ; une régression ou une analyse causale n'est pas attendue. Les courts \textbf{codes Python} utilisés pour le premier regard doivent figurer dans le rapport ou en annexe.
+
+La note de l'examen partiel est constituée en évaluant conjointement le rapport écrit remis et la soutenance orale. \textit{Cette évaluation mesure la capacité des étudiants à concevoir un processus de recherche au sein d'un groupe, à sélectionner des données appropriées et à justifier les outils statistiques en contexte.} Les lacunes méthodologiques ou liées aux données identifiées lors de l'examen partiel seront communiquées aux étudiants sous forme de retour, leur donnant l'occasion de les corriger avant le projet final.
+
+\subsection{Évaluation de fin de semestre (60\%)}
+
+\subsubsection{Examen final : Présentation de poster et soutenance orale}
+
+L'examen final se compose de trois éléments :
+
+\begin{enumerate}
+    \item \textbf{Rapport écrit (au plus 10 pages) :} Un rapport d'analyse détaillé préparé avec Jupyter ou Quarto, incluant les codes Python et les résultats.
+
+    \item \textbf{Poster imprimé :} Un poster académique résumant les résultats du projet de fin de semestre.
+
+    \item \textbf{Présentation du poster et soutenance orale (10 minutes) :} Chaque groupe présente les résultats de son projet de fin de semestre à la classe. Pendant la présentation, chaque étudiant présente personnellement les sections indiquées dans la déclaration de contribution. Les étudiants réalisent la soutenance orale en répondant aux questions de l'enseignant et des camarades de classe sur les données, la méthode et les résultats.
+\end{enumerate}
+
+Lors de la soutenance orale, les étudiants sont censés expliquer la méthode utilisée, les hypothèses du modèle, les résultats, les limites et les étapes auxquelles ils ont eu recours à des outils d'IA.
+
+Les retours donnés lors de l'examen partiel doivent être pris en compte dans le projet final. Dans le rapport final, une brève explication des modifications apportées après le retour de l'examen partiel est attendue.
+
+\subsubsection{Règles de présentation du poster}
+{
+\renewcommand{\theenumi}{\alph{enumi}}
+\renewcommand{\labelenumi}{\theenumi.}
+\begin{enumerate}
+    \item Les dimensions du poster doivent être l'une des suivantes : A1 ($60 \times 84$ cm) ou A2 ($42 \times 60$ cm).
+    \item La langue du poster peut être l'anglais ou le turc.
+    \item Le contenu du poster doit inclure les sections suivantes : Titre et Auteurs (avec la déclaration de contribution), Introduction, Données et Méthode, Résultats et Discussion, Références. La \textbf{déclaration de contribution} doit être ajoutée immédiatement sous les noms des auteurs ou en note de bas de poster, indiquant clairement les tâches spécifiques d'analyse et de rédaction de chaque étudiant (par ex. nettoyage des données, construction du modèle, littérature).
+    \item Il convient d'éviter la densité de texte dans les posters ; une présentation visuelle utilisant figures, tableaux, diagrammes et organigrammes doit être privilégiée. Les images du poster doivent être en haute résolution pour garantir la lisibilité et la clarté.
+    \item Les présentations de posters auront lieu durant les deux dernières semaines, dans l'ordre annoncé par l'enseignant, dans la salle où le cours se déroule.
+    \item Pendant la présentation, les étudiants doivent avoir leurs ordinateurs avec eux. Si l'enseignant le juge nécessaire, il peut examiner le rapport de projet, les codes Python figurant dans le rapport et son annexe, les sorties d'analyse et les données ; il peut demander aux étudiants d'expliquer une partie spécifique du code ou d'apporter une petite modification et d'interpréter le résultat.
+    \item Les étudiants peuvent préparer le poster avec le programme de leur choix. Quelques paquets/outils disponibles pour préparer des posters en Python : \\
+    \url{https://pypi.org/project/niceposter/} \\
+    \url{https://pypi.org/project/poster-generator/} \\
+    \url{https://pypi.org/project/mkposters/} \\
+    \url{https://github.com/kangwonlee/poster-maker}
+\end{enumerate}
+}
+
+\subsubsection{Documents à remettre pour le final}
+
+Les groupes remettent les documents suivants à l'enseignant \textit{le jour de la présentation, juste avant le début des présentations} :
+
+\begin{enumerate}
+    \item Poster imprimé. Une \textbf{déclaration de contribution} indiquant les tâches spécifiques de chaque membre du groupe doit figurer sur le poster, immédiatement sous le titre et les noms des auteurs ou en note en bas de page.
+    \item Un rapport de 5--7 pages préparé avec Jupyter ou Quarto. Les codes Python utilisés dans le rapport doivent y figurer clairement. Les codes courts tels que tableaux, figures et régressions doivent être dans le texte ; les codes plus longs tels que la préparation et la transformation des données doivent figurer en annexe. Une \textbf{déclaration de contribution} doit également figurer sur la page de couverture avec les noms des auteurs.
+\end{enumerate}
+
+La note finale est constituée en évaluant conjointement le poster remis, le rapport et la performance de soutenance orale.
+
+\subsection*{Tableau d'évaluation}
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{@{}l X r@{}}
+\toprule
+\textbf{Évaluation} & \textbf{Composantes} & \textbf{Pondération} \\
+\midrule
+Examen partiel & Rapport écrit de conception de recherche & \%20 \\
+               & Soutenance orale & \%20 \\
+               & \textbf{Total} & \textbf{\%40} \\
+\addlinespace[0.4em]
+Final & Rapport final écrit et poster & \%40 \\
+      & Soutenance orale & \%20 \\
+      & \textbf{Total} & \textbf{\%60} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les remises collectives telles que le poster et le rapport écrit sont évaluées comme un fichier commun. Toutefois, la performance individuelle est reflétée dans les notes finales des étudiants en tenant compte de la soutenance orale et de la déclaration de contribution. L'enseignant peut poser des questions supplémentaires lors de la soutenance orale ou demander à un étudiant d'expliquer une étape d'analyse spécifique afin de clarifier la contribution individuelle au sein de la remise collective.
+
+\section{Utilisation de l'intelligence artificielle}
+
+L'utilisation d'outils d'intelligence artificielle est autorisée dans ce cours ; toutefois, chaque étudiant est tenu d'expliquer, de vérifier et de justifier chaque fragment de code, tableau, figure, étape d'analyse et interprétation remis, lors de la soutenance orale. L'étudiant est responsable de la vérification de l'exactitude des codes, sources et textes générés par l'IA. Les données personnelles, restreintes, protégées par le droit d'auteur ou sensibles du point de vue de l'éthique de la recherche ne doivent pas être téléchargées dans des outils d'IA. Générer des données avec l'IA, fabriquer des données ou des sources manquantes, ou présenter un résultat d'analyse de manière trompeuse constitue une violation de l'intégrité académique.
+
+\section{Absences justifiées}
+
+Les étudiants qui ne peuvent pas assister à la remise du projet d'examen partiel ou à la présentation finale pour un motif justifié et documenté se verront accorder une date alternative excusée, déterminée par l'enseignant, au cours du même semestre.
+
+Si l'un des membres du groupe ne peut pas assister à la présentation finale du poster pour un motif documenté, l'autre étudiant réalisera la présentation du poster. La soutenance orale de l'étudiant excusé pourra être planifiée séparément à une date jugée appropriée par l'enseignant.
+
+\end{document}

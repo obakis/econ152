@@ -1,0 +1,377 @@
+---
+title: "Week 4: Data Cleaning and Merging"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import polars as pl
+
+pl.Config.set_tbl_rows(20)
+pl.Config.set_tbl_cols(10);
+```
+
+# The goal of this week
+
+## Two panels from many files
+
+- Question for the next weeks: how do Türkiye's provinces and regions differ in income, trade, demography and the labor market?
+- The data come as separate TurkStat tables, one variable per file:
+
+| File | Content | Unit | Years |
+|------|---------|------|-------|
+| `il_pop.xls` | total population | persons | 2007–2025 |
+| `il_gdp_pc.xls` | GDP per capita | US\$ | 2000–2024 |
+| `il_x.xls`, `il_m.xls` | exports, imports | thousand US\$ | 2013–2026 |
+| `il_el_pc.xls` | electricity consumption per capita | kWh | 2000–2024 |
+| `il_birth_rate.xls` | crude birth rate | per 1,000 | 2009–2025 |
+| `il_mar_rate.xls`, `il_div_rate.xls` | crude marriage, divorce rates | per 1,000 | 2001–2025 |
+| `il_mig_rate.xls` | net migration rate | per 1,000 | 2008–2025 |
+| `nuts1_lab_market.xlsx` | labor-force participation, unemployment, employment rates | % | 2004–2025 |
+| `prov-nuts_match.xlsx` | province ↔ NUTS-1/2/3 codes | | |
+
+- Two levels: 81 provinces (NUTS-3) and 12 regions (NUTS-1). The labor-market rates exist only for regions.
+- Steps: clean each file, bring it to one row per unit and year, join, check. This week we clean three files together; in the lab you do the rest and save the two panels.
+
+# Reading a published table
+
+## What the file looks like
+
+```{python}
+raw = pl.read_excel("../data/il_pop.xls", has_header=False, infer_schema_length=0)
+print(raw.shape)
+raw.select(raw.columns[:8]).head(6)
+```
+
+- Row 0: the download date; row 1: the title (`Toplam nüfus`); row 2: the names (Türkiye and the 81 provinces); from row 3: one row per year.
+- Column 0: the year. Column 2: Türkiye. One column has no name (`column_6`, after Afyonkarahisar): it is empty.
+- `infer_schema_length=0` reads every cell as text. Numbers are written the Turkish way: `70.586.256` (dot = thousands separator).
+
+## Step 1: names, drop the empty column
+
+```{python}
+header = raw.row(2)
+keep = {c: h for c, h in zip(raw.columns, header) if h is not None}
+wide = raw.slice(3).select(
+    pl.col("column_0").cast(pl.Int32).alias("year"),
+    *[pl.col(c).alias(h) for c, h in keep.items()],
+)
+wide.select(wide.columns[:6]).head(3)
+```
+
+- `raw.row(2)` returns row 2 as a tuple; the dictionary keeps the columns that have a name.
+
+## Step 2: wide to long
+
+- **Wide**: one column per province (the published table). **Long**: one row per province and year. Joins, groups and plots need long data.
+- `unpivot`: wide → long; `pivot`: long → wide.
+
+```{python}
+long = wide.unpivot(index="year", variable_name="province", value_name="pop")
+print(long.shape)
+long.head(3)
+```
+
+## Step 3: text to numbers
+
+```{python}
+pop = long.with_columns(
+    pl.col("pop").str.replace_all(".", "", literal=True).cast(pl.Float64)
+)
+pop.head(3)
+```
+
+- `literal=True`: the dot is a character, not a regular expression ("any character").
+- Rates are written with a decimal comma (`17,6`): replace `,` by `.` after removing the dots.
+
+## Check before you continue
+
+- Population is a stock: the provinces must add up to Türkiye.
+
+```{python}
+tr = pop.filter(pl.col("province") == "Türkiye")
+check = (
+    pop.filter(pl.col("province") != "Türkiye")
+    .group_by("year").agg(pl.col("pop").sum().alias("sum_prov"))
+    .join(tr.select("year", "pop"), on="year")
+    .with_columns(diff=pl.col("sum_prov") - pl.col("pop"))
+)
+print(check["diff"].abs().max())
+```
+
+# One function for all files
+
+## Write it once
+
+- All TurkStat files have the same layout. Put the three steps into a function:
+
+```{python}
+def read_tuik(path, name):
+    raw = pl.read_excel(path, has_header=False, infer_schema_length=0)
+    header = raw.row(2)
+    keep = {c: h for c, h in zip(raw.columns, header) if h is not None}
+    return (
+        raw.slice(3)
+        .select(pl.col("column_0").cast(pl.Int32).alias("year"),
+                *[pl.col(c).alias(h) for c, h in keep.items()])
+        .unpivot(index="year", variable_name="province", value_name=name)
+        .with_columns(
+            pl.col(name).str.replace_all(".", "", literal=True)
+            .str.replace(",", ".", literal=True)
+            .cast(pl.Float64)
+        )
+    )
+
+gdp_pc = read_tuik("../data/il_gdp_pc.xls", "gdp_pc")
+gdp_pc.filter(pl.col("province") == "Ankara").tail(3)
+```
+
+## The function fails on the next file
+
+```{python}
+#| error: true
+x = read_tuik("../data/il_x.xls", "x")
+```
+
+- Some cell cannot be converted. Find it:
+
+```{python}
+raw_x = pl.read_excel("../data/il_x.xls", has_header=False, infer_schema_length=0)
+hdr = raw_x.row(2)
+(
+    raw_x.slice(3)
+    .select(pl.col("column_0").alias("year"),
+            *[pl.col(c).alias(h) for c, h in zip(raw_x.columns, hdr) if h is not None])
+    .unpivot(index="year", variable_name="province", value_name="x")
+    .filter(pl.col("x") == "")
+)
+```
+
+- An empty string is not a number. It means "not available": turn it into a missing value (`null`), not into 0.
+
+## The fixed function
+
+```{python}
+def read_tuik(path, name):
+    raw = pl.read_excel(path, has_header=False, infer_schema_length=0)
+    header = raw.row(2)
+    keep = {c: h for c, h in zip(raw.columns, header) if h is not None}
+    return (
+        raw.slice(3)
+        .select(pl.col("column_0").cast(pl.Int32).alias("year"),
+                *[pl.col(c).alias(h) for c, h in keep.items()])
+        .unpivot(index="year", variable_name="province", value_name=name)
+        .with_columns(
+            pl.col(name).replace("", None)                      # empty cell -> null
+            .str.replace_all(".", "", literal=True)
+            .str.replace(",", ".", literal=True)
+            .cast(pl.Float64)
+        )
+    )
+
+x = read_tuik("../data/il_x.xls", "x")
+print(x["x"].null_count())
+x.group_by("year").agg(pl.col("x").filter(pl.col("province") == "Türkiye").first()).sort("year").tail(3)
+```
+
+- 2026 is a part of the year only: exports fall by half. A partial year must not be compared with full years.
+
+# Cleaning checks
+
+## Missing values and duplicates
+
+```{python}
+for name, df in [("pop", pop), ("gdp_pc", gdp_pc), ("x", x)]:
+    print(name, df["year"].min(), df["year"].max(),
+          "nulls:", df.null_count().sum_horizontal().item(),
+          "duplicates:", df.select("province", "year").is_duplicated().sum())
+```
+
+- A panel must have one row per unit and period. Check the key before every join.
+- Tools for missing values: `drop_nulls(cols)`, `fill_null(value)`, `fill_null(strategy="forward")`, `interpolate()`. Filling is a modeling decision: write down why you did it.
+
+## A check across files
+
+- `gdp_pc × pop` is GDP. Summed over provinces it should be Türkiye's GDP:
+
+```{python}
+g = (
+    gdp_pc.join(pop, on=["province", "year"], how="inner")
+    .with_columns(gdp=pl.col("gdp_pc") * pl.col("pop"))
+)
+(
+    g.filter(pl.col("province") != "Türkiye")
+    .group_by("year").agg(pl.col("gdp").sum().alias("sum_prov"))
+    .join(g.filter(pl.col("province") == "Türkiye").select("year", "gdp"), on="year")
+    .with_columns(rel_diff=100 * (pl.col("sum_prov") / pl.col("gdp") - 1))
+    .sort("year")
+    .tail(4)
+)
+```
+
+- Close, but not exact (below 1%). What could make the sum of the provinces differ from Türkiye's value? Report such gaps; do not hide them.
+
+# Joining
+
+## Join types
+
+| `how=` | keeps |
+|--------|-------|
+| `"left"` | all rows of the left table; `null` where the right has no match |
+| `"inner"` | only rows with a match in both |
+| `"full"` | all rows of both |
+| `"anti"` | left rows **without** a match (diagnostic) |
+| `"semi"` | left rows **with** a match, no columns added |
+| `"cross"` | every row of the left with every row of the right |
+
+- `validate="1:1"` or `"m:1"` makes polars check the keys; it stops with an error if a key is duplicated.
+
+## The years do not overlap
+
+```{python}
+pr = [df.filter(pl.col("province") != "Türkiye") for df in (pop, gdp_pc, x)]
+for how in ["inner", "left", "full"]:
+    j = pr[0].join(pr[1], on=["province", "year"], how=how, coalesce=True) \
+             .join(pr[2], on=["province", "year"], how=how, coalesce=True)
+    print(f"{how:6s}", j.height, "rows,", j["year"].min(), "-", j["year"].max())
+```
+
+- Each join type gives a different panel. Decide the period first: all variables exist for 2013–2024 (exports start in 2013, GDP per capita ends in 2024).
+
+## Build the panel from a key table
+
+- Start from the units you want (81 provinces × 12 years), then add each variable with a left join. Missing values stay visible as `null`:
+
+```{python}
+key = pl.read_excel("../data/prov-nuts_match.xlsx").rename({"il": "province"})
+print(key.head(3))
+
+years = pl.DataFrame({"year": range(2013, 2025)}, schema={"year": pl.Int32})
+panel = key.join(years, how="cross")
+for df in pr:
+    panel = panel.join(df, on=["province", "year"], how="left", validate="1:1")
+print(panel.shape)
+panel.null_count()
+```
+
+- Before the join: are the province names the same in both tables?
+
+```{python}
+pr[0].select("province").unique().join(key, on="province", how="anti")
+```
+
+- No row: every name has a match. Here names work; in general prefer codes (`plaka`, `nuts3`), which do not depend on spelling.
+
+## New variables
+
+```{python}
+panel = panel.with_columns(
+    gdp=pl.col("pop") * pl.col("gdp_pc") / 1e9,                   # billion US$
+).with_columns(
+    x_share=100 * pl.col("x") / 1e6 / pl.col("gdp"),               # x: thousand US$
+)
+(
+    panel.filter(pl.col("year") == 2024)
+    .sort("x_share", descending=True)
+    .select("province", "gdp", "x", "x_share")
+    .head(5)
+)
+```
+
+- Check the units before you divide: exports are in thousand US\$, GDP per capita in US\$.
+- Exports are recorded in the province of the firm's head office, not where the goods are produced. Keep this in mind when you compare provinces.
+
+# Two levels: provinces and regions
+
+## The regional labor-market file
+
+```{python}
+lab = pl.read_excel("../data/nuts1_lab_market.xlsx", read_options={"header_row": 1})
+print(lab.schema)
+lab.head(3)
+```
+
+- Row 0 holds the long Turkish names, row 1 the short names: `header_row=1` uses the second row.
+- The rates are text with a decimal comma. The region names are broken (`Ýstanbul`): the file was saved with a different character encoding. Use the codes, not the names.
+
+## Codes must match exactly
+
+```{python}
+print(lab["nuts1"].unique().sort().head(3).to_list(), key["nuts1"].unique().sort().head(3).to_list())
+print(lab.join(key.select("nuts1").unique(), on="nuts1", how="semi").height)
+```
+
+- `TR1` ≠ `tr1`: no row matches. Make the codes identical first:
+
+```{python}
+lab = lab.with_columns(
+    pl.col("nuts1").str.to_lowercase(),
+    pl.col("lfp", "unemp", "unemp_na", "emp").str.replace(",", ".", literal=True).cast(pl.Float64),
+).rename({"yil": "year"})
+print(lab.join(key.select("nuts1").unique(), on="nuts1", how="semi").height)
+```
+
+## Correct names from a second table
+
+```{python}
+regions = pl.read_excel("../data/prov-nuts_match.xlsx", sheet_name="Sheet2")
+regions.head(3)
+```
+
+- Same column name, different content: here `nuts1` is a number (1–12) and the code is in `ibbs_1`. Rename before joining.
+- Some names end with a space (`"Batı Marmara "`): `str.strip_chars()` removes leading and trailing spaces.
+
+```{python}
+regions = regions.select(pl.col("ibbs_1").alias("nuts1"),
+                         pl.col("Bolge").str.strip_chars().alias("region"))
+lab = lab.drop("region").join(regions, on="nuts1", how="left", validate="m:1")
+lab.filter(pl.col("year") == 2024).select("nuts1", "region", "unemp").head(4)
+```
+
+## From regions to provinces (m:1)
+
+- Each province gets the rates of its region:
+
+```{python}
+pl24 = panel.filter(pl.col("year") == 2024).join(
+    lab.select("nuts1", "year", "unemp"), on=["nuts1", "year"], how="left", validate="m:1"
+)
+pl24.filter(pl.col("nuts1") == "tr9").select("province", "nuts1", "gdp_pc", "unemp")
+```
+
+- All provinces of a region have the same value: `unemp` does not vary within a region. It describes the region, not the province.
+
+## From provinces to regions (aggregation)
+
+- The other direction: sum the provinces of each region, then compute per-capita values from the sums.
+
+```{python}
+reg24 = (
+    panel.filter(pl.col("year") == 2024)
+    .group_by("nuts1")
+    .agg(pl.col("pop").sum(), pl.col("gdp").sum(), pl.col("gdp_pc").mean().alias("mean_gdp_pc"))
+    .with_columns(gdp_pc=1e9 * pl.col("gdp") / pl.col("pop"))
+    .join(lab.filter(pl.col("year") == 2024).select("nuts1", "region", "unemp"),
+          on="nuts1", how="left", validate="1:1")
+    .sort("gdp_pc")
+)
+reg24.select("nuts1", "region", "gdp_pc", "mean_gdp_pc", "unemp")
+```
+
+- `gdp_pc` (ratio of sums) is the region's GDP per person. `mean_gdp_pc` (mean of provinces) gives a small province the same weight as a large one.
+
+## What comes next
+
+- In the lab you read the remaining files with `read_tuik`, build the two panels and save them:
+  - `data/provinces.parquet`: 81 provinces × 2013–2024, all provincial variables and the NUTS codes;
+  - `data/nuts1.parquet`: 12 regions × 2004–2025, the labor-market rates.
+- From week 5 on we read these two files.
+
+# Summary
+
+- Look at the raw file first: header rows, empty columns, totals, number formats.
+- Reshape published tables to one row per unit and period (`unpivot`, `pivot`); write a function when many files share a layout.
+- Check totals, keys (`is_duplicated`, `validate=`) and unmatched rows (`anti`, `semi`) after every step.
+- Empty is missing, not zero. Partial years are not comparable with full years.
+- Join on identical codes; aggregate with ratios of sums.

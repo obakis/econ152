@@ -1,0 +1,226 @@
+\PassOptionsToPackage{svgnames}{xcolor}
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{ob}
+\fontselect{fira}
+
+\begin{document}
+
+\title{İzlence \\ 
+ECON152: Python ile Veri Bilimi}
+%\author{Prof. Ozan Bakış \\ Galatasaray Üniversitesi}
+\date{}
+
+\maketitle
+
+\section*{Ders Sorumlusu}
+\begin{itemize}
+    \item Prof. Ozan Bakış, \href{mailto:obakis@gsu.edu.tr}{obakis@gsu.edu.tr}
+     \item Web sayfası ve Özgeçmiş: \url{https://obakis.github.io/}
+    \item Ofis Yeri ve Saatleri: Saray Binası No: C314; Pazartesi 14:00–16:00 (veya randevu ile)
+\end{itemize}
+
+\section*{Ders Bilgileri}
+\begin{itemize}
+%    \item Program: İktisat Lisans
+    \item Yıl / Dönem: 2026–2027 / 2. Dönem
+    \item Derslik / Zaman: IXXX / 11:00–13:00 (XXX)
+    \item Kredi / AKTS: 3 / 4
+    \item Ders Türü: Zorunlu;  Ön Koşul: ECON151
+    \item AKTS Sayfası: \url{https://ects.gsu.edu.tr/tr/program/coursedetails/19599}
+\end{itemize}
+
+\section{Dersin Amacı}
+
+Bu dersin amacı, öğrencilere iktisadi veri analizi süreçlerini Python programlama dili aracılığıyla uygulamalı olarak öğretmektir. Ders kapsamında; TÜİK, TCMB, BDDK, OECD, Dünya Bankası ve Eurostat gibi ulusal ve uluslararası kurumların veri kaynaklarından programatik yöntemlerle veri çekme, ham veriyi temizleme, dönüştürme ve analize hazırlama becerileri kazandırılacaktır.
+
+Öğrenciler, bu derste yalnızca veri işleme tekniklerini öğrenmekle kalmayacak, aynı zamanda nominal iktisadi değişkenleri (GSYH, ücretler, harcama grupları vb.) fiyat endeksleri (TÜFE/ÜFE) kullanarak reel değerlere dönüştürmeyi, iktisadi zaman serilerini seçilen bir baz yıl (=100) esas alarak endeks serilerine çevirmeyi ve nominal büyüklüklerdeki değişimleri fiyat etkisi ve reel etkisi olarak ayrıştırmayı uygulamalı olarak yaparak öğreneceklerdir.
+
+Bu bağlamda ders, teorik iktisat bilgisini Python tabanlı veri işleme ve görselleştirme araçlarıyla birleştirerek; öğrencilerin veri okuryazarlığı, analitik düşünme, tekrarlanabilir araştırma üretme ve iktisadi politikaları veriye dayalı değerlendirme yetkinliklerini ileri düzeyde geliştirmeyi hedeflemektedir. Ders sonunda öğrenciler kod, analiz ve yorumları entegre eden dinamik raporlar hazırlayabilecek ve gerçek dünya iktisadi problemlerine yönelik bağımsız veri bilimi projeleri tasarlayabilecek düzeye gelecektir.
+
+\section{İçerik}
+
+Ders, Python veri bilimi ekosisteminin ve Jupyter Notebook/Quarto ortamının kurulumuyla başlar. Devamında \texttt{polars} ile veri içe aktarma, temel veri yapıları, veri dönüştürme, manipülasyon ve temizleme işlemleri ele alınır. İktisadi zaman serilerinin reel değerlere dönüştürülmesi, endeksleme ve nominal/reel ayrıştırması gibi iktisada özgü veri işleme becerileri üzerinde durulur. Keşifsel veri analizi ve Matplotlib/Seaborn ile ileri düzey görselleştirme teknikleri öğretilir. Dönem boyunca TÜİK, TCMB, Dünya Bankası gibi ulusal ve uluslararası kurumlardan API aracılığıyla veri çekme ve üç farklı vaka çalışması (Fiyat Endeksleri, İl Bazlı Dış Ticaret, Elektrik Tüketimi) üzerinden uygulamalı analizler yapılır.
+
+\section{Dersin Öğrenme Çıktıları}
+
+Bu dersin başarı ile tamamlanması sonucunda öğrenci:
+
+\begin{enumerate}
+    \item Python tabanlı veri bilimi geliştirme ortamlarını (Jupyter Notebook/Lab, conda/pip, sanal ortamlar) kurabilir ve yapılandırabilir.
+    \item TÜİK, TCMB, BDDK, OECD, Dünya Bankası ve Eurostat gibi ulusal/uluslararası kurumların veri portallarından ve API'lerinden programatik yöntemlerle veri çekebilir.
+    \item CSV, Excel, JSON ve SQL gibi farklı formatlardaki iktisadi verileri \texttt{polars} veri çerçevelerine aktarabilir, zaman serisi formatına dönüştürebilir ve periyot eşleştirmesi yapabilir.
+    \item Nominal iktisadi değişkenleri (örn. GSYH, ücretler) uygun fiyat endeksleri (TÜFE/ÜFE) kullanarak reel değerlere dönüştürebilir ve enflasyonist etkilerden arındırılmış seriler üretebilir.
+    \item İktisadi zaman serilerini seçilen bir baz yıl (=100) esas alarak endeks değerlerine çevirebilir; farklı serileri (örn. üretim ve fiyat endeksleri) baz yılı aynılaştırarak karşılaştırılabilir hale getirebilir.
+    \item Nominal büyüklüklerdeki (örn. Milli Gelir, ihracat) değişimleri, fiyat etkisi ve hacim (reel) etkisi olarak ayrıştırabilir; bu bileşenlerin katkı analizini Python ile kurgulayabilir.
+    \item Veri filtreleme, gruplama, birleştirme ve yeniden şekillendirme işlemlerini \texttt{polars} ile uygulayarak iktisadi veri setlerini analize hazır hale getirebilir.
+    \item Keşifsel veri analizi tekniklerini kullanarak betimsel istatistikler, dağılım analizi, korelasyon ve yapısal kırılma tespitleri gerçekleştirebilir.
+    \item Matplotlib ve Seaborn ile yayın kalitesinde ve çok boyutlu iktisadi görselleştirmeler (zaman serisi grafikleri, dağılım matrisleri, bileşen katkı grafikleri) oluşturabilir.
+    \item Jupyter Notebook, Markdown ve Quarto (HTML, PDF ve Word çıktıları) ile kod, analiz ve iktisadi yorumları birleştiren tekrarlanabilir, dinamik politika notları ve araştırma raporları hazırlayabilir.
+\end{enumerate}
+
+\section{Öğretim Yöntemleri}
+
+\begin{itemize}
+    \item Bilgisayar destekli uygulamalı anlatım: Jupyter Notebook/Lab ile canlı kodlama, veri çekme, temizleme ve görselleştirme.
+    \item Kavramsal tartışma ve sezgisel öğrenme: İktisadi teorinin Python tabanlı veri işleme ve görselleştirme araçlarıyla harmanlanması.
+    \item Gerçek dünya iktisadi veri setleri üzerinden vaka analizi: TÜİK, TCMB, OECD, Dünya Bankası, Eurostat vb.
+    \item Kısa, uygulamaya yönelik öğrenme aktiviteleri ve anlık geri bildirim; öğrencilerin kodlama sürecinde yapay zekâdan yararlanabilmesi ancak kullanılan her adımı açıklayabilir ve savunabilir olması.
+    \item Tekrarlanabilir araştırma üretimi: Jupyter ve Markdown entegrasyonu ile dinamik politika notları ve raporlar hazırlama.
+\end{itemize}
+
+\section{Kaynaklar}
+
+\begin{enumerate}
+\item McKinney, W. (2022). \textit{Python for data analysis: Data wrangling with pandas, NumPy, and Jupyter} (3rd ed.). O'Reilly Media. \url{https://wesmckinney.com}
+    
+    \item Faydalanabileceğiniz bazı veri setleri:
+    \begin{itemize}
+        \item World Bank Open Data (Kalkınma göstergeleri): \url{https://data.worldbank.org}
+        \item OECD Data Explorer: \url{https://www.oecd.org/en/data.html}
+        \item Eurostat (Avrupa Birliği istatistikleri): \url{https://ec.europa.eu/eurostat/web/main/data/database}  
+        \item Penn World Table (PWT): \url{https://www.rug.nl/ggdc/productivity/pwt}
+        \item Türkiye İstatistik Kurumu (TÜİK): \url{https://www.tuik.gov.tr} 
+        \item Türkiye Cumhuriyet Merkez Bankası (EVDS): \url{https://evds3.tcmb.gov.tr/anasayfa}
+        \item T.C. Cumhurbaşkanlığı SBB (Ekonomik ve Sosyal göstergeler): \\ \url{https://www.sbb.gov.tr/ekonomik-ve-sosyal-gostergeler} 
+     \end{itemize}
+
+\end{enumerate}
+
+\section{Haftalık Ders Planı}
+
+\begin{enumerate}
+    \item Veri Bilimine Giriş, Python Ortamının Kurulumu ve Tekrarlanabilir Raporlar (Jupyter/Quarto)
+    \item Veri Giriş-Çıkışı ve Temel Veri Yapıları 
+    \item Veri Dönüştürme ve Manipülasyon 
+    \item Veri Temizleme ve Birleştirme
+    \item Keşifsel Veri Analizi ve Raporlama (Quarto ile HTML/PDF/Word)
+    \item ARA SINAV
+    \item Veri Görselleştirme Temelleri 
+    \item İleri Görselleştirme ve Keşifsel Grafikler 
+    \item Ulusal ve Uluslararası Kurumlardan Veri Toplama 
+    \item Vaka Çalışması 1: Fiyat Endeksleri
+    \item Vaka Çalışması 2: İl Bazlı Aylık Dış Ticaret
+    \item Vaka Çalışması 3: Türkiye Elektrik Tüketimi
+    \item PROJE SUNUMLARI I
+    \item PROJE SUNUMLARI II
+\end{enumerate}
+
+\section{Değerlendirme Sistemi}
+
+Bu dersin başarı değerlendirmesi, ezberci yaklaşımlardan uzak, uygulamalı ve kavramsal derinliği ölçen bir yöntemle yapılacaktır. Dersin dönem projesi, öğrencilerin \textbf{dönem boyunca yürüteceği bir araştırma tasarımı projesi} olarak kurgulanmıştır. Bu proje kapsamında öğrenciler, İktisat alanından seçtikleri bir konuya ilişkin araştırma sorusunu ve kullanacakları veri setini \textbf{erken bir aşamada} belirleyecek, ardından bu tasarımı dönem sonunda poster, yazılı rapor ve sözlü sunum ile bütünleştireceklerdir. Proje iki kişilik gruplar halinde yürütülür. Poster, yazılı rapor ve katkı beyanı grup ortak ürünüdür.
+
+Gruplar en fazla iki kişiden oluşur. Grupların oluşturulması ve onaylanması dersin ilk haftalarında tamamlanır. Öğretim elemanının onayı olmadan grup değişikliği yapılmaz. Zorunlu hallerde tek kalan öğrenciler öğretim elemanının kararıyla bir gruba dahil edilir veya bireysel çalışabilir. 
+
+\subsection{Yarıyıl İçi Değerlendirmesi (\%40)}
+
+\subsubsection{Ara Sınav: Araştırma Tasarımı Projesi (Ara Teslim)}
+
+Ara sınav, dönem boyunca yürütülen araştırma tasarımı projesinin \textbf{ara teslimidir}. Öğrenciler, \textbf{İktisat} alanından seçtikleri bir konuya ilişkin araştırma sorularını ve kullanacakları veri setini belirleyeceklerdir. Ara sınav iki bileşenden oluşur:
+
+\begin{enumerate}
+    \item \textbf{Araştırma tasarımı raporu (2--3 sayfa):} Jupyter veya Quarto ile hazırlanmış rapor çıktısı. Çıktısı alınan rapor, \textbf{sunum günü, sunum başlamadan hemen önce} dersin hocasına elden teslim edilir. Bu raporda aşağıdaki başlıklar yer almalıdır:
+    \begin{itemize}
+        \item Başlık ve araştırma sorusu
+        \item Veri kaynakları (kapsam ve dönem belirtilmeli)
+        \item Veriye ilk bakış: bir özet tablo veya bir grafik
+        \item Kullanılması düşünülen değişkenler
+        \item Planlanan yöntem ve beklenen çıktı
+        \item Katkı beyanı ve sonraki adımlar (Raporun başında yazar isimleriyle birlikte, her öğrencinin veri hazırlama ve analiz katkılarını belirten kısa bir not eklenmelidir).
+    \end{itemize}
+
+    \item \textbf{Sunum ve sözlü savunma (5 dakika):} Her grup, araştırma tasarımı için kısa bir sunum yapar. Sunum, rapordaki başlıkları izleyen en fazla 6 slayt ile yapılır. Sunumda her öğrencinin ayrıca konuşması zorunlu değildir; grubu temsilen bir öğrenci sunumu yapabilir. 
+\end{enumerate}
+
+Veriye ilk bakış bölümünde öğrencilerin ilk dört haftada öğrendikleri veri yönetimi ve betimleyici analiz araçlarını kullanmaları beklenir; regresyon veya nedensel analiz beklenmez. Veriye ilk bakış için kullanılan kısa \textbf{Python kodları} raporda veya eklerde yer almalıdır.
+
+Ara sınav notu, teslim edilen yazılı rapor ve sözlü savunma birlikte değerlendirilerek oluşturulur. \textit{Bu değerlendirme, öğrencilerin grup içinde bir araştırma sürecini kurgulama, uygun veriyi seçme ve istatistiksel araçları bağlamsal olarak gerekçelendirme becerilerini ölçer.} Ara sınavda tespit edilecek yöntemsel veya veriye dayalı eksiklikler, öğrencilere geri bildirim olarak iletilerek final projesi öncesinde düzeltme imkânı tanınacaktır.
+
+
+\subsection{Yarıyıl Sonu Değerlendirmesi (\%60)}
+
+\subsubsection{Final Sınavı: Poster Sunumu ve Sözlü Savunma}
+
+Final sınavı üç bileşenden oluşur:
+
+\begin{enumerate}
+    \item \textbf{Yazılı rapor (en fazla 10 sayfa):} Jupyter veya Quarto ile hazırlanmış, Python kodlarını ve bulguları içeren detaylı analiz raporu.
+    
+    \item \textbf{Poster çıktısı:} Dönem projesinin bulgularını özetleyen akademik poster.
+    
+    \item \textbf{Poster sunumu ve sözlü savunma (10 dakika):} Her grup, dönem projesinin bulgularını sınıfa sunar. Sunum sırasında her öğrenci, katkı beyanında üstlendiği bölümleri bizzat sunar. Öğrenciler, dersin hocası ve sınıf arkadaşlarının veri, yöntem ve bulgulara ilişkin sorularına cevaplayarak sözlü savunmayı gerçekleştirir.
+\end{enumerate}
+
+%\paragraph{Sözlü savunma.}
+Sözlü savunmada öğrencilerin kullandıkları yöntemi, model varsayımlarını, bulgularını, sınırlılıklarını ve yapay zekâ araçlarını hangi aşamalarda kullandıklarını açıklamaları beklenir.
+
+%\paragraph{Ara sınav geri bildirimi.}
+Ara sınavda verilen geri bildirimler final projesinde dikkate alınmalıdır. Final raporunda, ara sınav geri bildirimi sonrasında yapılan değişikliklerin kısaca açıklanması beklenir.
+
+
+\subsubsection{Poster Sunum Esasları}
+{
+\renewcommand{\theenumi}{\alph{enumi}}
+\renewcommand{\labelenumi}{\theenumi.}
+\begin{enumerate}
+    \item Poster boyutları aşağıdaki seçeneklerden biri olmalıdır: A1 ($60 \times 84$ cm) veya A2 ($42 \times 60$ cm).
+    \item Poster dili İngilizce veya Türkçe olabilir.
+    \item Poster içeriği; Başlık ve Yazarlar (Katkı Beyanı ile birlikte), Giriş, Veri ve Yöntem, Sonuç ve Tartışma, Referanslar bölümlerini içermelidir. \textbf{Katkı beyanı}; yazar isimlerinin hemen altında veya posterin alt kısmında bir dipnot olarak, her öğrencinin üstlendiği spesifik analiz ve yazım görevlerini (örneğin; veri temizleme, model kurma, literatür) açıkça gösterecek şekilde eklenmelidir.    
+    \item Posterlerde metin yoğunluğundan kaçınılmalı; şekil, tablo, diyagram ve akış şemalarıyla görsel anlatım tercih edilmelidir. Poster çıktısının okunaklı ve anlaşılır olması için posterdeki görsellerin yüksek çözünürlükte olması gerekmektedir.
+    \item Poster sunumları, son iki hafta içinde, ders hocasının ilan edeceği sıra ile dersin yapıldığı sınıfta gerçekleştirilecektir.
+    \item Sunum sırasında öğrencilerin bilgisayarları yanlarında bulunacaktır. Dersin hocası gerekli gördüğü durumlarda proje raporunu, raporda ve eklerinde yer alan Python kodlarını, analiz çıktıları ve veriyi inceleyebilir; öğrencilerden kodun belirli bir bölümünü açıklamasını veya küçük bir değişiklik yaparak sonucu yorumlamasını isteyebilir.
+    \item Öğrenciler posteri istedikleri programı kullanarak hazırlayabilirler. Python'da poster hazırlamak için kullanabileceğiniz bazı paketler/araçlar mevcuttur: \\
+    \url{https://pypi.org/project/niceposter/} \\
+    \url{https://pypi.org/project/poster-generator/} \\
+    \url{https://pypi.org/project/mkposters/} \\
+    \url{https://github.com/kangwonlee/poster-maker}
+\end{enumerate}
+}
+
+\subsubsection{Final Teslim Belgeleri}
+
+Gruplar finalde aşağıdaki belgeleri \textit{sunum günü, sunumları başlamadan hemen önce} ders hocasına elden teslim eder:
+
+\begin{enumerate}
+    \item Poster çıktısı. Poster üzerinde başlık ve yazar isimlerinin hemen altında veya sayfa sonunda bir not/dipnot olarak, her grup üyesinin projedeki spesifik görevlerini belirten \textbf{katkı beyanı} yer almalıdır.
+    \item Jupyter veya Quarto ile hazırlanmış 5--7 sayfalık rapor çıktısı. Raporda kullanılan Python kodları açıkça yer almalıdır. Tablo, grafik ve regresyon gibi kısa kodlar metin içinde; veri hazırlama ve dönüştürme gibi daha uzun kodlar raporun ekinde yer almalıdır. Raporun kapak sayfasında yazar isimleriyle birlikte \textbf{katkı beyanı} da bulunmalıdır.
+\end{enumerate}
+
+Final notu; teslim edilen poster, rapor ve sözlü savunma performansı birlikte değerlendirilerek oluşturulur.
+
+
+
+\subsection*{Değerlendirme Tablosu}
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{@{}l X r@{}}
+\toprule
+\textbf{Değerlendirme} & \textbf{Bileşenler} & \textbf{Ağırlık} \\
+\midrule
+Ara sınav & Yazılı araştırma tasarımı raporu  & \%20 \\
+          & Sözlü savunma & \%20 \\
+          & \textbf{Toplam} & \textbf{\%40} \\
+\addlinespace[0.4em]
+Final & Yazılı final raporu ve poster  & \%40 \\
+      & Sözlü savunma & \%20 \\
+      & \textbf{Toplam} & \textbf{\%60} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+Poster ve yazılı rapor gibi grup teslimleri ortak bir dosya üzerinden değerlendirilir. Bununla birlikte bireysel performans, sözlü savunma ve katkı beyanı dikkate alınarak öğrencilerin nihai notlarına yansıtılır. Öğretim elemanı, grup teslimindeki bireysel katkıyı netleştirmek amacıyla sözlü savunma sırasında ek soru sorabilir veya öğrenciden belirli bir analiz adımını açıklamasını isteyebilir.
+
+\section{Yapay Zekâ Kullanımı}
+
+Bu derste yapay zekâ araçlarının kullanımı serbesttir; ancak öğrenci, teslim ettiği her kod parçasını, tabloyu, grafiği, analiz adımını ve yorumu açıklamak, doğrulamak ve sözlü savunmada gerekçelendirmekle yükümlüdür. Öğrenci, yapay zekâ tarafından üretilen kodların, kaynakların veya metinlerin doğruluğunu kontrol etmekten sorumludur. Yapay zekâ araçlarına kişisel veri, kısıtlı veri, telifli veri veya araştırma etiği açısından hassas veri yüklenemez. Yapay zekâ ile veri üretmek, eksik veriyi uydurmak, kaynak uydurmak veya analiz sonucunu olduğundan farklı göstermek akademik dürüstlük ihlali sayılır.
+
+\section{Mazeret Durumu}
+
+Belgelenmiş haklı bir nedenle ara sınav proje teslimine veya final sunumuna katılamayan öğrenciler için, aynı yarıyıl içerisinde öğretim elemanı tarafından belirlenecek alternatif bir tarihte mazeret hakkı tanınacaktır.
+
+Grup üyelerinden biri belgelenmiş mazeret nedeniyle final poster sunumuna katılamazsa, diğer öğrenci poster sunumunu gerçekleştirir. Mazeretli öğrencinin sözlü savunması, öğretim elemanının uygun göreceği bir tarihte ayrıca planlanabilir.
+
+\end{document}

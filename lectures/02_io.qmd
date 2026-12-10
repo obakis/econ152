@@ -1,0 +1,226 @@
+---
+title: "Week 2: Data Input-Output and Basic Data Structures"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import os
+import sqlite3
+import tempfile
+
+import numpy as np
+import polars as pl
+
+pl.Config.set_tbl_rows(20)
+tmp = tempfile.mkdtemp()   # a scratch folder for the files we write
+```
+
+# Basic data structures
+
+## Series and DataFrame
+
+- A **Series** is one column: a name, a type and values.
+- A **DataFrame** is a set of Series of equal length: one row per observation.
+
+```{python}
+infl = pl.Series("inf", [8.9, 7.7, 7.8, 11.1])
+print(infl.dtype, infl.len(), infl.mean())
+```
+
+```{python}
+df = pl.DataFrame({
+    "year": [2014, 2015, 2016, 2017],
+    "inf": [8.9, 7.7, 7.8, 11.1],
+})
+df
+```
+
+- The numbers above are the inflation rates of `tur_gdp-un-inf.xlsx` for 2014–2017, rounded.
+- `df["inf"]` returns a Series; `df.select("inf")` returns a DataFrame with one column.
+
+## Types
+
+| polars type | content | example |
+|-------------|---------|---------|
+| `Int64`, `Int32` | whole numbers | year, province code |
+| `Float64` | decimal numbers | GDP, rates |
+| `String` | text | province name |
+| `Boolean` | `true`/`false` | crisis year? |
+| `Date`, `Datetime` | dates | 2024-01-01 |
+| `Categorical`, `Enum` | a few repeated labels | region |
+
+- A column has **one** type. Missing values are `null` in every type.
+- Change a type with `cast`:
+
+```{python}
+df.with_columns(pl.col("year").cast(pl.Int32), pl.col("inf").cast(pl.String)).schema
+```
+
+## Missing values
+
+```{python}
+s = pl.Series("x", [1.0, None, 3.0])
+print(s.null_count(), s.mean())     # mean ignores nulls
+```
+
+- `null` = missing. `NaN` ("not a number", e.g. 0/0) is a different thing in polars; `fill_nan(None)` turns NaN into null.
+- Every statistic tells you how it treats nulls; check `null_count()` before computing.
+
+## NumPy arrays
+
+- polars stores each column as an array; NumPy is the basic array library of scientific Python.
+
+```{python}
+a = df["inf"].to_numpy()
+print(type(a), a.mean(), np.log(a).round(3))
+```
+
+- We use NumPy for random numbers and some mathematical functions; data handling is done in polars.
+
+# Reading and writing files
+
+## Formats
+
+| Format | Read | Write | Comment |
+|--------|------|-------|---------|
+| CSV | `pl.read_csv` | `df.write_csv` | universal; types are guessed |
+| Excel | `pl.read_excel` | `df.write_excel` | what institutions publish |
+| JSON | `pl.read_json`, `pl.read_ndjson` | `df.write_json`, `df.write_ndjson` | web APIs |
+| Parquet | `pl.read_parquet`, `pl.scan_parquet` | `df.write_parquet` | types kept, small, fast |
+| SQL database | `pl.read_database` | (via the database) | data in a database server or file |
+
+## CSV and Excel
+
+```{python}
+el = pl.read_csv("../data/elektrik_df.csv")
+print(el.shape)
+el.head()
+```
+
+- `elektrik_df.csv`: monthly electricity consumption in Türkiye (`el`), 2010–2017.
+
+```{python}
+gdp = pl.read_excel("../data/tur_gdp-un-inf.xlsx")
+print(gdp.shape)
+gdp.select("year", "gdp_gr", "un", "inf").head(3)
+```
+
+- Writing Excel with several sheets (needs `xlsxwriter`, which is installed):
+
+```{python}
+import xlsxwriter
+
+path_x = os.path.join(tmp, "two_sheets.xlsx")
+with xlsxwriter.Workbook(path_x) as wb:
+    el.write_excel(wb, worksheet="electricity")
+    gdp.write_excel(wb, worksheet="gdp")
+print(pl.read_excel(path_x, sheet_name="gdp").shape)
+```
+
+## JSON
+
+- Web APIs return JSON: a list of records `{"name": value, ...}`.
+
+```{python}
+path_j = os.path.join(tmp, "el.json")
+el.write_json(path_j)
+print(open(path_j).read()[:120])
+print(pl.read_json(path_j).equals(el))
+```
+
+- **NDJSON** (newline-delimited JSON): one record per line; common for large files and logs.
+
+```{python}
+path_nd = os.path.join(tmp, "el.ndjson")
+el.write_ndjson(path_nd)
+print(open(path_nd).read()[:90])
+```
+
+## Parquet
+
+```{python}
+path_p = os.path.join(tmp, "gdp.parquet")
+gdp.write_parquet(path_p)
+print("xlsx:", os.path.getsize("../data/tur_gdp-un-inf.xlsx"), "bytes")
+print("parquet:", os.path.getsize(path_p), "bytes")
+print(pl.read_parquet(path_p).schema == gdp.schema)
+```
+
+- Parquet keeps the types: what you write is what you read. Use it for your cleaned data.
+
+## SQL databases
+
+- Data in organizations often live in a database. You send a query in **SQL**; the answer comes back as a table.
+- We build a small SQLite database (a single file; `sqlite3` comes with Python) from the electricity data:
+
+```{python}
+path_db = os.path.join(tmp, "energy.db")
+con = sqlite3.connect(path_db)
+con.execute("CREATE TABLE el (year INTEGER, month INTEGER, el REAL)")
+con.executemany("INSERT INTO el VALUES (?, ?, ?)", el.rows())
+con.commit()
+```
+
+```{python}
+query = """
+SELECT year, SUM(el) AS el_total, COUNT(*) AS n_months
+FROM el
+GROUP BY year
+ORDER BY year
+"""
+pl.read_database(query, connection=con)
+```
+
+- The database did the work (sum by year); polars only received the result.
+
+# Time series format
+
+## From year and month to a date
+
+- `elektrik_df.csv` has `year` and `month` columns. A time series needs one **date** column, sorted:
+
+```{python}
+el = (
+    el.with_columns(date=pl.date(pl.col("year"), pl.col("month"), 1))
+    .sort("date")
+    .select("date", "el")
+)
+el.head(3)
+```
+
+- Dates written as text are parsed with `str.to_date`:
+
+```{python}
+pl.Series(["2024-01-31", "2024-02-29"]).str.to_date("%Y-%m-%d")
+```
+
+## Period alignment
+
+- Electricity is **monthly**; GDP and inflation are **annual**. To compare them, bring them to the same frequency.
+- Monthly → quarterly or annual: aggregate. For a flow (consumption, exports) the sum; for a level or a rate (price index, interest rate) usually the mean.
+
+```{python}
+el_q = el.group_by_dynamic("date", every="1q").agg(pl.col("el").sum(), pl.len().alias("n"))
+el_q.head(5)
+```
+
+```{python}
+el_y = (
+    el.group_by(pl.col("date").dt.year().alias("year"))
+    .agg(pl.col("el").sum(), pl.len().alias("n_months"))
+    .sort("year")
+)
+el_y.join(gdp.select("year", "gdp_gr"), on="year", how="left")
+```
+
+- Always keep the number of months (`n`): an annual sum of 11 months is not an annual value.
+- `how="left"`: keep all years of the electricity data; GDP growth is missing (`null`) where the GDP file has no year.
+- Week 4: joins and period alignment in more detail.
+
+# Summary
+
+- One type per column; check `schema` and `null_count()` after every read.
+- Read with `pl.read_*`, write with `df.write_*`; Parquet for your own cleaned data.
+- Time series: one sorted date column; aggregate to a common frequency before comparing series (sum for flows, mean for levels and rates).

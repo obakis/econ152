@@ -1,0 +1,292 @@
+---
+title: "Week 1: Introduction to Data Science and Setting Up the Python Environment"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import sys
+
+import matplotlib.pyplot as plt
+import polars as pl
+
+pl.Config.set_tbl_rows(20);
+```
+
+# Data science for economists
+
+## What is data science?
+
+- Data science is the practice of turning raw data into knowledge with code: you **retrieve** data, **clean** and **transform** it, **explore** and **visualize** it, and **communicate** the results.
+- A typical project follows these steps:
+  1. Import: read data from files (CSV, Excel, JSON, Parquet) or from the APIs of institutions.
+  2. Clean: fix types, missing values, names, units.
+  3. Transform: filter, create new variables, group and summarize, merge, reshape.
+  4. Explore and visualize: descriptive statistics, distributions, time series plots.
+  5. Communicate: a report that combines code, results and interpretation.
+- The steps are not linear: a plot often shows a data problem, and you go back to cleaning.
+- In this course every step is done with code, so that the whole analysis can be repeated by anyone (including you, six months later).
+
+## Why economists need it
+
+- Economic data come from many institutions, in different formats, frequencies and units:
+  - TURKSTAT, CBRT (EVDS), BRSA, the Presidency Strategy and Budget Office
+  - World Bank, OECD, Eurostat, Penn World Table
+- Typical economic tasks that this course covers:
+  - converting **nominal** values (GDP, wages, exports) into **real** values with a price index;
+  - converting series into an **index** with a chosen base year ($= 100$);
+  - decomposing a nominal change into a **price effect** and a **volume (real) effect**;
+  - aligning series with different frequencies (monthly, quarterly, annual).
+- Three case studies at the end of the semester: price indices, provincial monthly foreign trade, electricity consumption in Türkiye.
+
+## Types of economic data
+
+- **Cross-section:** many units at one point in time (provinces in 2024).
+- **Time series:** one unit over time (Türkiye's monthly CPI).
+- **Panel:** many units over time (provinces, monthly, 2010–2024).
+- Two questions to ask about every variable:
+  - **Unit and scale:** TL, thousand TL, USD, percent, index ($2003 = 100$)?
+  - **Nominal or real, stock or flow, frequency?**
+- Most errors in applied work are not in the "model" but in these details.
+
+## Reproducible work
+
+- A result is **reproducible** if someone else can obtain it again from the same data and code.
+- Rules we follow in this course:
+  - Never edit raw data by hand; every change is a line of code.
+  - Keep data, code and report in one course folder.
+  - A report is produced from code (Jupyter notebook or Quarto document), not by copying numbers into Word.
+  - Record the package versions (`pyproject.toml`, `uv.lock`).
+
+# Course organization
+
+## Weekly plan
+
+| Week | Topic |
+|------|-------|
+| 1 | Introduction to data science, setting up the Python environment and reproducible reports (Jupyter/Quarto) |
+| 2 | Data input-output and basic data structures |
+| 3 | Data transformation and manipulation |
+| 4 | Data cleaning and merging |
+| 5 | Exploratory data analysis and reporting (HTML/PDF/Word with Quarto) |
+| 6 | Midterm exam (research design presentations) |
+| 7 | Fundamentals of data visualization |
+| 8 | Advanced visualization and exploratory graphics |
+| 9 | Data collection from national and international institutions |
+| 10 | Case study 1: Price indices |
+| 11 | Case study 2: Provincial monthly foreign trade |
+| 12 | Case study 3: Electricity consumption in Türkiye |
+| 13–14 | Project presentations |
+
+## Assessment
+
+- The term project is a **research design project** carried out in groups of (at most) two.
+- **Midterm (40%):** research design report (2–3 pages, Jupyter or Quarto) and a 5-minute presentation. The "first look at the data" section uses the tools of weeks 1–4.
+- **Final (60%):** written report, poster, and poster presentation with oral defense.
+- AI tools are allowed, but you must be able to explain, verify and defend every line of code, table, figure and interpretation you submit.
+- Details: see the syllabus.
+
+## Resources
+
+- McKinney, W. (2022). *Python for Data Analysis* (3rd ed.). Free online version: <https://wesmckinney.com/book/>
+- The book uses **pandas**; in this course we use **polars** for data frames. The ideas (data frames, filtering, grouping, merging, reshaping) are the same; the syntax differs.
+- Polars user guide: <https://docs.pola.rs/>
+
+# The toolchain
+
+## Components
+
+| Tool | Role |
+|------|------|
+| Python | the programming language |
+| packages | polars (data frames), matplotlib and seaborn (plots), statsmodels (statistics), ... |
+| uv | installs Python and the packages; manages the course environment |
+| Positron (or VS Code) | editor: write code, run it, see data and plots |
+| Jupyter notebook (`.ipynb`) | code, output and text in cells; for labs and exploration |
+| Quarto (`.qmd`) | turns code + text into HTML, PDF or Word reports |
+| Google Colab | Jupyter in the browser; for school computers |
+
+- Installation: follow `notes_setup.txt` on the course page (or run `setup_python.ps1` / `setup_python.sh`).
+- Daily use: `notes_workflow.txt`. Choosing an editor: `notes_editor.txt`.
+
+## Environments: why and how
+
+- Each project needs certain packages in certain versions. An **environment** is a folder (`.venv`) with one Python and exactly those packages.
+- Two files describe the environment:
+  - `pyproject.toml`: the list of packages we need (written by hand);
+  - `uv.lock`: the exact versions of all packages and their dependencies (written by uv).
+- With these two files everybody gets the same environment:
+
+```bash
+uv sync                      # create/update .venv from pyproject.toml + uv.lock
+uv run python my_script.py   # run Python inside the environment
+uv run jupyter lab           # start JupyterLab inside the environment
+uv run quarto render report.qmd
+uv add <package>             # add a package to pyproject.toml and uv.lock
+```
+
+## Your course folder
+
+```
+econ152/
+├── pyproject.toml, uv.lock   (from the course page)
+├── .venv/                    (created by uv sync; never edit, never share)
+├── data/                     (data files used by the labs)
+├── lab01_intro.ipynb
+├── lab02_....ipynb
+└── ...
+```
+
+- Labs read data with relative paths such as `"data/tur_gdp-un-inf.xlsx"`. Python looks for the file relative to the **working directory**, i.e. the folder of the notebook.
+- Do not put this folder inside OneDrive, Desktop or Documents, and avoid spaces and Turkish characters in the path.
+
+## Check the environment
+
+The first cell of every notebook can tell you which Python is running:
+
+```{python}
+print("Python version:", sys.version.split()[0])
+print("Polars version:", pl.__version__)
+```
+
+- On your computer, `sys.executable` must point to the `.venv` in your course folder. If it does not, you are using another Python.
+
+## Jupyter notebooks
+
+- A notebook is a list of **cells**:
+  - code cells: run with Shift + Enter; the output appears below the cell;
+  - markdown cells: text, headings, lists, math such as $\pi_t = 100 \times (P_t/P_{t-1} - 1)$.
+- Cells run in the order **you** run them, not in the order they appear. Before you submit or render: **Restart Kernel and Run All Cells**.
+- Shortcuts: Esc + M (markdown cell), Esc + Y (code cell), Esc + A / B (new cell above / below).
+
+## Quarto documents
+
+- A `.qmd` file is plain text: a YAML header, markdown text and code chunks.
+
+````markdown
+---
+title: "My first report"
+format: html
+---
+
+## Inflation in Türkiye
+
+```{{python}}
+import polars as pl
+df = pl.read_excel("data/tur_gdp-un-inf.xlsx")
+df.select("year", "inf").tail()
+```
+````
+
+- `uv run quarto preview report.qmd` shows a live preview; `uv run quarto render report.qmd --to pdf` (or `docx`, `html`) produces the final file.
+- Quarto also renders notebooks: `uv run quarto render lab01_intro.ipynb --to html`.
+- These notes are Quarto documents.
+
+# Python essentials
+
+## Numbers, strings, variables
+
+- These are the building blocks we use every week. Chapters 2–3 of McKinney (2022) cover them in more detail.
+
+```{python}
+p_2016 = 24456.88    # price index, 2016
+p_2017 = 27182.43    # price index, 2017
+inflation = (p_2017 / p_2016 - 1) * 100
+print(inflation)
+print(f"Inflation in 2017: {inflation:.1f}%")   # f-string: formatted output
+type(inflation), type(2017), type("Türkiye")
+```
+
+- Integer (`int`), decimal (`float`), text (`str`), logical (`bool`: `True`/`False`).
+- `=` assigns a value to a name; `==` compares.
+
+## Lists and dictionaries
+
+```{python}
+years = [2014, 2015, 2016, 2017]          # list: ordered, indexed from 0
+cpi = [21075.82, 22692.51, 24456.88, 27182.43]
+print(years[0], years[-1])                  # first and last element
+print(years[1:3])                           # slicing: elements 1 and 2
+
+capitals = {"TR": "Ankara", "FR": "Paris"}  # dictionary: key -> value
+capitals["DE"] = "Berlin"
+print(capitals["FR"])
+```
+
+- The CPI values above are the `cpi94` values of the data set used below (1994 = 100).
+
+## Loops, comprehensions, functions
+
+```{python}
+# loop: year-on-year inflation from a list of price levels
+infl = []
+for i in range(1, len(cpi)):
+    infl.append(round((cpi[i] / cpi[i - 1] - 1) * 100, 2))
+print(infl)
+
+# the same with a list comprehension
+print([round((cpi[i] / cpi[i - 1] - 1) * 100, 2) for i in range(1, len(cpi))])
+
+# the same as a reusable function
+def growth(x):
+    """Percentage change between consecutive elements of x."""
+    return [(b / a - 1) * 100 for a, b in zip(x[:-1], x[1:])]
+
+print([round(g, 2) for g in growth(cpi)])
+```
+
+- Indentation (4 spaces) defines the body of a loop or function.
+- From next week on we do such calculations on whole columns with polars instead of loops.
+
+## Modules and packages
+
+- `import polars as pl` loads the polars package and gives it the short name `pl`.
+- Conventions we use: `import polars as pl`, `import numpy as np`, `import matplotlib.pyplot as plt`, `import seaborn as sns`.
+- Help: `help(pl.read_csv)` or, in Jupyter, `pl.read_csv?`.
+
+# A first look at economic data
+
+## Reading a file
+
+- `tur_gdp-un-inf.xlsx`: annual data for Türkiye. Main variables: `gdp_gr` (real GDP growth, %), `un` (unemployment rate, %), `inf` (inflation, %), `cpi94` (CPI, 1994 = 100), `ngdp` (nominal GDP).
+
+```{python}
+df = pl.read_excel("../data/tur_gdp-un-inf.xlsx")
+print(df.shape)
+df.head()
+```
+
+- A **data frame**: rows are observations (years), columns are variables. Every column has one type (`i64` integer, `f64` decimal, `str` text, ...).
+- The data cover `{python} df["year"].min()`–`{python} df["year"].max()`.
+
+## Summaries
+
+```{python}
+df.select("gdp_gr", "un", "inf").describe()
+```
+
+```{python}
+# the year with the highest inflation
+df.sort("inf", descending=True).select("year", "inf").head(3)
+```
+
+## A first plot
+
+```{python}
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(df["year"], df["inf"], marker="o", label="Inflation")
+ax.plot(df["year"], df["un"], marker="s", label="Unemployment")
+ax.set_xlabel("Year")
+ax.set_ylabel("Percent")
+ax.legend()
+plt.show()
+```
+
+- Reading, summarizing, plotting: three lines each. The rest of the course adds the steps in between (cleaning, transforming, merging) and better plots.
+
+## What comes next
+
+- Week 2: reading and writing data in different formats (CSV, Excel, JSON, Parquet), polars data structures.
+- Before next week: finish the installation (`notes_setup.txt`), create your `econ152` folder and run `lab01_intro.ipynb`.
+- Start thinking about your project group and a topic.

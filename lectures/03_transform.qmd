@@ -1,0 +1,231 @@
+---
+title: "Week 3: Data Transformation and Manipulation"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import polars as pl
+
+pl.Config.set_tbl_rows(20)
+
+gdp = pl.read_csv("../data/tur_gdp-un-inf.csv", null_values="NA")
+pwt = pl.read_parquet("../data/pwt10.parquet").with_columns(
+    pl.col("country").cast(pl.String)
+)
+```
+
+# Expressions and the main verbs
+
+## Expressions
+
+- An **expression** describes a computation on columns: `pl.col("ngdp") / pl.col("cpi94")`. It is not run until you use it inside a verb.
+- The main verbs:
+
+| Verb | What it does |
+|------|--------------|
+| `select` | keep / compute columns (result: only those columns) |
+| `with_columns` | add or replace columns (result: all columns) |
+| `filter` | keep rows that satisfy a condition |
+| `sort` | order rows |
+| `group_by(...).agg(...)` | one row per group |
+| `.over(...)` | a group computation, but keep every row |
+
+- Verbs are chained; each returns a new DataFrame. Write one step per line.
+
+## select, filter, sort
+
+```{python}
+(
+    gdp.filter(pl.col("year") >= 2010)
+    .select("year", "gdp_gr", "inf", "un")
+    .sort("inf", descending=True)
+    .head(5)
+)
+```
+
+- Several conditions in `filter` are combined with "and"; use `|` for "or":
+
+```{python}
+gdp.filter((pl.col("gdp_gr") < 0) | (pl.col("inf") > 80)).select("year", "gdp_gr", "inf")
+```
+
+## with_columns and conditional values
+
+```{python}
+gdp = gdp.with_columns(
+    recession=pl.col("gdp_gr") < 0,
+    inf_regime=pl.when(pl.col("inf") >= 50).then(pl.lit("high"))
+               .when(pl.col("inf") >= 10).then(pl.lit("moderate"))
+               .otherwise(pl.lit("low")),
+)
+gdp.group_by("inf_regime").agg(pl.len(), pl.col("gdp_gr").mean()).sort("len", descending=True)
+```
+
+# Transformations of time series
+
+## Lags, differences, growth rates
+
+- Sort by time first. Then:
+  - `shift(1)`: the previous value (lag);
+  - `diff()`: $x_t - x_{t-1}$;
+  - `pct_change()`: $x_t / x_{t-1} - 1$;
+  - log difference: $\ln x_t - \ln x_{t-1} \approx$ growth rate for small changes.
+
+```{python}
+gdp = gdp.sort("year").with_columns(
+    cpi_lag=pl.col("cpi94").shift(1),
+    cpi_gr=100 * pl.col("cpi94").pct_change(),
+    cpi_dlog=100 * pl.col("cpi94").log().diff(),
+)
+gdp.select("year", "cpi94", "cpi_lag", "cpi_gr", "inf", "cpi_dlog").tail(5)
+```
+
+- `cpi_gr` equals `inf`: the inflation column is the growth rate of `cpi94`.
+- With high inflation the log difference is far below the growth rate (1994: `{python} f"{gdp.filter(pl.col('year') == 1994)['cpi_gr'].item():.1f}"`% vs `{python} f"{gdp.filter(pl.col('year') == 1994)['cpi_dlog'].item():.1f}"`%): use the approximation only for small rates.
+
+## Moving averages
+
+```{python}
+gdp.with_columns(
+    gdp_gr_ma3=pl.col("gdp_gr").rolling_mean(window_size=3)
+).select("year", "gdp_gr", "gdp_gr_ma3").tail(6)
+```
+
+# Economics-specific transformations
+
+## Nominal and real values
+
+- A nominal value is measured in current prices; a real value in the prices of a base year:
+
+$$
+\text{real}_t = \frac{\text{nominal}_t}{P_t} \times 100, \qquad P_{\text{base}} = 100.
+$$
+
+- `cpi94` has base 1994 = 100, so `ngdp / cpi94 * 100` is GDP in 1994 prices (deflated by the CPI):
+
+```{python}
+gdp = gdp.with_columns(rgdp_cpi=pl.col("ngdp") / pl.col("cpi94") * 100)
+gdp.select("year", "ngdp", "cpi94", "rgdp_cpi").tail(4)
+```
+
+- The correct deflator for GDP is the **GDP deflator**, not the CPI; our file has only the CPI. The next slides show how large the difference is.
+
+## Changing the base year
+
+- To rebase an index to year $b$: $I^{(b)}_t = 100 \times I_t / I_b$.
+
+```{python}
+base = gdp.filter(pl.col("year") == 2003)["cpi94"].item()
+gdp = gdp.with_columns(cpi03=100 * pl.col("cpi94") / base)
+gdp.filter(pl.col("year").is_in([1994, 2003, 2017])).select("year", "cpi94", "cpi03")
+```
+
+- Rebasing changes the level, not the growth rates.
+
+## Price and volume
+
+- Nominal growth = price growth + volume (real) growth, exactly in the form
+
+$$
+(1 + g^{\text{nom}}_t) = (1 + \pi_t)(1 + g^{\text{real}}_t).
+$$
+
+```{python}
+dec = gdp.with_columns(
+    nom_gr=100 * pl.col("ngdp").pct_change(),
+    real_gr_cpi=100 * pl.col("rgdp_cpi").pct_change(),
+).with_columns(
+    check=100 * ((1 + pl.col("inf") / 100) * (1 + pl.col("real_gr_cpi") / 100) - 1)
+)
+dec.select("year", "nom_gr", "inf", "real_gr_cpi", "check", "gdp_gr").tail(6)
+```
+
+- `check` reproduces `nom_gr`: the decomposition is an identity.
+- `real_gr_cpi` (deflated by the CPI) differs from the official real growth `gdp_gr` (deflated by the GDP deflator). The choice of deflator matters.
+
+# Grouping
+
+## group_by and agg
+
+- `pwt10.parquet`: Penn World Table 10, countries × years, 1950–2019. `rgdpna`: real GDP (national accounts, constant prices), `pop`: population (millions).
+
+```{python}
+countries = ["Turkey", "Greece", "Poland", "Mexico", "Republic of Korea"]
+sub = (
+    pwt.filter(pl.col("country").is_in(countries), pl.col("year") >= 1990)
+    .select("country", "year", "rgdpna", "pop")
+    .with_columns(gdppc=pl.col("rgdpna") / pl.col("pop"))
+)
+sub.group_by("country").agg(
+    pl.len().alias("n_years"),
+    pl.col("year").min().alias("first"),
+    pl.col("gdppc").last().alias("gdppc_last"),
+).sort("gdppc_last", descending=True)
+```
+
+- `last()` takes the last row of each group in the current order; sort by year first if the order is not guaranteed.
+
+## over: group computations on every row
+
+- Growth rates and indices must be computed **within** each country, never across the boundary between two countries:
+
+```{python}
+sub = sub.sort("country", "year").with_columns(
+    gr=100 * pl.col("gdppc").pct_change().over("country"),
+    idx1990=100 * pl.col("gdppc") / pl.col("gdppc").first().over("country"),
+)
+sub.filter(pl.col("year").is_in([1990, 1991, 2019])).sort("country", "year")
+```
+
+- Without `.over("country")`, the 1990 growth rate of a country would be computed from the 2019 value of the previous country.
+
+## Averages of growth rates
+
+```{python}
+sub.group_by("country").agg(
+    mean_gr=pl.col("gr").mean(),
+    cagr=100 * ((pl.col("gdppc").last() / pl.col("gdppc").first())
+                ** (1 / (pl.col("year").last() - pl.col("year").first())) - 1),
+).sort("cagr", descending=True)
+```
+
+- The **compound annual growth rate** (CAGR) is the constant rate that takes the first value to the last one. The arithmetic mean of annual rates is larger whenever growth varies from year to year.
+
+# Text and dates
+
+## Strings
+
+```{python}
+(
+    pwt.select("country").unique()
+    .filter(pl.col("country").str.contains("Republic"))
+    .with_columns(short=pl.col("country").str.replace(" Republic of", "").str.to_uppercase())
+    .sort("country")
+    .head(5)
+)
+```
+
+- Useful: `str.contains`, `str.starts_with`, `str.replace`, `str.strip_chars`, `str.to_lowercase`, `str.slice`, `str.split`.
+
+## Dates
+
+```{python}
+el = pl.read_csv("../data/elektrik_df.csv").with_columns(
+    date=pl.date(pl.col("year"), pl.col("month"), 1)
+)
+el.with_columns(
+    quarter=pl.col("date").dt.quarter(),
+    weekday_first=pl.col("date").dt.strftime("%A"),
+    yoy=100 * pl.col("el").pct_change(12),
+).tail(4)
+```
+
+- `pct_change(12)`: change against the same month of the previous year. For monthly data with seasonality this is the usual growth rate.
+
+# Summary
+
+- Verbs: `select`, `with_columns`, `filter`, `sort`, `group_by().agg()`, `.over()`.
+- Time series: sort first; `shift`, `diff`, `pct_change`, rolling means; within groups always with `.over(...)`.
+- Economics: real = nominal / price index × 100; rebasing; nominal growth = price × volume growth; the deflator matters.

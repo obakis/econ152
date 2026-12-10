@@ -1,0 +1,257 @@
+---
+title: "Week 5: Exploratory Data Analysis and Reporting"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{python}
+#| label: setup
+import matplotlib.pyplot as plt
+import polars as pl
+import seaborn as sns
+import statsmodels.formula.api as smf
+from scipy import stats
+
+pl.Config.set_tbl_rows(20);
+
+prov = (
+    pl.read_parquet("../data/provinces.parquet")
+    .with_columns(gdp=pl.col("pop") * pl.col("gdp_pc") / 1e9)          # billion US$
+    .with_columns(x_share=100 * pl.col("x") / 1e6 / pl.col("gdp"))     # x: thousand US$
+)
+nuts1 = pl.read_parquet("../data/nuts1.parquet")
+p24 = prov.filter(pl.col("year") == 2024).join(
+    nuts1.filter(pl.col("year") == 2024).select("nuts1", "region", "unemp"),
+    on="nuts1", how="left", validate="m:1",
+)
+```
+
+# Exploratory data analysis
+
+## What EDA is for
+
+- Before any model: what do the data look like, what is unusual, which relations are visible?
+- Questions to answer:
+  1. Distribution of each variable: center, spread, skewness, extreme values.
+  2. Relations between variables: correlations, group differences.
+  3. Patterns over time: trends, breaks, seasonality.
+  4. Data problems: impossible values, gaps, units.
+- Data in this lecture: `provinces.parquet` and `nuts1.parquet` (week 4), 81 provinces, 2024.
+
+## Summary statistics
+
+```{python}
+p24.select("gdp", "gdp_pc", "x_share", "el_pc", "birth_rate", "div_rate", "mig_rate").describe()
+```
+
+- The mean of GDP is far above its median: a few very large provinces pull the mean up. Look at the distribution before reporting a mean.
+
+## Distributions
+
+```{python}
+#| label: fig-hist
+#| fig-cap: "Distribution of provincial GDP, 2024: levels (left) and logs (right)."
+fig, axes = plt.subplots(1, 2, figsize=(9, 3.5))
+sns.histplot(p24.to_pandas(), x="gdp", bins=30, ax=axes[0])
+sns.histplot(p24.with_columns(log_gdp=pl.col("gdp").log()).to_pandas(),
+             x="log_gdp", bins=20, ax=axes[1])
+axes[0].set_xlabel("GDP (billion US$)")
+axes[1].set_xlabel("log GDP")
+plt.tight_layout()
+plt.show()
+```
+
+- @fig-hist: in levels, almost all provinces are in the first bars; in logs the distribution is readable. Income, GDP, exports, population: look at them in logs.
+
+## Skewness and outliers
+
+```{python}
+p24.select(
+    pl.col("gdp").skew().alias("skew_gdp"),
+    pl.col("gdp").log().skew().alias("skew_log_gdp"),
+    pl.col("birth_rate").skew().alias("skew_birth"),
+)
+```
+
+- Two simple outlier rules:
+  - **IQR rule:** below $Q_1 - 1.5\,\text{IQR}$ or above $Q_3 + 1.5\,\text{IQR}$;
+  - **z-score:** $|z| > 3$ with $z = (x - \bar x)/s$.
+
+```{python}
+q1, q3 = p24["birth_rate"].quantile(0.25), p24["birth_rate"].quantile(0.75)
+iqr = q3 - q1
+(
+    p24.with_columns(z=(pl.col("birth_rate") - pl.col("birth_rate").mean()) / pl.col("birth_rate").std())
+    .filter((pl.col("birth_rate") > q3 + 1.5 * iqr) | (pl.col("z").abs() > 3))
+    .select("province", "birth_rate", "z")
+    .sort("birth_rate", descending=True)
+)
+```
+
+- The two rules do not flag the same provinces.
+- An outlier is a question, not an error: check the source, then decide (keep, report separately, use a robust statistic). Never delete it silently.
+
+## Relations between variables
+
+```{python}
+cols = ["gdp_pc", "el_pc", "x_share", "birth_rate", "div_rate", "mig_rate"]
+p24.select(cols).corr().with_columns(pl.Series("var", cols)).select("var", *cols)
+```
+
+- Pearson correlation measures linear association. With skewed variables or outliers, also look at the rank (Spearman) correlation:
+
+```{python}
+p24.select(
+    pearson=pl.corr("birth_rate", "div_rate"),
+    spearman=pl.corr("birth_rate", "div_rate", method="spearman"),
+)
+```
+
+## Group comparisons
+
+```{python}
+(
+    p24.group_by("region")
+    .agg(pl.len().alias("n"),
+         pl.col("birth_rate").median().alias("birth_median"),
+         pl.col("gdp_pc").median().alias("gdp_pc_median"),
+         pl.col("unemp").first())
+    .sort("birth_median", descending=True)
+)
+```
+
+- `unemp` comes from `nuts1.parquet`: one value per region, so `first()` is enough.
+
+```{python}
+#| label: fig-box
+#| fig-cap: "Crude birth rates of provinces by NUTS-1 region, 2024."
+fig, ax = plt.subplots(figsize=(9, 3.8))
+order = p24.group_by("region").agg(pl.col("birth_rate").median()).sort("birth_rate")["region"].to_list()
+sns.boxplot(p24.to_pandas(), x="region", y="birth_rate", order=order, ax=ax)
+ax.set_xlabel("")
+ax.set_ylabel("Crude birth rate (per 1,000)")
+ax.tick_params(axis="x", rotation=45)
+plt.setp(ax.get_xticklabels(), ha="right")
+plt.show()
+```
+
+## Patterns over time and structural breaks
+
+```{python}
+gdp = pl.read_csv("../data/tur_gdp-un-inf.csv", null_values="NA").rename({"inf": "infl"})
+```
+
+```{python}
+#| label: fig-infl
+#| fig-cap: "Inflation in Türkiye (%), with the means before and after 2002."
+fig, ax = plt.subplots(figsize=(8, 3.5))
+ax.plot(gdp["year"], gdp["infl"], marker="o")
+for lo, hi in [(1981, 2001), (2002, 2017)]:
+    m = gdp.filter(pl.col("year").is_between(lo, hi))["infl"].mean()
+    ax.hlines(m, lo, hi, colors="grey", linestyles="--")
+ax.set_ylabel("Inflation (%)")
+plt.show()
+```
+
+- A **structural break**: the behavior of a series changes at some date. A simple test for a break in the mean at a given year (Chow test): fit the mean separately before and after, and compare the fit with a single mean.
+
+$$
+F = \frac{(RSS_{\text{pooled}} - RSS_1 - RSS_2)/k}{(RSS_1 + RSS_2)/(n - 2k)}, \qquad k = 1 \text{ (only a mean)}.
+$$
+
+```{python}
+d = gdp.with_columns(post=(pl.col("year") >= 2002).cast(pl.Int8)).to_pandas()
+pooled = smf.ols("infl ~ 1", data=d).fit()
+before = smf.ols("infl ~ 1", data=d[d.post == 0]).fit()
+after = smf.ols("infl ~ 1", data=d[d.post == 1]).fit()
+k, n = 1, len(d)
+F = ((pooled.ssr - before.ssr - after.ssr) / k) / ((before.ssr + after.ssr) / (n - 2 * k))
+print(f"F = {F:.1f}, p = {stats.f.sf(F, k, n - 2 * k):.2g}")
+```
+
+- The same test as a regression on a dummy (`post`):
+
+```{python}
+print(smf.ols("infl ~ post", data=d).fit().f_test("post = 0"))
+```
+
+- Choosing the break year by looking at the plot and then testing it at the same date overstates the evidence. Use a date motivated outside the data (a policy change, a crisis) or methods that search over dates.
+- The column is renamed to `infl` because `inf` has a special meaning in statsmodels formulas.
+
+# Reporting with Quarto
+
+## From analysis to report
+
+- A report is a Quarto document (`.qmd`) or a notebook (`.ipynb`) rendered to HTML, PDF or Word. Code, results and text stay together; re-rendering updates everything.
+- The midterm research-design report (2–3 pages) is such a document. Template: `midterm_report.qmd` on the course page.
+
+## The YAML header
+
+```yaml
+---
+title: "Income and birth rates in Türkiye's provinces"
+author:
+  - Student One
+  - Student Two
+date: today
+format:
+  pdf:
+    number-sections: true
+  docx: default
+  html:
+    toc: true
+execute:
+  echo: false      # hide code in the text; show it in the appendix
+  warning: false
+---
+```
+
+- `uv run quarto render report.qmd` renders the first format; `--to docx` or `--to html` another one; `--to all` all listed formats.
+
+## Chunk options
+
+| Option | Effect |
+|--------|--------|
+| `#| echo: false` | hide the code, show the output |
+| `#| output: false` | run the code, show nothing |
+| `#| label: fig-xxx` + `#| fig-cap: "..."` | numbered figure, referenced with `@fig-xxx` |
+| `#| label: tbl-xxx` + `#| tbl-cap: "..."` | numbered table, referenced with `@tbl-xxx` |
+| `#| fig-width: 6`, `#| fig-height: 3` | figure size in inches |
+
+- The figures of this lecture are numbered this way: see @fig-hist, @fig-box and @fig-infl.
+
+## Tables that work in HTML, PDF and Word
+
+- Printing a DataFrame gives a nice table in HTML only. For all formats, print it as a Markdown table and let Quarto format it:
+
+```{python}
+#| label: tbl-regions
+#| tbl-cap: "Median GDP per capita and birth rate of provinces, and unemployment, by NUTS-1 region, 2024."
+#| output: asis
+tab = (
+    p24.group_by("region")
+    .agg(pl.len().alias("Provinces"),
+         pl.col("gdp_pc").median().round(0).alias("GDP per capita (US$)"),
+         pl.col("birth_rate").median().round(1).alias("Birth rate (per 1,000)"),
+         pl.col("unemp").first().alias("Unemployment (%)"))
+    .sort("GDP per capita (US$)", descending=True)
+    .rename({"region": "Region"})
+)
+with pl.Config(tbl_formatting="ASCII_MARKDOWN", tbl_hide_column_data_types=True,
+               tbl_hide_dataframe_shape=True, tbl_rows=-1):
+    print(tab)
+```
+
+- @tbl-regions is a real table in every output format.
+
+## Numbers in the text
+
+- Write numbers from the code, not by hand: "The median crude birth rate across provinces in 2024 was `{python} f"{p24['birth_rate'].median():.1f}"` per 1,000." Written in the source as `` `{{python}} f"{p24['birth_rate'].median():.1f}"` ``.
+
+## Checklist before you submit
+
+1. Restart and render from scratch (no results from an old session).
+2. Every figure and table has a caption, axis labels and units; each one is referenced in the text.
+3. The data source, the period and the unit of observation are stated.
+4. The code that produced the numbers is in the text or in the appendix.
+5. The contribution statement is on the first page.

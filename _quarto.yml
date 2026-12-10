@@ -1,0 +1,48 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - lectures/*.qmd
+  resources:
+    - /data/*.csv
+    - /data/*.xlsx
+    - /data/*.xls
+    - /data/*.parquet
+    - /lab/*.ipynb
+    - /test/
+    - /templates/
+    - /syllabus.pdf
+    - /notes_setup.txt
+    - /notes_workflow.txt
+    - /notes_editor.txt
+    - /setup_python.ps1
+    - /setup_python.sh
+    - /pyproject.toml
+    - /uv.lock
+
+lang: en
+
+website:
+  title: "ECON152"
+  navbar:
+    left:
+      - text: "Home"
+        href: index.qmd
+  sidebar:
+    style: docked
+    contents:
+      - section: "Lectures"
+        contents: "lectures/*.qmd"
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    number-sections: true
+    code-copy: true
+    code-overflow: wrap
+
+execute:
+  freeze: auto
+  warning: false

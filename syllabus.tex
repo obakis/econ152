@@ -1,0 +1,221 @@
+\PassOptionsToPackage{svgnames}{xcolor}
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{ob}
+\fontselect{fira}
+
+\begin{document}
+
+\title{Syllabus \\ 
+ECON152: Data Science with Python}
+%\author{Prof. Ozan Bakış \\ Galatasaray University}
+\date{}
+
+\maketitle
+
+\section*{Instructor}
+\begin{itemize}
+    \item Prof. Ozan Bakış, \href{mailto:obakis@gsu.edu.tr}{obakis@gsu.edu.tr}
+    \item Website and CV: \url{https://obakis.github.io/}
+    \item Office: Saray Building No: C314; Monday 14:00--16:00 (or by appointment)
+\end{itemize}
+
+\section*{Course Information}
+\begin{itemize}
+    \item Year / Semester: 2026--2027 / 2nd Semester
+    \item Classroom / Time: IXXX / 11:00--13:00 (XXX)
+    \item Credits / ECTS: 3 / 4
+    \item Course Type: Mandatory; Prerequisite: ECON151
+    \item ECTS Page: \url{https://ects.gsu.edu.tr/tr/program/coursedetails/19599}
+\end{itemize}
+
+\section{Course Objective}
+
+The aim of this course is to teach students how to apply economic data analysis processes in a hands-on manner through the Python programming language. Within the scope of the course, students will acquire skills to programmatically retrieve data from the data sources of national and international institutions such as TURKSTAT, CBRT, BRSA, OECD, the World Bank, and Eurostat; to clean, transform, and prepare raw data for analysis.
+
+Students in this course will not only learn data processing techniques but will also gain practical experience in converting nominal economic variables (GDP, wages, expenditure groups, etc.) into real values using price indices (CPI/PPI), converting economic time series into index series based on a selected base year (=100), and decomposing changes in nominal magnitudes into price effects and real effects.
+
+In this context, the course aims to combine theoretical economic knowledge with Python-based data processing and visualization tools in order to develop students' data literacy, analytical thinking, reproducible research production, and data-driven evaluation of economic policies at an advanced level. At the end of the course, students will be able to prepare dynamic reports that integrate code, analysis, and interpretation, and design independent data science projects addressing real-world economic problems.
+
+\section{Content}
+
+The course begins with the setup of the Python data science ecosystem and the Jupyter Notebook/Quarto environment. It then covers data import with \texttt{polars}, basic data structures, data transformation, manipulation, and cleaning operations. Economics-specific data processing skills such as converting economic time series into real values, indexing, and nominal/real decomposition are emphasized. Exploratory data analysis and advanced visualization techniques using Matplotlib/Seaborn are taught. Throughout the semester, data is retrieved via APIs from national and international institutions such as TURKSTAT, CBRT, and the World Bank, and applied analyses are conducted through three different case studies (Price Indices, Provincial Monthly Foreign Trade, Electricity Consumption).
+
+\section{Learning Outcomes}
+
+Upon successful completion of this course, the student will be able to:
+
+\begin{enumerate}
+    \item Set up and configure Python-based data science development environments (Jupyter Notebook/Lab, conda/pip, virtual environments).
+    \item Programmatically retrieve data from the data portals and APIs of national/international institutions such as TURKSTAT, CBRT, BRSA, OECD, the World Bank, and Eurostat.
+    \item Import economic data in various formats such as CSV, Excel, JSON, and SQL into \texttt{polars} data frames, convert them into time series format, and perform period alignment.
+    \item Convert nominal economic variables (e.g., GDP, wages) into real values using appropriate price indices (CPI/PPI) and produce series adjusted for inflationary effects.
+    \item Convert economic time series into index values based on a selected base year (=100); align different series (e.g., production and price indices) to the same base year to make them comparable.
+    \item Decompose changes in nominal magnitudes (e.g., National Income, exports) into price effect and volume (real) effect; construct contribution analyses of these components using Python.
+    \item Prepare economic datasets for analysis by applying filtering, grouping, merging, and reshaping operations with \texttt{polars}.
+    \item Perform descriptive statistics, distribution analysis, correlation, and structural break detection using exploratory data analysis  techniques.
+    \item Create publication-quality and multidimensional economic visualizations (time series plots, scatter matrices, component contribution charts) using Matplotlib and Seaborn.
+    \item Prepare reproducible, dynamic policy notes and research reports that integrate code, analysis, and economic interpretation through Jupyter Notebook, Markdown and Quarto (HTML, PDF and Word output).
+\end{enumerate}
+
+\section{Teaching Methods}
+
+\begin{itemize}
+    \item Computer-assisted applied instruction: live coding, data retrieval, cleaning, and visualization with Jupyter Notebook/Lab.
+    \item Conceptual discussion and intuitive learning: blending economic theory with Python-based data processing and visualization tools.
+    \item Case analysis on real-world economic datasets: TURKSTAT, CBRT, OECD, World Bank, Eurostat, etc.
+    \item Short, application-oriented learning activities with instant feedback; students may use AI during coding but must be able to explain and defend every step used.
+    \item Reproducible research production: preparing dynamic policy notes and reports with Jupyter and Markdown integration.
+\end{itemize}
+
+\section{Resources}
+
+\begin{enumerate}
+\item McKinney, W. (2022). \textit{Python for data analysis: Data wrangling with pandas, NumPy, and Jupyter} (3rd ed.). O'Reilly Media. \url{https://wesmckinney.com}
+    
+    \item Some datasets you may find useful:
+    \begin{itemize}
+        \item World Bank Open Data (Development indicators): \url{https://data.worldbank.org}
+        \item OECD Data Explorer: \url{https://www.oecd.org/en/data.html}
+        \item Eurostat (European Union statistics): \url{https://ec.europa.eu/eurostat/web/main/data/database}
+        \item Penn World Table (PWT): \url{https://www.rug.nl/ggdc/productivity/pwt}
+        \item Turkish Statistical Institute (TURKSTAT): \url{https://www.tuik.gov.tr}
+        \item Central Bank of the Republic of Türkiye (CBRT EVDS): \url{https://evds3.tcmb.gov.tr/anasayfa}
+        \item T.R. Presidency Strategy and Budget Office (Economic and Social Indicators): \\ \url{https://www.sbb.gov.tr/ekonomik-ve-sosyal-gostergeler}
+     \end{itemize}
+
+\end{enumerate}
+
+\section{Weekly Schedule}
+
+\begin{enumerate}
+    \item Introduction to Data Science, Setting Up the Python Environment and Reproducible Reports (Jupyter/Quarto)
+    \item Data Input-Output and Basic Data Structures
+    \item Data Transformation and Manipulation
+    \item Data Cleaning and Merging
+    \item Exploratory Data Analysis and Reporting (HTML/PDF/Word with Quarto)
+    \item MIDTERM EXAM
+    \item Fundamentals of Data Visualization
+    \item Advanced Visualization and Exploratory Graphics
+    \item Data Collection from National and International Institutions
+    \item Case Study 1: Price Indices
+    \item Case Study 2: Provincial Monthly Foreign Trade
+    \item Case Study 3: Electricity Consumption in Türkiye
+    \item PROJECT PRESENTATIONS I
+    \item PROJECT PRESENTATIONS II
+\end{enumerate}
+
+
+\section{Assessment System}
+
+Student achievement in this course will be assessed through a method that is far from rote learning and that measures applied and conceptual depth. The course term project is designed as a \textbf{research design project that students will carry out throughout the semester}. Within the scope of this project, students will determine at an early stage the research question and the data set they will use on a topic of their choice in the field of Economics, and then integrate this design with a poster, written report, and oral presentation at the end of the semester. The project is carried out in groups of two. The poster, written report, and contribution statement are joint group products.
+
+Groups consist of at most two people. Group formation and approval are completed in the first weeks of the course. No group changes may be made without the instructor's approval. In necessary cases, students left alone may be included in a group or may work individually at the instructor's decision.
+
+ 
+\subsection{Midterm Assessment (\%40)}
+
+\subsubsection{Midterm Exam: Research Design Project (Interim Submission)}
+
+The midterm exam is the \textbf{interim submission} of the research design project carried out throughout the semester. Students will determine the research questions and the data set they will use on a topic of their choice in the field of \textbf{Economics}. The midterm exam consists of two components:
+
+
+\begin{enumerate}
+    \item \textbf{Research design report (2--3 pages):} A report prepared with Jupyter or Quarto. The printed report must be handed to the instructor \textbf{on the presentation day, immediately before the presentation begins}. The report must contain the following sections:
+    \begin{itemize}
+        \item Title and research question
+        \item Data sources (scope and period must be specified)
+        \item First look at the data: a summary table or a figure
+        \item Variables intended to be used
+        \item Planned method and expected output
+        \item Contribution statement and next steps (At the beginning of the report, together with author names, a short note must be added stating each student's contributions to data preparation and analysis).
+    \end{itemize}
+
+    \item \textbf{Presentation and oral defense (5 minutes):} Each group gives a short presentation of its research design. The presentation uses at most 6 slides following the sections of the report. Each student is not required to speak; one student may present on behalf of the group.
+\end{enumerate}
+
+In the ``first look at the data'' section, students are expected to use the data management and descriptive analysis tools learned in the first four weeks; regression or causal analysis is not expected. The short \textbf{Python codes} used for the first look must be included in the report or its appendix.
+
+The midterm grade is formed by jointly evaluating the submitted written report and the oral defense. \textit{This assessment measures students' ability to design a research process within a group, select appropriate data, and justify statistical tools in context.} Methodological or data-related shortcomings identified in the midterm will be communicated to students as feedback, giving them an opportunity to correct them before the final project.
+
+\subsection{End-of-Semester Assessment (60\%)}
+
+\subsubsection{Final Exam: Poster Presentation and Oral Defense}
+
+The final exam consists of three components:
+
+\begin{enumerate}
+    \item \textbf{Written report (at most 10 pages):} A detailed analysis report prepared with Jupyter or Quarto, including Python codes and findings.
+
+    \item \textbf{Poster output:} An academic poster summarizing the findings of the term project.
+
+    \item \textbf{Poster presentation and oral defense (10 minutes):} Each group presents the findings of its term project to the class. During the presentation, each student personally presents the sections stated in the contribution statement. Students conduct the oral defense by answering questions from the instructor and classmates regarding data, methods, and findings.
+\end{enumerate}
+
+In the oral defense, students are expected to explain the method they used, model assumptions, findings, limitations, and the stages at which they used AI tools.
+
+Feedback given in the midterm must be taken into account in the final project. In the final report, a brief explanation of the changes made after the midterm feedback is expected.
+
+\subsubsection{Poster Presentation Guidelines}
+{
+\renewcommand{\theenumi}{\alph{enumi}}
+\renewcommand{\labelenumi}{\theenumi.}
+\begin{enumerate}
+    \item Poster dimensions must be one of the following: A1 ($60 \times 84$ cm) or A2 ($42 \times 60$ cm).
+    \item The poster language may be English or Turkish.
+    \item Poster content must include the following sections: Title and Authors (with the contribution statement), Introduction, Data and Method, Results and Discussion, References. The \textbf{contribution statement} must be added immediately below the author names or as a footnote at the bottom of the poster, clearly indicating each student's specific analysis and writing tasks (e.g., data cleaning, model building, literature).
+    \item Text density should be avoided in posters; visual presentation using figures, tables, diagrams, and flowcharts should be preferred. Images on the poster must be high-resolution to ensure readability and clarity.
+    \item Poster presentations will take place during the last two weeks, in the order announced by the instructor, in the classroom where the course is held.
+    \item During the presentation, students must have their computers with them. If the instructor deems it necessary, they may inspect the project report, the Python codes in the report and its appendix, the analysis outputs, and the data; they may ask students to explain a specific part of the code or to make a small change and interpret the result.
+    \item Students may prepare the poster using any program they wish. Some packages/tools available for preparing posters in Python: \\
+    \url{https://pypi.org/project/niceposter/} \\
+    \url{https://pypi.org/project/poster-generator/} \\
+    \url{https://pypi.org/project/mkposters/} \\
+    \url{https://github.com/kangwonlee/poster-maker}
+\end{enumerate}
+}
+
+\subsubsection{Final Submission Documents}
+
+Groups hand the following documents to the instructor \textit{on the presentation day, immediately before the presentations begin}:
+
+\begin{enumerate}
+    \item Poster output. A \textbf{contribution statement} indicating each group member's specific tasks in the project must be included on the poster, immediately below the title and author names or as a note/footnote at the end.
+    \item A 5--7 page report output prepared with Jupyter or Quarto. The Python codes used in the report must be clearly included. Short codes such as tables, figures, and regressions should be in the text; longer codes such as data preparation and transformation should be in the appendix. A \textbf{contribution statement} must also be included on the cover page together with the author names.
+\end{enumerate}
+
+The final grade is formed by jointly evaluating the submitted poster, report, and oral defense performance.
+
+\subsection*{Assessment Table}
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{@{}l X r@{}}
+\toprule
+\textbf{Assessment} & \textbf{Components} & \textbf{Weight} \\
+\midrule
+Midterm & Written research design report & \%20 \\
+        & Oral defense & \%20 \\
+        & \textbf{Total} & \textbf{\%40} \\
+\addlinespace[0.4em]
+Final & Written final report and poster & \%40 \\
+      & Oral defense & \%20 \\
+      & \textbf{Total} & \textbf{\%60} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Group submissions such as the poster and written report are evaluated as a joint file. However, individual performance is reflected in students' final grades by taking into account the oral defense and the contribution statement. The instructor may ask additional questions during the oral defense or ask a student to explain a specific analysis step in order to clarify individual contributions within the group submission.
+
+\section{Use of Artificial Intelligence}
+
+The use of AI tools is permitted in this course; however, each student is obliged to explain, verify, and justify every submitted code fragment, table, figure, analysis step, and interpretation during the oral defense. Students are responsible for checking the accuracy of AI-generated code, sources, and text. Personal data, restricted data, copyrighted data, or research-ethics-sensitive data must not be uploaded to AI tools. Generating data with AI, fabricating missing data or sources, or misrepresenting analysis results constitutes an academic integrity violation.
+
+\section{Excused Absences}
+
+Students who cannot attend the midterm project submission or the final presentation for a documented justified reason will be granted an excused alternative date determined by the instructor within the same semester.
+
+If one of the group members cannot attend the final poster presentation due to a documented excuse, the other student will carry out the poster presentation. The excused student's oral defense may be scheduled separately on a date deemed appropriate by the instructor.
+
+\end{document}
