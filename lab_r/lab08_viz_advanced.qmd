@@ -1,0 +1,113 @@
+---
+title: "Lab 8 (R): Advanced visualization and exploratory graphics"
+format:
+  html:
+    embed-resources: true
+execute:
+  warning: false
+---
+
+Put this file into your `econ152` folder and `provinces.parquet`, `nuts1.parquet`, `pwt10.parquet`
+and `elektrik_df.csv` into its `data` subfolder. Write your code in the empty chunks.
+
+## Setup
+
+Run this chunk first.
+
+```{r}
+#| label: setup
+library(dplyr)
+library(tidyr)
+library(readr)
+library(nanoparquet)
+library(ggplot2)
+
+theme_set(theme_minimal())
+```
+
+## Task 0: Load the data
+
+Read `data/provinces.parquet`, `data/nuts1.parquet`, `data/pwt10.parquet` (convert `country` to text
+with `as.character()`) and `data/elektrik_df.csv`.
+
+```{r}
+
+```
+
+# Part 1: Small multiples and index plots
+
+**1.1** Small multiples (`facet_wrap(~region, ncol = 4)`) of the unemployment rate of the 12 regions,
+2004–2025. Add the non-agricultural unemployment rate (`unemp_na`) as a second line (hint: put
+`unemp` and `unemp_na` into long format with `pivot_longer()` and map the rate to `colour`). Where
+does `unemp_na` stop, and what does ggplot2 do with the missing values?
+
+```{r}
+
+```
+
+**1.2** Index plot (2013 = 100) of exports (US\$) for the five provinces with the largest exports in
+2013, 2013–2024. Label the lines at their end instead of using a legend (`geom_text()` on the last
+year; leave room with `expand_limits()`).
+
+```{r}
+
+```
+
+# Part 2: Many variables at once
+
+**2.1** Scatter matrix of log GDP per capita, exports as a share of GDP
+(`100 * 1000 * x / (pop * gdp_pc)`), the birth rate and the net migration rate, 2023. Build it as in
+the lecture: long format, a join of the long table with itself by province, `facet_grid()`.
+
+```{r}
+
+```
+
+**2.2** Correlation heatmap of the same variables (`cor()`, then `as.data.frame(as.table())`), with a
+diverging color scale from −1 to 1 (`scale_fill_gradient2(..., limits = c(-1, 1))`) and the values
+written in the cells.
+
+```{r}
+
+```
+
+**2.3** Heatmap of electricity consumption: months in rows, years in columns, values as
+**year-on-year growth** in percent (`100 * (el / lag(el, 12) - 1)` on the series sorted by year and
+month). Which months stand out?
+
+```{r}
+
+```
+
+# Part 3: Contribution chart
+
+**3.1** Compute the contributions (in percentage points) of the 12 regions to the growth of
+Türkiye's **imports** (`m`, sum over provinces), 2014–2024. Check that they add up to the growth
+rate of total imports. (Ardahan has missing values; leave them out of the sums with
+`sum(m, na.rm = TRUE)` and note it.) Show the contributions as a table with one column per region
+(`pivot_wider()`).
+
+```{r}
+
+```
+
+**3.2** Draw the contributions as stacked bars (`geom_col()` stacks positive and negative parts
+separately) with the total growth as a line.
+
+```{r}
+
+```
+
+# Part 4: A poster figure
+
+**4.1** Redraw your preferred figure of today for a poster: `theme_minimal(base_size = 16)`, thick
+lines, no unnecessary elements. Save it as PDF with `ggsave(..., width = 10, height = 5)`.
+
+```{r}
+
+```
+
+# Final question
+
+In lab 4 you found that the provinces add up to Türkiye for exports but not for imports. How does
+that affect the contribution chart of 3.1, and how would you show it in the chart?

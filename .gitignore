@@ -36,3 +36,7 @@ CLAUDE.md
 .claude/
 
 **/*.quarto_ipynb
+
+# R version: lab build tools and R solutions
+_lab_build/
+solutions_r/

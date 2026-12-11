@@ -1,0 +1,225 @@
+---
+title: "Week 7 (R): Fundamentals of Data Visualization"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{r}
+#| label: setup
+#| message: false
+library(dplyr)
+library(tidyr)
+library(readr)
+library(nanoparquet)
+library(ggplot2)
+
+theme_set(theme_minimal())
+
+gdp <- read_csv("../data/tur_gdp-un-inf.csv", show_col_types = FALSE)
+prov <- read_parquet("../data/provinces.parquet") |>
+  mutate(gdp = pop * gdp_pc / 1e9) |>                          # billion US$
+  left_join(read_parquet("../data/nuts1.parquet") |> distinct(nuts1, region),
+            by = "nuts1", relationship = "many-to-one")
+pwt <- read_parquet("../data/pwt10.parquet") |> mutate(country = as.character(country))
+```
+
+This is the R version of [week 7](../lectures/07_viz.qmd). The concepts and the data are the same; the code is R.
+
+# Choosing a plot
+
+## Start from the question
+
+| Question | Plot |
+|----------|------|
+| How does a variable change over time? | line plot |
+| How do categories compare? | bar chart (horizontal if the labels are long) |
+| How is a variable distributed? | histogram, box plot |
+| How are two variables related? | scatter plot |
+| How do groups differ in a distribution? | box plots side by side |
+
+- A good figure answers one question. Its title (or caption) can state the answer.
+
+## ggplot2: data, aesthetics, layers
+
+- `ggplot(data, aes(x = , y = ))` says which data frame to use and which columns go on which axis (the **aesthetics**). Layers are added with `+`: a **geom** draws the data (`geom_line()`, `geom_point()`, `geom_col()`, ...), `labs()` sets the labels:
+
+```{r}
+#| fig-width: 7
+#| fig-height: 3
+ggplot(gdp, aes(x = year, y = gdp_gr)) +
+  geom_line() +
+  labs(title = "Real GDP growth, Türkiye", x = "Year", y = "Percent")
+```
+
+- Always: axis labels with units, a title or caption, the source.
+
+# Time series
+
+## Lines, reference lines, shaded periods
+
+```{r}
+#| fig-width: 8
+#| fig-height: 3.5
+neg <- filter(gdp, gdp_gr < 0)
+ggplot(gdp, aes(x = year, y = gdp_gr)) +
+  geom_rect(data = neg, aes(xmin = year - 0.5, xmax = year + 0.5, ymin = -Inf, ymax = Inf),
+            inherit.aes = FALSE, fill = "grey", alpha = 0.4) +
+  geom_hline(yintercept = 0, linewidth = 0.3) +
+  geom_line(colour = "steelblue") +
+  geom_point(colour = "steelblue", size = 1) +
+  labs(x = NULL, y = "Real GDP growth (%)", title = "Years of negative growth are shaded",
+       caption = "Source: tur_gdp-un-inf.csv")
+```
+
+- Each layer can use its own data: `geom_rect()` draws one rectangle per row of `neg` (the years with negative growth). `inherit.aes = FALSE`: the rectangles do not use the `aes()` of `ggplot()`.
+
+## Two series with different units
+
+- Avoid two y-axes in one plot: the impression depends on how the two scales are chosen. Use two panels with a common x-axis. In ggplot2, put the two series into long format and draw one **facet** per series:
+
+```{r}
+#| fig-width: 8
+#| fig-height: 5
+gdp |>
+  select(year, `Inflation (%)` = inf, `Unemployment (%)` = un) |>
+  pivot_longer(-year, names_to = "series", values_to = "value") |>
+  ggplot(aes(x = year, y = value, colour = series)) +
+  geom_line() +
+  facet_wrap(~series, ncol = 1, scales = "free_y") +
+  labs(x = "Year", y = NULL) +
+  theme(legend.position = "none")
+```
+
+- `scales = "free_y"`: each panel has its own y-axis, the x-axis is common.
+
+## Log scale for growing series
+
+```{r}
+#| layout-ncol: 2
+#| fig-width: 4.5
+#| fig-height: 3.2
+ggplot(gdp, aes(year, cpi94)) + geom_line() +
+  labs(title = "CPI (1994 = 100), linear scale", x = NULL, y = NULL)
+ggplot(gdp, aes(year, cpi94)) + geom_line() + scale_y_log10() +
+  labs(title = "Same series, log scale", x = NULL, y = NULL)
+```
+
+- On a log scale, equal vertical distances are equal growth rates: the slowdown of inflation after the early 2000s becomes visible.
+- Two figures side by side: the chunk option `#| layout-ncol: 2` puts the two plots of the chunk next to each other.
+
+# Categories and distributions
+
+## Bar charts
+
+```{r}
+#| fig-width: 7
+#| fig-height: 4
+top <- prov |>
+  filter(year == 2024) |>
+  slice_max(gdp, n = 10)
+ggplot(top, aes(x = gdp, y = reorder(province, gdp))) +
+  geom_col(fill = "steelblue") +
+  labs(x = "GDP, billion US$ (population × GDP per capita)", y = NULL,
+       title = "Ten largest provincial economies, 2024")
+```
+
+- Bars must start at zero: their length is the message. Sort them by value: `reorder(province, gdp)` orders the provinces by GDP.
+
+## Histograms and box plots
+
+```{r}
+#| layout-ncol: 2
+#| fig-width: 4.5
+#| fig-height: 3.2
+p24 <- filter(prov, year == 2024)
+ggplot(p24, aes(x = birth_rate)) +
+  geom_histogram(bins = 15, fill = "steelblue", colour = "white") +
+  labs(x = "Crude birth rate (per 1,000)", y = "Number of provinces")
+ggplot(p24, aes(x = birth_rate, y = "")) +
+  geom_boxplot() +
+  labs(x = "Crude birth rate (per 1,000)", y = NULL)
+```
+
+# Relations
+
+## Scatter plots
+
+```{r}
+#| fig-width: 7
+#| fig-height: 4.5
+p19 <- pwt |>
+  filter(year == 2019) |>
+  mutate(gdppc = rgdpna / pop) |>
+  filter(!is.na(gdppc), !is.na(hc))
+tr <- filter(p19, country == "Turkey")
+
+ggplot(p19, aes(x = hc, y = gdppc)) +
+  geom_point(size = 1, alpha = 0.6) +
+  geom_point(data = tr, colour = "red", size = 2.5) +
+  annotate("text", x = tr$hc, y = tr$gdppc, label = "Turkey", colour = "red",
+           hjust = -0.2) +
+  scale_y_log10(labels = function(v) formatC(v, format = "f", digits = 0, big.mark = ",")) +
+  labs(x = "Human capital index (PWT)", y = "Real GDP per capita (log scale)",
+       title = "Countries, 2019")
+```
+
+- `annotate()` labels a few points that matter; labeling all points makes the plot unreadable.
+- `rgdpna / pop`: real GDP at constant national prices (million 2017 US$) per person (millions): US$ per person.
+
+# Groups in one plot
+
+## Colour and order by group
+
+- A column mapped to `colour` (or `fill`) draws one group per value, with a legend:
+
+```{r}
+#| fig-width: 8
+#| fig-height: 3.8
+cs <- c("Turkey", "Spain", "Brazil", "Poland")
+d <- pwt |>
+  filter(country %in% cs, year >= 1990) |>
+  mutate(gdppc = rgdpna / pop) |>
+  select(country, year, gdppc)
+ggplot(d, aes(x = year, y = gdppc, colour = country)) +
+  geom_line() +
+  labs(x = NULL, y = "Real GDP per capita (2017 US$)")
+```
+
+```{r}
+#| fig-width: 9
+#| fig-height: 3.8
+ggplot(p24, aes(x = reorder(region, birth_rate, FUN = median), y = birth_rate)) +
+  geom_boxplot(fill = "steelblue", alpha = 0.5, outlier.shape = NA) +
+  geom_point(position = position_jitter(width = 0.15, height = 0, seed = 1), size = 1) +
+  labs(x = NULL, y = "Crude birth rate (per 1,000), 2024") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+- Box plot + points: the summary and the data at the same time (with `r n_distinct(p24$province)` provinces, all points fit).
+- `reorder(region, birth_rate, FUN = median)` sorts the regions by their median; `outlier.shape = NA` hides the box plot's own outlier points, because every province is drawn anyway; the jitter (a small random horizontal shift, fixed by `seed`) keeps the points apart.
+
+# Saving figures
+
+## Formats and resolution
+
+```{r}
+tmp <- tempdir()
+p <- ggplot(gdp, aes(year, gdp_gr)) + geom_line() + labs(x = NULL, y = "Real GDP growth (%)")
+ggsave(file.path(tmp, "growth.png"), p, width = 6, height = 3, dpi = 300)
+ggsave(file.path(tmp, "growth.pdf"), p, width = 6, height = 3)
+list.files(tmp, pattern = "^growth")
+```
+
+- PDF (vector): sharp at any size; for printed reports and posters.
+- PNG with `dpi = 300`: for Word and slides.
+- `width` and `height` are in inches: choose the size it will have on the page, so that the fonts have the right size.
+
+# Summary
+
+## Checklist for every figure
+
+1. One question, one figure; the title or caption states it.
+2. Axis labels with units; source under the figure.
+3. Bars start at zero; growing series on a log scale; no double y-axis.
+4. Sort categories; label only the points that matter.
+5. Save at the final size (PDF or PNG at 300 dpi).

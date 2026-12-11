@@ -1,0 +1,271 @@
+---
+title: "Week 5 (R): Exploratory Data Analysis and Reporting"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{r}
+#| label: setup
+#| message: false
+library(dplyr)
+library(tidyr)
+library(readr)
+library(ggplot2)
+library(nanoparquet)
+
+theme_set(theme_minimal())
+
+prov <- read_parquet("../data/provinces.parquet") |>
+  mutate(gdp = pop * gdp_pc / 1e9,             # billion US$
+         x_share = 100 * x / 1e6 / gdp)        # x: thousand US$
+nuts1 <- read_parquet("../data/nuts1.parquet")
+p24 <- prov |>
+  filter(year == 2024) |>
+  left_join(nuts1 |> filter(year == 2024) |> select(nuts1, region, unemp),
+            by = "nuts1", relationship = "many-to-one")
+```
+
+This is the R version of [week 5](../lectures/05_eda_report.qmd). The concepts and the data are the same; the code is R.
+
+# Exploratory data analysis
+
+## What EDA is for
+
+- Before any model: what do the data look like, what is unusual, which relations are visible?
+- Questions to answer:
+  1. Distribution of each variable: center, spread, skewness, extreme values.
+  2. Relations between variables: correlations, group differences.
+  3. Patterns over time: trends, breaks, seasonality.
+  4. Data problems: impossible values, gaps, units.
+- Data in this lecture: `provinces.parquet` and `nuts1.parquet` (week 4), 81 provinces, 2024.
+
+## Summary statistics
+
+```{r}
+p24 |>
+  select(gdp, gdp_pc, x_share, el_pc, birth_rate, div_rate, mig_rate) |>
+  pivot_longer(everything(), names_to = "variable") |>
+  group_by(variable) |>
+  summarise(n = sum(!is.na(value)), mean = mean(value), sd = sd(value),
+            min = min(value), q25 = quantile(value, 0.25), median = median(value),
+            q75 = quantile(value, 0.75), max = max(value)) |>
+  knitr::kable(digits = 2)
+```
+
+- `pivot_longer()` puts all variables into one column, so that one `summarise()` per group gives the statistics of every variable.
+- The mean of GDP (`r sprintf("%.1f", mean(p24$gdp))` billion US\$) is far above its median (`r sprintf("%.1f", median(p24$gdp))`): a few very large provinces pull the mean up. Look at the distribution before reporting a mean.
+
+## Distributions
+
+```{r}
+#| label: fig-hist
+#| fig-cap: "Distribution of provincial GDP, 2024."
+#| fig-subcap:
+#|   - "Levels"
+#|   - "Logs"
+#| layout-ncol: 2
+#| fig-width: 4.5
+#| fig-height: 3.5
+ggplot(p24, aes(gdp)) +
+  geom_histogram(bins = 30) +
+  labs(x = "GDP (billion US$)", y = "Count")
+ggplot(p24, aes(log(gdp))) +
+  geom_histogram(bins = 20) +
+  labs(x = "log GDP", y = "Count")
+```
+
+- @fig-hist: in levels, almost all provinces are in the first bars; in logs the distribution is readable. Income, GDP, exports, population: look at them in logs.
+
+## Skewness and outliers
+
+- Base R has no skewness function; it is one line:
+
+```{r}
+skew <- function(v) mean((v - mean(v))^3) / mean((v - mean(v))^2)^1.5
+c(skew_gdp = skew(p24$gdp), skew_log_gdp = skew(log(p24$gdp)),
+  skew_birth = skew(p24$birth_rate))
+```
+
+- Two simple outlier rules:
+  - **IQR rule:** below $Q_1 - 1.5\,\text{IQR}$ or above $Q_3 + 1.5\,\text{IQR}$;
+  - **z-score:** $|z| > 3$ with $z = (x - \bar x)/s$.
+
+```{r}
+q1 <- quantile(p24$birth_rate, 0.25)
+q3 <- quantile(p24$birth_rate, 0.75)
+iqr <- q3 - q1
+p24 |>
+  mutate(z = (birth_rate - mean(birth_rate)) / sd(birth_rate)) |>
+  filter(birth_rate > q3 + 1.5 * iqr | abs(z) > 3) |>
+  select(province, birth_rate, z) |>
+  arrange(desc(birth_rate))
+```
+
+- The two rules do not flag the same provinces.
+- An outlier is a question, not an error: check the source, then decide (keep, report separately, use a robust statistic). Never delete it silently.
+
+## Relations between variables
+
+```{r}
+cols <- c("gdp_pc", "el_pc", "x_share", "birth_rate", "div_rate", "mig_rate")
+round(cor(p24[cols]), 2)
+```
+
+- Pearson correlation measures linear association. With skewed variables or outliers, also look at the rank (Spearman) correlation:
+
+```{r}
+c(pearson = cor(p24$birth_rate, p24$div_rate),
+  spearman = cor(p24$birth_rate, p24$div_rate, method = "spearman"))
+```
+
+## Group comparisons
+
+```{r}
+p24 |>
+  group_by(region) |>
+  summarise(n = n(),
+            birth_median = median(birth_rate),
+            gdp_pc_median = median(gdp_pc),
+            unemp = first(unemp)) |>
+  arrange(desc(birth_median))
+```
+
+- `unemp` comes from `nuts1.parquet`: one value per region, so `first()` is enough.
+
+```{r}
+#| label: fig-box
+#| fig-cap: "Crude birth rates of provinces by NUTS-1 region, 2024."
+#| fig-width: 9
+#| fig-height: 3.8
+ggplot(p24, aes(x = reorder(region, birth_rate, median), y = birth_rate)) +
+  geom_boxplot() +
+  labs(x = NULL, y = "Crude birth rate (per 1,000)") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+- `reorder(region, birth_rate, median)` orders the regions by their median birth rate.
+
+## Patterns over time and structural breaks
+
+```{r}
+gdp <- read_csv("../data/tur_gdp-un-inf.csv", show_col_types = FALSE)
+```
+
+```{r}
+#| label: fig-infl
+#| fig-cap: "Inflation in Türkiye (%), with the means before and after 2002."
+#| fig-width: 8
+#| fig-height: 3.5
+means <- gdp |>
+  mutate(period = if_else(year >= 2002, "after", "before")) |>
+  group_by(period) |>
+  summarise(lo = min(year), hi = max(year), m = mean(inf))
+ggplot(gdp, aes(year, inf)) +
+  geom_line() +
+  geom_point() +
+  geom_segment(data = means, aes(x = lo, xend = hi, y = m, yend = m),
+               colour = "grey40", linetype = "dashed") +
+  labs(x = NULL, y = "Inflation (%)")
+```
+
+- A **structural break**: the behavior of a series changes at some date. A simple test for a break in the mean at a given year (Chow test): fit the mean separately before and after, and compare the fit with a single mean.
+
+$$
+F = \frac{(RSS_{\text{pooled}} - RSS_1 - RSS_2)/k}{(RSS_1 + RSS_2)/(n - 2k)}, \qquad k = 1 \text{ (only a mean)}.
+$$
+
+```{r}
+d <- mutate(gdp, post = as.integer(year >= 2002))
+pooled <- lm(inf ~ 1, data = d)
+before <- lm(inf ~ 1, data = filter(d, post == 0))
+after <- lm(inf ~ 1, data = filter(d, post == 1))
+k <- 1
+n <- nrow(d)
+# deviance() of an lm fit is its residual sum of squares (RSS)
+F_stat <- ((deviance(pooled) - deviance(before) - deviance(after)) / k) /
+  ((deviance(before) + deviance(after)) / (n - 2 * k))
+sprintf("F = %.1f, p = %.2g", F_stat, pf(F_stat, k, n - 2 * k, lower.tail = FALSE))
+```
+
+- `pf(F, df1, df2, lower.tail = FALSE)` is the probability of a larger value under the F distribution: the p-value.
+- The same test as a regression on a dummy (`post`): `anova()` compares the model with a single mean to the model with a different mean after 2002.
+
+```{r}
+anova(lm(inf ~ 1, data = d), lm(inf ~ post, data = d))
+```
+
+- Choosing the break year by looking at the plot and then testing it at the same date overstates the evidence. Use a date motivated outside the data (a policy change, a crisis) or methods that search over dates.
+
+# Reporting with Quarto
+
+## From analysis to report
+
+- A report is a Quarto document (`.qmd`) rendered to HTML, PDF or Word. Code, results and text stay together; re-rendering updates everything.
+- The midterm research-design report (2–3 pages) is such a document. Template: `midterm_report_r.qmd` on the course page.
+
+## The YAML header
+
+```yaml
+---
+title: "Income and birth rates in Türkiye's provinces"
+author:
+  - Student One
+  - Student Two
+date: today
+format:
+  pdf:
+    number-sections: true
+  docx: default
+  html:
+    toc: true
+execute:
+  echo: false      # hide code in the text; show it in the appendix
+  warning: false
+---
+```
+
+- `quarto render report.qmd` renders the first format; `--to docx` or `--to html` another one; `--to all` all listed formats.
+
+## Chunk options
+
+| Option | Effect |
+|--------|--------|
+| `#| echo: false` | hide the code, show the output |
+| `#| output: false` | run the code, show nothing |
+| `#| label: fig-xxx` + `#| fig-cap: "..."` | numbered figure, referenced with `@fig-xxx` |
+| `#| label: tbl-xxx` + `#| tbl-cap: "..."` | numbered table, referenced with `@tbl-xxx` |
+| `#| fig-width: 6`, `#| fig-height: 3` | figure size in inches |
+
+- The figures of this lecture are numbered this way: see @fig-hist, @fig-box and @fig-infl.
+
+## Tables that work in HTML, PDF and Word
+
+- Printing a data frame gives a console-style table. For all formats, turn it into a real table with `knitr::kable()` and let Quarto format it:
+
+```{r}
+#| label: tbl-regions
+#| tbl-cap: "Median GDP per capita and birth rate of provinces, and unemployment, by NUTS-1 region, 2024."
+tab <- p24 |>
+  group_by(region) |>
+  summarise(Provinces = n(),
+            gdp_pc = round(median(gdp_pc)),
+            birth = round(median(birth_rate), 1),
+            unemp = first(unemp)) |>
+  arrange(desc(gdp_pc))
+knitr::kable(tab, col.names = c("Region", "Provinces", "GDP per capita (US$)",
+                                "Birth rate (per 1,000)", "Unemployment (%)"))
+```
+
+- @tbl-regions is a real table in every output format. `col.names` gives readable column titles without renaming the data.
+
+## Numbers in the text
+
+- Write numbers from the code, not by hand: "The median crude birth rate across provinces in 2024 was `r sprintf("%.1f", median(p24$birth_rate))` per 1,000." Written in the source as `r paste0("\x60\x60 ", knitr::inline_expr('sprintf("%.1f", median(p24$birth_rate))'), " \x60\x60")`.
+
+## Checklist before you submit
+
+1. Restart and render from scratch (no results from an old session).
+2. Every figure and table has a caption, axis labels and units; each one is referenced in the text.
+3. The data source, the period and the unit of observation are stated.
+4. The code that produced the numbers is in the text or in the appendix.
+5. The contribution statement is on the first page.

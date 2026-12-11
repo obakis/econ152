@@ -4,12 +4,16 @@ project:
   render:
     - index.qmd
     - lectures/*.qmd
+    - lectures_r/*.qmd
   resources:
     - /data/*.csv
     - /data/*.xlsx
     - /data/*.xls
     - /data/*.parquet
     - /lab/*.ipynb
+    - /lab_r/*.qmd
+    - /mypackages.txt
+    - /install_packages.R
     - /test/
     - /templates/
     - /syllabus.pdf
@@ -32,8 +36,10 @@ website:
   sidebar:
     style: docked
     contents:
-      - section: "Lectures"
+      - section: "Lectures (Python)"
         contents: "lectures/*.qmd"
+      - section: "Lectures (R)"
+        contents: "lectures_r/*.qmd"
 
 format:
   html:

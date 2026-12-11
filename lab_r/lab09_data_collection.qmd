@@ -1,0 +1,104 @@
+---
+title: "Lab 9 (R): Data collection from institutions"
+format:
+  html:
+    embed-resources: true
+execute:
+  warning: false
+---
+
+Put this file into your `econ152` folder and these files into its `data` subfolder: `evds_groups.csv`,
+`evds_meta.csv`, `evds_ppi.csv`, `evds_card.csv`. For Part 1.2 with your own download you need an
+EVDS account and API key (set `EVDS_KEY` in the terminal before you start R or Positron, or in
+the `.Renviron` file of your home folder; week 9 notes). Write your code in the empty chunks.
+
+## Setup
+
+Run this chunk first.
+
+```{r}
+#| label: setup
+library(dplyr)
+library(readr)
+library(ggplot2)
+library(httr2)
+library(jsonlite)
+
+options(pillar.sigfig = 6)
+```
+
+# Part 1: Finding and downloading a series
+
+**1.1** Read `data/evds_groups.csv` (all columns as text: `col_types = cols(.default = "c")`). Which
+current data groups (not marked "Archive") have "Producer Price Index" in their English name? Show
+code, name, frequency and start date.
+
+```{r}
+
+```
+
+**1.2** Write the code that downloads the general domestic PPI (`TP.TUFE1YI.T1`), monthly, from
+January 2003, and saves it as `data/my_ppi.csv`. Download only if the file does not exist **and** the
+key `EVDS_KEY` is set (`Sys.getenv("EVDS_KEY") != ""`); otherwise read `data/evds_ppi.csv`,
+which has the same series. Never write the key into the file.
+
+```{r}
+
+```
+
+# Part 2: Cleaning
+
+**2.1** Read `data/evds_ppi.csv` with all columns as text. Use `data/evds_meta.csv` to find the names
+of its five series.
+
+```{r}
+
+```
+
+**2.2** Build a clean table `ppi`: drop `UNIXTIME`, turn `Tarih` into a date (first day of the
+month), give the series short names (`ppi`, `mining`, `manuf`, `energy`, `water`) and turn them into
+numbers.
+
+```{r}
+
+```
+
+**2.3** Check: missing values, first and last month, and that consecutive months are 28–31 days
+apart. In which year is the index about 100 on average, and what does that tell you about its base?
+
+```{r}
+
+```
+
+# Part 3: Weekly data
+
+**3.1** Read `data/evds_card.csv` (card spending, thousand TL, weekly). Keep the date and the total
+(`TP_KKHARTUT_KT1`, see the metadata), turn the date (`dd-mm-yyyy`) into a date and the total into
+billion TL. From which week on is the total available?
+
+```{r}
+
+```
+
+**3.2** Aggregate to months: the sum of the weekly values and the number of weeks per month (hint:
+`as.Date(format(date, "%Y-%m-01"))` is the first day of the month). Why is the number of weeks not
+always the same, and why is a monthly sum of weekly flows only an approximation of the true monthly
+flow?
+
+```{r}
+
+```
+
+# Part 4: From data to information
+
+**4.1** Compute the annual percentage change (over 12 months) of the PPI and of monthly card spending.
+Plot both in one figure from 2016 on. Which one is a price, which one a nominal value?
+
+```{r}
+
+```
+
+# Final question
+
+Your file reads a CSV file instead of calling the API each time it runs. Give two reasons why, and
+say what you would write in your report so that a reader can repeat the download.

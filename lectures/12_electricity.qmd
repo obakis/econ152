@@ -72,8 +72,14 @@ print(el.select(pl.col("date").diff().dt.total_days().unique().alias("days")).dr
 pl.concat([el.head(2), el.tail(2)]).select("date", "consumption")
 ```
 
-- A normal week is about 5–7 TWh. The first week (Friday 1 January 2016) has about 0.65 TWh: **one day**. The data start on 1 January, so the week must end on that Friday: weeks run from **Saturday to Friday** and carry the date of the Friday.
-- The last week (Friday 11 December 2026) has about 2 TWh: two days. The data end on Sunday 6 December (see `END_DATE`), so the week contains Saturday and Sunday only.
+```{python}
+#| include: false
+inner = el["consumption"][1:-1]
+first_week, last_week = el["consumption"][0], el["consumption"][-1]
+```
+
+- Every week except the first and the last has between `{python} f"{inner.min():.1f}"` and `{python} f"{inner.max():.1f}"` TWh. The first week (Friday 1 January 2016) has about `{python} f"{first_week:.2f}"` TWh: **one day**. The data start on 1 January, so the week must end on that Friday: weeks run from **Saturday to Friday** and carry the date of the Friday.
+- The last week (Friday 11 December 2026) has about `{python} f"{last_week:.2f}"` TWh: two days. The data end on Sunday 6 December (see `END_DATE`), so the week contains Saturday and Sunday only.
 - Partial weeks must not be compared with full ones.
 
 ## Days in each week
@@ -111,7 +117,13 @@ el.filter(pl.col("renewable").is_not_null()).select(
     "date", "production", pl.col("renewable") + pl.col("nonrenewable")).head(3)
 ```
 
-- Renewable and non-renewable production start on 1 February 2026, a Sunday. The week ending on Friday 6 February has 7 days of total production but only 6 days of the two parts: their sum is about 6/7 of the total. A new series can start inside a week too.
+```{python}
+#| include: false
+first_ren = el.filter(pl.col("renewable").is_not_null()).row(0, named=True)
+ren_ratio = (first_ren["renewable"] + first_ren["nonrenewable"]) / first_ren["production"]
+```
+
+- Renewable and non-renewable production start on 1 February 2026, a Sunday. The week ending on Friday 6 February has 7 days of total production but only 6 days of the two parts: their sum is `{python} f"{ren_ratio:.3f}"` of the total (6/7 = `{python} f"{6 / 7:.3f}"`). A new series can start inside a week too.
 
 # From weeks to months and years
 
@@ -168,7 +180,7 @@ monthly.tail(3)
 ```
 
 - Months have 28–31 days: compare **consumption per day**, not monthly totals.
-- December 2026 has 6 days: drop it from monthly comparisons.
+- December 2026 has `{python} monthly["days"][-1]` days: drop it from monthly comparisons.
 
 # From data to information
 

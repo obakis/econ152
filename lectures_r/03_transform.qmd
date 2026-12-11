@@ -1,0 +1,254 @@
+---
+title: "Week 3 (R): Data Transformation and Manipulation"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{r}
+#| label: setup
+#| message: false
+library(dplyr)
+library(readr)
+library(nanoparquet)
+
+gdp <- read_csv("../data/tur_gdp-un-inf.csv", show_col_types = FALSE)   # "NA" = missing
+pwt <- read_parquet("../data/pwt10.parquet") |>
+  mutate(country = as.character(country))
+```
+
+This is the R version of [week 3](../lectures/03_transform.qmd). The concepts and the data are the same; the code is R.
+
+# Verbs of dplyr
+
+## Computations on columns
+
+- Inside a dplyr verb you write column names directly: `mutate(gdp, rgdp = ngdp / cpi94)` divides the column `ngdp` by the column `cpi94`, row by row.
+- The main verbs:
+
+| Verb | What it does |
+|------|--------------|
+| `select` | keep columns (result: only those columns) |
+| `mutate` | add or replace columns (result: all columns) |
+| `filter` | keep rows that satisfy a condition |
+| `arrange` | order rows |
+| `group_by()` + `summarise()` | one row per group |
+| `group_by()` + `mutate()` | a group computation, but keep every row |
+
+- Verbs are chained with `|>`; each returns a new data frame. Write one step per line.
+
+## select, filter, arrange
+
+```{r}
+gdp |>
+  filter(year >= 2010) |>
+  select(year, gdp_gr, inf, un) |>
+  arrange(desc(inf)) |>
+  head(5)
+```
+
+- Several conditions in `filter`, separated by commas, are combined with "and"; use `|` for "or":
+
+```{r}
+gdp |> filter(gdp_gr < 0 | inf > 80) |> select(year, gdp_gr, inf)
+```
+
+## mutate and conditional values
+
+```{r}
+gdp <- gdp |>
+  mutate(
+    recession = gdp_gr < 0,
+    inf_regime = case_when(
+      inf >= 50 ~ "high",
+      inf >= 10 ~ "moderate",
+      .default = "low"
+    )
+  )
+gdp |>
+  group_by(inf_regime) |>
+  summarise(n = n(), gdp_gr = mean(gdp_gr)) |>
+  arrange(desc(n))
+```
+
+- `case_when()` checks the conditions in order and takes the first one that is `TRUE`.
+
+# Transformations of time series
+
+## Lags, differences, growth rates
+
+- Sort by time first. Then:
+  - `lag(x)`: the previous value (lag);
+  - `x - lag(x)`: $x_t - x_{t-1}$;
+  - `x / lag(x) - 1`: $x_t / x_{t-1} - 1$;
+  - log difference: $\ln x_t - \ln x_{t-1} \approx$ growth rate for small changes.
+
+```{r}
+gdp <- gdp |>
+  arrange(year) |>
+  mutate(
+    cpi_lag = lag(cpi94),
+    cpi_gr = 100 * (cpi94 / lag(cpi94) - 1),
+    cpi_dlog = 100 * (log(cpi94) - lag(log(cpi94)))
+  )
+gdp |> select(year, cpi94, cpi_lag, cpi_gr, inf, cpi_dlog) |> tail(5)
+```
+
+- `lag()` here is dplyr's (it masks `stats::lag`, which does something else). The first year has no previous value: `NA`.
+- `cpi_gr` equals `inf`: the inflation column is the growth rate of `cpi94` (largest absolute difference: `r sprintf("%.1e", max(abs(gdp$cpi_gr - gdp$inf), na.rm = TRUE))`).
+- With high inflation the log difference is far below the growth rate (1994: `r sprintf("%.1f", gdp$cpi_gr[gdp$year == 1994])`% vs `r sprintf("%.1f", gdp$cpi_dlog[gdp$year == 1994])`%): use the approximation only for small rates.
+
+## Moving averages
+
+- `stats::filter(x, rep(1/3, 3), sides = 1)` averages each value with the two before it (written with `stats::` because dplyr also has a `filter`):
+
+```{r}
+gdp |>
+  mutate(gdp_gr_ma3 = as.numeric(stats::filter(gdp_gr, rep(1 / 3, 3), sides = 1))) |>
+  select(year, gdp_gr, gdp_gr_ma3) |>
+  tail(6)
+```
+
+# Economics-specific transformations
+
+## Nominal and real values
+
+- A nominal value is measured in current prices; a real value in the prices of a base year:
+
+$$
+\text{real}_t = \frac{\text{nominal}_t}{P_t} \times 100, \qquad P_{\text{base}} = 100.
+$$
+
+- `cpi94` has base 1994 = 100, so `ngdp / cpi94 * 100` is GDP in 1994 prices (deflated by the CPI):
+
+```{r}
+gdp <- gdp |> mutate(rgdp_cpi = ngdp / cpi94 * 100)
+gdp |> select(year, ngdp, cpi94, rgdp_cpi) |> tail(4)
+```
+
+- The correct deflator for GDP is the **GDP deflator**, not the CPI; our file has only the CPI. The next slides show how large the difference is.
+
+## Changing the base year
+
+- To rebase an index to year $b$: $I^{(b)}_t = 100 \times I_t / I_b$.
+
+```{r}
+base <- gdp$cpi94[gdp$year == 2003]
+gdp <- gdp |> mutate(cpi03 = 100 * cpi94 / base)
+gdp |> filter(year %in% c(1994, 2003, 2017)) |> select(year, cpi94, cpi03)
+```
+
+- Rebasing changes the level, not the growth rates.
+
+## Price and volume
+
+- Nominal growth = price growth + volume (real) growth, exactly in the form
+
+$$
+(1 + g^{\text{nom}}_t) = (1 + \pi_t)(1 + g^{\text{real}}_t).
+$$
+
+```{r}
+dec <- gdp |>
+  mutate(
+    nom_gr = 100 * (ngdp / lag(ngdp) - 1),
+    real_gr_cpi = 100 * (rgdp_cpi / lag(rgdp_cpi) - 1),
+    check = 100 * ((1 + inf / 100) * (1 + real_gr_cpi / 100) - 1)
+  )
+dec |> select(year, nom_gr, inf, real_gr_cpi, check, gdp_gr) |> tail(6)
+```
+
+- `check` reproduces `nom_gr` (largest absolute difference: `r sprintf("%.1e", max(abs(dec$check - dec$nom_gr), na.rm = TRUE))`): the decomposition is an identity.
+- `real_gr_cpi` (deflated by the CPI) differs from the official real growth `gdp_gr` (deflated by the GDP deflator). The choice of deflator matters.
+- In one `mutate()` a new column can be used in the lines below it (`check` uses `real_gr_cpi`).
+
+# Grouping
+
+## group_by and summarise
+
+- `pwt10.parquet`: Penn World Table 10, countries × years, `r min(pwt$year)`–`r max(pwt$year)`. `rgdpna`: real GDP (national accounts, constant prices), `pop`: population (millions). `read_parquet()` returns `country` as a factor; we turned it into text in the setup chunk.
+
+```{r}
+countries <- c("Turkey", "Greece", "Poland", "Mexico", "Republic of Korea")
+sub <- pwt |>
+  filter(country %in% countries, year >= 1990) |>
+  select(country, year, rgdpna, pop) |>
+  mutate(gdppc = rgdpna / pop)
+sub |>
+  group_by(country) |>
+  summarise(n_years = n(), first = min(year), gdppc_last = last(gdppc)) |>
+  arrange(desc(gdppc_last))
+```
+
+- `last()` takes the last row of each group in the current order; sort by year first if the order is not guaranteed.
+
+## group_by and mutate: group computations on every row
+
+- Growth rates and indices must be computed **within** each country, never across the boundary between two countries:
+
+```{r}
+sub <- sub |>
+  arrange(country, year) |>
+  group_by(country) |>
+  mutate(
+    gr = 100 * (gdppc / lag(gdppc) - 1),
+    idx1990 = 100 * gdppc / first(gdppc)
+  ) |>
+  ungroup()
+sub |> filter(year %in% c(1990, 1991, 2019)) |> arrange(country, year)
+```
+
+- Without `group_by(country)`, the 1990 growth rate of a country would be computed from the 2019 value of the previous country.
+- `ungroup()` removes the grouping, so that later verbs work on all rows again.
+
+## Averages of growth rates
+
+```{r}
+sub |>
+  group_by(country) |>
+  summarise(
+    mean_gr = mean(gr, na.rm = TRUE),
+    cagr = 100 * ((last(gdppc) / first(gdppc))^(1 / (last(year) - first(year))) - 1)
+  ) |>
+  arrange(desc(cagr))
+```
+
+- The **compound annual growth rate** (CAGR) is the constant rate that takes the first value to the last one. The arithmetic mean of annual rates is larger whenever growth varies from year to year.
+- `na.rm = TRUE`: the first growth rate of each country is `NA`.
+
+# Text and dates
+
+## Strings
+
+```{r}
+pwt |>
+  distinct(country) |>
+  filter(grepl("Republic", country)) |>
+  mutate(short = toupper(sub(" Republic of", "", country, fixed = TRUE))) |>
+  arrange(country) |>
+  head(5)
+```
+
+- Useful (base R): `grepl`, `startsWith`, `sub`, `gsub`, `trimws`, `tolower`, `toupper`, `substr`, `strsplit`. `fixed = TRUE`: the pattern is plain text, not a regular expression.
+
+## Dates
+
+```{r}
+el <- read_csv("../data/elektrik_df.csv", show_col_types = FALSE) |>
+  mutate(date = as.Date(paste(year, month, 1, sep = "-")))
+el |>
+  mutate(
+    quarter = quarters(date),
+    weekday_first = weekdays(date),
+    yoy = 100 * (el / lag(el, 12) - 1)
+  ) |>
+  tail(4)
+```
+
+- `lag(el, 12)`: the value of the same month of the previous year. For monthly data with seasonality this is the usual growth rate.
+- `weekdays()` and `format(date, "%A")` use the language of your computer's settings.
+
+# Summary
+
+- Verbs: `select`, `mutate`, `filter`, `arrange`, `group_by() |> summarise()`, `group_by() |> mutate()`.
+- Time series: sort first; `lag`, differences, growth rates, moving averages; within groups always after `group_by(...)`.
+- Economics: real = nominal / price index × 100; rebasing; nominal growth = price × volume growth; the deflator matters.

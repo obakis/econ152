@@ -1,0 +1,138 @@
+---
+title: "Lab 11 (R): Case study 2: Provincial monthly foreign trade"
+format:
+  html:
+    embed-resources: true
+execute:
+  warning: false
+---
+
+Put this file into your `econ152` folder and these files into its `data` subfolder:
+`il_xm_13jan-16dec.xlsx`, `il_xm_17jan-21dec.xlsx`, `il_xm_22jan-26nov.xlsx`,
+`prov-nuts_match.xlsx`, `provinces.parquet`, `evds_trade_index.csv`.
+
+## Setup
+
+Run this chunk first. `read_trade()` is the function of the lecture.
+
+```{r}
+#| label: setup
+library(dplyr)
+library(tidyr)
+library(readr)
+library(readxl)
+library(nanoparquet)
+library(ggplot2)
+
+cols <- c("year", "month", "code", "name", "x_usd", "x_tl", "m_usd", "m_tl")
+values <- c("x_usd", "x_tl", "m_usd", "m_tl")
+
+read_trade <- function(path) {
+  # one TurkStat trade file -> list(rows = province rows, totals = month totals)
+  raw <- read_excel(path, col_names = FALSE, col_types = "text",
+                    .name_repair = "unique_quiet")
+  hdr <- which(raw[[1]] == "Yıl")
+  r <- raw[-(1:hdr), ]
+  names(r) <- cols
+  r <- r |>
+    mutate(year = if_else(grepl("^[0-9]{4}$", year), year, NA),
+           month = if_else(grepl("^[0-9]{1,2}$", month), month, NA)) |>
+    fill(year, month) |>
+    mutate(year = as.integer(year), month = as.integer(month))
+  rows <- r |>
+    filter(grepl("^[0-9]+$", code)) |>
+    mutate(code = as.integer(code), across(all_of(values), as.numeric))
+  totals <- r |>
+    filter(code == "İl Toplamı") |>
+    select(year, month, all_of(values)) |>
+    mutate(across(all_of(values), as.numeric))
+  list(rows = rows, totals = totals)
+}
+```
+
+# Part 1: The panel
+
+**1.1** Read the three files `data/il_xm_*.xlsx` with `read_trade()` (hint:
+`lapply(sort(Sys.glob("data/il_xm_*.xlsx")), read_trade)`) and stack the province rows. Check: no
+duplicated `year, month, code`; the rows add up to the month totals; the number of months per year.
+
+```{r}
+
+```
+
+**1.2** Complete the panel: every month × every code (0–81 and 99), missing rows filled with 0. Add
+the date, the province name and the NUTS-1 code from `data/prov-nuts_match.xlsx` (join on the plate
+code).
+
+```{r}
+
+```
+
+# Part 2: Seasonality
+
+**2.1** For each year 2013–2025, divide each month's exports (all codes) by the mean month of that
+year and multiply by 100. Then average this index over the years for each calendar month and draw a
+bar chart. Which months are below 100?
+
+```{r}
+
+```
+
+**2.2** Repeat 2.1 without 2020. Does the profile change? Why could one year matter?
+
+```{r}
+
+```
+
+# Part 3: Provinces
+
+**3.1** For 2025: exports, imports and the balance (exports − imports) of each province, in billion
+US\$. Show the five largest surpluses and the five largest deficits. What do you have to keep in mind
+about imports (code 99) and about where firms are recorded?
+
+```{r}
+
+```
+
+**3.2** Exports per person in 2024: join the annual provincial exports to the population of
+`data/provinces.parquet` (read it with `read_parquet()`; join on the plate code). Show the ten
+provinces with the highest exports per person, in US\$.
+
+```{r}
+
+```
+
+**3.3** Two TurkStat sources: `provinces.parquet` (week 4) contains annual exports `x` (thousand
+US\$) from another TurkStat table. Compare Türkiye's total (sum over provinces 1–81) from both
+sources for every year 2013–2024. In which years do they agree, in which not? What would you check
+before using either one?
+
+```{r}
+
+```
+
+# Part 4: Prices and volumes
+
+**4.1** `data/evds_trade_index.csv` contains the export unit value index (`TP_DT_IH_FIY_D01_2010`)
+and the export volume index (`TP_DT_IH_MIK_D01_2010`), monthly. Read it with all columns as text
+(`col_types = cols(.default = "c")`). Compute the annual averages of the two indices and Türkiye's
+annual exports from the panel (all codes), for the complete years 2014–2025. Check that the growth of
+exports ≈ (1 + unit value growth)(1 + volume growth) − 1.
+
+```{r}
+
+```
+
+**4.2** Draw the decomposition for 2014–2025 as in week 10 (log growth of unit values and volumes as
+stacked bars, log growth of exports as points). In which years did exports rise mainly because of
+prices?
+
+```{r}
+
+```
+
+# Final question
+
+İstanbul accounts for about half of provincial exports. Using what you know about how provinces are
+assigned, explain in two sentences why this number does not show that half of Türkiye's export goods
+are produced in İstanbul.

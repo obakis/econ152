@@ -112,7 +112,13 @@ print(trade.shape, trade.select("year", "month", "code").is_duplicated().sum())
 trade.group_by("year").agg(pl.col("month").n_unique().alias("months")).sort("year").tail(3)
 ```
 
-- No duplicates: the files do not overlap. 2026 has 10 months (January–October).
+```{python}
+#| include: false
+last_year = trade["year"].max()
+last_date = trade.filter(pl.col("year") == last_year)["date"].max()
+```
+
+- No duplicates: the files do not overlap. `{python} last_year` has `{python} last_date.month` months (January–`{python} last_date.strftime("%B")`).
 
 ## Missing rows
 

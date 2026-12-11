@@ -1,0 +1,285 @@
+---
+title: "Week 1 (R): Introduction to Data Science and Setting Up the R Environment"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{r}
+#| label: setup
+#| message: false
+library(dplyr)
+library(ggplot2)
+library(readxl)
+
+theme_set(theme_minimal())
+```
+
+This is the R version of [week 1](../lectures/01_intro.qmd). The concepts and the data are the same; the code is R.
+
+# Data science for economists
+
+## What is data science?
+
+- Data science is the practice of turning raw data into knowledge with code: you **retrieve** data, **clean** and **transform** it, **explore** and **visualize** it, and **communicate** the results.
+- A typical project follows these steps:
+  1. Import: read data from files (CSV, Excel, JSON, Parquet) or from the APIs of institutions.
+  2. Clean: fix types, missing values, names, units.
+  3. Transform: filter, create new variables, group and summarize, merge, reshape.
+  4. Explore and visualize: descriptive statistics, distributions, time series plots.
+  5. Communicate: a report that combines code, results and interpretation.
+- The steps are not linear: a plot often shows a data problem, and you go back to cleaning.
+- In this course every step is done with code, so that the whole analysis can be repeated by anyone (including you, six months later).
+
+## Why economists need it
+
+- Economic data come from many institutions, in different formats, frequencies and units:
+  - TURKSTAT, CBRT (EVDS), BRSA, the Presidency Strategy and Budget Office
+  - World Bank, OECD, Eurostat, Penn World Table
+- Typical economic tasks that this course covers:
+  - converting **nominal** values (GDP, wages, exports) into **real** values with a price index;
+  - converting series into an **index** with a chosen base year ($= 100$);
+  - decomposing a nominal change into a **price effect** and a **volume (real) effect**;
+  - aligning series with different frequencies (monthly, quarterly, annual).
+- Three case studies at the end of the semester: price indices, provincial monthly foreign trade, electricity consumption in Türkiye.
+
+## Types of economic data
+
+- **Cross-section:** many units at one point in time (provinces in 2024).
+- **Time series:** one unit over time (Türkiye's monthly CPI).
+- **Panel:** many units over time (provinces, monthly, 2010–2024).
+- Two questions to ask about every variable:
+  - **Unit and scale:** TL, thousand TL, USD, percent, index ($2003 = 100$)?
+  - **Nominal or real, stock or flow, frequency?**
+- Most errors in applied work are not in the "model" but in these details.
+
+## Reproducible work
+
+- A result is **reproducible** if someone else can obtain it again from the same data and code.
+- Rules we follow in this course:
+  - Never edit raw data by hand; every change is a line of code.
+  - Keep data, code and report in one course folder.
+  - A report is produced from code (Quarto document), not by copying numbers into Word.
+  - Record the packages you use (`mypackages.txt`) and the R version (`sessionInfo()`).
+
+# Course organization
+
+## Weekly plan
+
+| Week | Topic |
+|------|-------|
+| 1 | Introduction to data science, setting up the environment and reproducible reports (Quarto) |
+| 2 | Data input-output and basic data structures |
+| 3 | Data transformation and manipulation |
+| 4 | Data cleaning and merging |
+| 5 | Exploratory data analysis and reporting (HTML/PDF/Word with Quarto) |
+| 6 | Midterm exam (research design presentations) |
+| 7 | Fundamentals of data visualization |
+| 8 | Advanced visualization and exploratory graphics |
+| 9 | Data collection from national and international institutions |
+| 10 | Case study 1: Price indices |
+| 11 | Case study 2: Provincial monthly foreign trade |
+| 12 | Case study 3: Electricity consumption in Türkiye |
+| 13–14 | Project presentations |
+
+- Every week has a Python and an R version with the same content. You may work in either language.
+
+## Assessment
+
+- The term project is a **research design project** carried out in groups of (at most) two.
+- **Midterm (40%):** research design report (2–3 pages, Jupyter or Quarto) and a 5-minute presentation. The "first look at the data" section uses the tools of weeks 1–4.
+- **Final (60%):** written report, poster, and poster presentation with oral defense.
+- AI tools are allowed, but you must be able to explain, verify and defend every line of code, table, figure and interpretation you submit.
+- Details: see the syllabus.
+
+## Resources
+
+- McKinney, W. (2022). *Python for Data Analysis* (3rd ed.). Free online version: <https://wesmckinney.com/book/>. It is a Python book, but the ideas (data frames, filtering, grouping, merging, reshaping) are the same in R.
+- In R we use the **tidyverse** packages: readr and readxl (reading files), dplyr and tidyr (data frames), ggplot2 (plots). Documentation: <https://dplyr.tidyverse.org>, <https://ggplot2.tidyverse.org>.
+
+# The toolchain
+
+## Components
+
+| Tool | Role |
+|------|------|
+| R | the programming language |
+| packages | dplyr, tidyr (data frames), readr, readxl (files), ggplot2 (plots), ... |
+| `install_packages.R` | installs the course packages listed in `mypackages.txt` |
+| Positron (or RStudio) | editor: write code, run it, see data and plots |
+| Quarto (`.qmd`) | turns code + text into HTML, PDF or Word reports; R labs are `.qmd` files |
+
+- Installation: install R from <https://cloud.r-project.org>, then Positron and Quarto as in `notes_setup.txt` on the course page.
+- Put `mypackages.txt` and `install_packages.R` (course page) into your course folder and run, in a terminal opened in that folder:
+
+```bash
+Rscript install_packages.R
+```
+
+- It installs the missing packages and prints one line per package (`installed` or `MISSING`). Run it again whenever `mypackages.txt` changes.
+
+## Packages and versions
+
+- A **package** adds functions to R. It is installed once (`install.packages()`, done by `install_packages.R`) and loaded in every session with `library()`.
+- Packages are installed into your R library, not into the course folder; the list `mypackages.txt` says which ones the course needs.
+- `sessionInfo()` prints the R version and the versions of the loaded packages: add it at the end of a report.
+
+## Your course folder
+
+```
+econ152/
+├── mypackages.txt, install_packages.R   (from the course page)
+├── data/                                (data files used by the labs)
+├── lab01_intro.qmd
+├── lab02_....qmd
+└── ...
+```
+
+- Labs read data with relative paths such as `"data/tur_gdp-un-inf.xlsx"`. R looks for the file relative to the **working directory**. When Quarto renders a `.qmd` file, the working directory is the folder of the file.
+- Do not put this folder inside OneDrive, Desktop or Documents, and avoid spaces and Turkish characters in the path.
+
+## Check the environment
+
+The first chunk of a report can tell you which R and which packages are running:
+
+```{r}
+R.version.string
+packageVersion("dplyr")
+```
+
+- `getwd()` prints the working directory; in Positron, open the course folder (File > Open Folder) so that the working directory is the course folder.
+
+## Quarto documents
+
+- A `.qmd` file is plain text: a YAML header, markdown text and code chunks. R chunks start with ```` ```{r} ````.
+
+````markdown
+---
+title: "My first report"
+format: html
+---
+
+## Inflation in Türkiye
+
+```{{r}}
+library(readxl)
+df <- read_excel("data/tur_gdp-un-inf.xlsx")
+tail(df[, c("year", "inf")])
+```
+````
+
+- In Positron, run a chunk with Ctrl + Enter (line by line) or with the chunk's Run button. Chunks run in the order **you** run them; before you submit, render the whole file, which runs everything from the top.
+- `quarto preview report.qmd` shows a live preview; `quarto render report.qmd --to pdf` (or `docx`, `html`) produces the final file.
+- These notes are Quarto documents.
+
+# R essentials
+
+## Numbers, strings, variables
+
+- These are the building blocks we use every week.
+
+```{r}
+p_2016 <- 24456.88    # price index, 2016
+p_2017 <- 27182.43    # price index, 2017
+inflation <- (p_2017 / p_2016 - 1) * 100
+inflation
+sprintf("Inflation in 2017: %.1f%%", inflation)   # formatted output
+c(class(inflation), class(2017L), class("Türkiye"), class(TRUE))
+```
+
+- Decimal (`numeric`), integer (`integer`, written `2017L`), text (`character`), logical (`logical`: `TRUE`/`FALSE`).
+- `<-` assigns a value to a name; `==` compares.
+
+## Vectors and lists
+
+```{r}
+years <- c(2014, 2015, 2016, 2017)          # vector: ordered, indexed from 1
+cpi <- c(21075.82, 22692.51, 24456.88, 27182.43)
+years[1]; years[length(years)]              # first and last element
+years[2:3]                                  # elements 2 and 3
+
+capitals <- list(TR = "Ankara", FR = "Paris")   # list: name -> value
+capitals$DE <- "Berlin"
+capitals$FR
+```
+
+- The CPI values above are the `cpi94` values of the data set used below (1994 = 100).
+- Indexing in R starts at 1 (Python starts at 0).
+
+## Loops, vectorized code, functions
+
+```{r}
+# loop: year-on-year inflation from a vector of price levels
+infl <- c()
+for (i in 2:length(cpi)) {
+  infl <- c(infl, round((cpi[i] / cpi[i - 1] - 1) * 100, 2))
+}
+infl
+
+# the same with vector arithmetic: no loop needed
+round((cpi[-1] / cpi[-length(cpi)] - 1) * 100, 2)
+
+# the same as a reusable function
+growth <- function(x) {
+  # percentage change between consecutive elements of x
+  (x[-1] / x[-length(x)] - 1) * 100
+}
+round(growth(cpi), 2)
+```
+
+- Curly braces `{ }` define the body of a loop or function. `x[-1]` drops the first element.
+- Arithmetic in R works on whole vectors; from next week on we do such calculations on the columns of a data frame with dplyr.
+
+## Packages and help
+
+- `library(dplyr)` loads the dplyr package; its functions can then be used by name. `readxl::read_excel()` uses one function without loading the package.
+- Packages we use: dplyr, tidyr, readr, readxl, ggplot2; others when a week needs them.
+- Help: `?read_excel` or `help(read_excel)`.
+
+# A first look at economic data
+
+## Reading a file
+
+- `tur_gdp-un-inf.xlsx`: annual data for Türkiye. Main variables: `gdp_gr` (real GDP growth, %), `un` (unemployment rate, %), `inf` (inflation, %), `cpi94` (CPI, 1994 = 100), `ngdp` (nominal GDP).
+
+```{r}
+df <- read_excel("../data/tur_gdp-un-inf.xlsx")
+dim(df)
+head(df)
+```
+
+- A **data frame** (here a *tibble*, the tidyverse version): rows are observations (years), columns are variables. Every column has one type (`dbl` decimal, `int` integer, `chr` text, ...).
+- The data cover `r min(df$year)`–`r max(df$year)`.
+
+## Summaries
+
+```{r}
+summary(select(df, gdp_gr, un, inf))
+```
+
+```{r}
+# the year with the highest inflation
+df |> arrange(desc(inf)) |> select(year, inf) |> head(3)
+```
+
+- `|>` (the pipe) passes the result on the left as the first argument of the function on the right: read it as "then".
+
+## A first plot
+
+```{r}
+#| fig-width: 8
+#| fig-height: 4
+ggplot(df, aes(x = year)) +
+  geom_line(aes(y = inf, colour = "Inflation")) +
+  geom_point(aes(y = inf, colour = "Inflation")) +
+  geom_line(aes(y = un, colour = "Unemployment")) +
+  geom_point(aes(y = un, colour = "Unemployment"), shape = 15) +
+  labs(x = "Year", y = "Percent", colour = NULL)
+```
+
+- Reading, summarizing, plotting: a few lines each. The rest of the course adds the steps in between (cleaning, transforming, merging) and better plots.
+
+## What comes next
+
+- Week 2: reading and writing data in different formats (CSV, Excel, JSON, Parquet), R data structures.
+- Before next week: finish the installation (R, Positron, Quarto, `install_packages.R`), create your `econ152` folder and work through `lab01_intro.qmd`.
+- Start thinking about your project group and a topic.

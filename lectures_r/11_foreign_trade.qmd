@@ -1,0 +1,326 @@
+---
+title: "Week 11 (R): Case Study 2 – Provincial Monthly Foreign Trade"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{r}
+#| label: setup
+#| message: false
+library(dplyr)
+library(tidyr)
+library(readxl)
+library(ggplot2)
+
+theme_set(theme_minimal())
+```
+
+This is the R version of [week 11](../lectures/11_foreign_trade.qmd). The questions and the data are the same; the code is R.
+
+# The questions and the data
+
+## Questions
+
+1. How have Türkiye's exports and imports developed since 2013, month by month?
+2. How concentrated are exports across provinces and regions?
+3. Is there a seasonal pattern?
+
+## The data
+
+- TurkStat foreign trade database, downloaded by hand from <https://bi.tuik.gov.tr/extensions/tuik-mashup/index.html>: exports and imports by province and month, in US\$ and TL.
+- One query can cover at most **5 years**, so the period 2013–2026 comes in three files:
+
+```{r}
+files <- sort(Sys.glob("../data/il_xm_*.xlsx"))
+files
+```
+
+- Provinces are assigned by the location of the enterprise's **head office** ("Girişim Merkezine Göre"), not by where the goods are produced. A firm with its head office in İstanbul and its factory in Kocaeli counts as İstanbul.
+
+# Reading the files
+
+## What a file looks like
+
+```{r}
+raw <- read_excel(files[1], col_names = FALSE, col_types = "text",
+                  .name_repair = "unique_quiet")
+dim(raw)
+hdr <- which(raw[[1]] == "Yıl")    # the header row: first column says "Yıl" (year)
+raw[(hdr - 1):(hdr + 4), ]
+```
+
+- `col_names = FALSE, col_types = "text"`: read every cell as text, decide the types later.
+- Title rows and empty rows come first; the header is row `r hdr`. We find it by its content instead of counting rows. The year and the month are written only in the first row of their block.
+- Rows with codes `0` ("Belirsiz", nonspecified) and `99` ("GİZLİ VERİ", confidential) are not provinces.
+
+## The total rows
+
+```{r}
+cols <- c("year", "month", "code", "name", "x_usd", "x_tl", "m_usd", "m_tl")
+r <- raw[-(1:hdr), ]
+names(r) <- cols
+r |> filter(code %in% c("99", "İl Toplamı") | month %in% "Ay Toplamı") |> head(4)
+```
+
+- "İl Toplamı" (total over provinces): the total of a **month**. "Ay Toplamı" (total over months): the total of a **year**. "Yıl Toplamı": the total of all years in the file. The last row is a footnote.
+- Keep the total rows for a check; drop them from the data.
+
+## A function for one file
+
+```{r}
+values <- c("x_usd", "x_tl", "m_usd", "m_tl")
+
+read_trade <- function(path) {
+  # one TurkStat trade file -> list(rows = province rows, totals = month totals)
+  raw <- read_excel(path, col_names = FALSE, col_types = "text",
+                    .name_repair = "unique_quiet")
+  hdr <- which(raw[[1]] == "Yıl")
+  r <- raw[-(1:hdr), ]
+  names(r) <- cols
+  r <- r |>
+    mutate(year = if_else(grepl("^[0-9]{4}$", year), year, NA),
+           month = if_else(grepl("^[0-9]{1,2}$", month), month, NA)) |>
+    fill(year, month) |>
+    mutate(year = as.integer(year), month = as.integer(month))
+  rows <- r |>
+    filter(grepl("^[0-9]+$", code)) |>
+    mutate(code = as.integer(code), across(all_of(values), as.numeric))
+  totals <- r |>
+    filter(code == "İl Toplamı") |>
+    select(year, month, all_of(values)) |>
+    mutate(across(all_of(values), as.numeric))
+  list(rows = rows, totals = totals)
+}
+```
+
+- `if_else(grepl(...), year, NA)` keeps a year only where the cell is a year (four digits), otherwise `NA`; `fill()` (tidyr) then copies it down. The same for months. Total rows and the footnote do not break the fill.
+- Values are in US\$ and TL (not thousands), whole numbers. Many are larger than R's `integer` type allows (about 2.1 billion), so we keep them as `numeric` (doubles), which store whole numbers exactly up to $2^{53} \approx 9 \times 10^{15}$.
+
+## Check against the totals
+
+```{r}
+parts <- lapply(files, read_trade)
+for (p in parts) {
+  check <- p$rows |>
+    group_by(year, month) |>
+    summarise(across(all_of(values), sum), .groups = "drop") |>
+    inner_join(p$totals, by = c("year", "month"), suffix = c("", "_total"))
+  gaps <- sapply(values, function(v) max(abs(check[[v]] - check[[paste0(v, "_total")]])))
+  print(c(gaps, months_checked = nrow(p$totals)))
+}
+```
+
+- The rows add up exactly to the month totals in every month of every file.
+
+## Stack the three files
+
+```{r}
+trade <- bind_rows(lapply(parts, function(p) p$rows)) |>
+  mutate(date = as.Date(sprintf("%d-%02d-01", year, month)))
+dim(trade)
+sum(duplicated(trade[c("year", "month", "code")]))
+months_per_year <- trade |> group_by(year) |> summarise(months = n_distinct(month))
+tail(months_per_year, 3)
+```
+
+```{r}
+#| include: false
+last_year <- max(trade$year)
+last_month <- max(trade$month[trade$year == last_year])
+```
+
+- No duplicates: the files do not overlap. `r last_year` has `r last_month` months (January–`r month.name[last_month]`).
+
+## Missing rows
+
+```{r}
+codes <- tibble(code = c(0:81, 99L))
+full <- trade |> distinct(year, month) |> cross_join(codes)
+missing <- anti_join(full, trade, by = c("year", "month", "code"))
+missing |> count(code, sort = TRUE)
+```
+
+- Some small provinces have no row in some months. A province with no exports and no imports in a month does not appear in the table. We add these rows with 0, and say so:
+
+```{r}
+trade <- full |>
+  left_join(select(trade, -name), by = c("year", "month", "code")) |>
+  mutate(across(all_of(values), function(x) coalesce(x, 0)),
+         date = as.Date(sprintf("%d-%02d-01", year, month)))
+dim(trade)
+```
+
+## Names and regions
+
+- The names in the file are in capitals (`ADANA`); the codes are the licence plate codes. Join the codes to the key table of week 4:
+
+```{r}
+key <- read_excel("../data/prov-nuts_match.xlsx") |>
+  transmute(code = as.integer(plaka), province = il, nuts1)
+regions <- read_excel("../data/prov-nuts_match.xlsx", sheet = "Sheet2") |>
+  transmute(nuts1 = ibbs_1, region = trimws(Bolge))
+trade <- trade |>
+  left_join(key, by = "code", relationship = "many-to-one") |>
+  left_join(regions, by = "nuts1", relationship = "many-to-one")
+sort(unique(trade$code[is.na(trade$province)]))
+```
+
+- Only codes 0 and 99 have no province: as expected.
+
+# From data to information
+
+## Exports, imports, balance
+
+```{r}
+#| fig-width: 8
+#| fig-height: 4
+annual <- trade |>
+  filter(year <= 2025) |>
+  group_by(year) |>
+  summarise(x_usd = sum(x_usd) / 1e9, m_usd = sum(m_usd) / 1e9) |>
+  mutate(balance = x_usd - m_usd)
+bars <- annual |>
+  pivot_longer(c(x_usd, m_usd), names_to = "flow", values_to = "value") |>
+  mutate(flow = factor(flow, levels = c("x_usd", "m_usd"), labels = c("Exports", "Imports")))
+ggplot() +
+  geom_col(data = bars, aes(year, value, fill = flow), position = "dodge", width = 0.8) +
+  geom_line(data = annual, aes(year, balance, colour = "Balance")) +
+  geom_point(data = annual, aes(year, balance, colour = "Balance")) +
+  geom_hline(yintercept = 0, linewidth = 0.3) +
+  scale_colour_manual(values = c(Balance = "black")) +
+  labs(x = NULL, y = "Billion US$", fill = NULL, colour = NULL,
+       caption = "Source: TurkStat, foreign trade by province. 2026 is incomplete and left out.")
+```
+
+## What cannot be assigned to a province
+
+```{r}
+trade |>
+  filter(year <= 2025) |>
+  group_by(year) |>
+  summarise(
+    imports_confidential_pct = 100 * sum(m_usd[code == 99]) / sum(m_usd),
+    imports_nonspecified_pct = 100 * sum(m_usd[code == 0]) / sum(m_usd),
+    exports_not_assigned_pct = 100 * sum(x_usd[code %in% c(0, 99)]) / sum(x_usd)
+  ) |>
+  knitr::kable(digits = 4)
+```
+
+- A part of imports is published without a province ("confidential"). Any statement about provincial imports covers only the rest; the provinces do not add up to Türkiye.
+
+## Concentration across provinces
+
+```{r}
+#| fig-width: 8
+#| fig-height: 3.5
+prov_y <- trade |>
+  filter(between(code, 1, 81), year <= 2025) |>
+  group_by(year, province) |>
+  summarise(x_usd = sum(x_usd), .groups = "drop_last") |>
+  mutate(share = 100 * x_usd / sum(x_usd), rank = rank(-x_usd)) |>
+  ungroup()
+conc <- prov_y |>
+  group_by(year) |>
+  summarise(`İstanbul` = sum(share[province == "İstanbul"]),
+            `top 5` = sum(share[rank <= 5]),
+            `top 10` = sum(share[rank <= 10]))
+conc |>
+  pivot_longer(-year, names_to = "group", values_to = "share") |>
+  mutate(group = factor(group, levels = c("İstanbul", "top 5", "top 10"))) |>
+  ggplot(aes(year, share, colour = group)) +
+  geom_line() +
+  geom_point() +
+  coord_cartesian(ylim = c(0, 100)) +
+  scale_x_continuous(breaks = seq(2013, 2025, 2)) +
+  labs(x = NULL, y = "Share of provincial exports (%)", colour = NULL)
+```
+
+## The largest exporters
+
+```{r}
+top <- prov_y |>
+  filter(year %in% c(2013, 2025)) |>
+  select(province, year, x_usd) |>
+  pivot_wider(names_from = year, values_from = x_usd, names_prefix = "x") |>
+  mutate(growth = round(100 * (x2025 / x2013 - 1)),
+         x2013 = round(x2013 / 1e9, 2), x2025 = round(x2025 / 1e9, 2)) |>
+  arrange(desc(x2025)) |>
+  head(10)
+knitr::kable(top)
+```
+
+- Remember the head office rule: İstanbul's exports include goods produced elsewhere.
+
+## Regions
+
+```{r}
+#| fig-width: 7
+#| fig-height: 4.5
+reg <- trade |>
+  filter(between(code, 1, 81), year %in% c(2013, 2025)) |>
+  group_by(year, region) |>
+  summarise(x_usd = sum(x_usd), .groups = "drop_last") |>
+  mutate(share = 100 * x_usd / sum(x_usd)) |>
+  ungroup() |>
+  select(region, year, share) |>
+  pivot_wider(names_from = year, values_from = share, names_prefix = "s") |>
+  mutate(region = reorder(region, s2025))
+ggplot(reg, aes(y = region)) +
+  geom_segment(aes(x = s2013, xend = s2025, yend = region), colour = "grey") +
+  geom_point(aes(x = s2013, colour = "2013"), size = 2.5) +
+  geom_point(aes(x = s2025, colour = "2025"), size = 2.5) +
+  scale_x_log10() +
+  scale_colour_manual(values = c("2013" = "steelblue", "2025" = "firebrick")) +
+  labs(x = "Share of provincial exports (%, log scale)", y = NULL, colour = NULL)
+```
+
+- A dot plot shows two values per category with less ink than two bars; the line shows the change.
+
+## Seasonality
+
+```{r}
+#| fig-width: 9
+#| fig-height: 4
+monthly <- trade |>
+  group_by(date) |>
+  summarise(x_usd = sum(x_usd) / 1e9) |>
+  mutate(year = as.integer(format(date, "%Y")), month = as.integer(format(date, "%m")))
+monthly |>
+  filter(year <= 2025) |>
+  ggplot(aes(factor(year), factor(month, levels = 12:1), fill = x_usd)) +
+  geom_tile() +
+  geom_text(aes(label = round(x_usd), colour = x_usd > mean(range(x_usd))), size = 3, show.legend = FALSE) +
+  scale_fill_viridis_c() +
+  scale_colour_manual(values = c("TRUE" = "black", "FALSE" = "white")) +
+  labs(x = "Year", y = "Month", fill = "Exports\n(billion US$)")
+```
+
+- The colors change more from left to right than from top to bottom: the growth over the years dominates the differences between months. To see a seasonal pattern, compare each month with its own year (lab).
+
+## Removing seasonality: 12-month sums
+
+```{r}
+#| fig-width: 8
+#| fig-height: 5
+monthly <- monthly |>
+  mutate(x_12m = as.numeric(stats::filter(x_usd, rep(1, 12), sides = 1)))
+monthly |>
+  select(date, Monthly = x_usd, `Last 12 months` = x_12m) |>
+  pivot_longer(-date, names_to = "series", values_to = "value") |>
+  mutate(series = factor(series, levels = c("Monthly", "Last 12 months"))) |>
+  ggplot(aes(date, value)) +
+  geom_line(colour = "steelblue", na.rm = TRUE) +
+  facet_wrap(~series, ncol = 1, scales = "free_y") +
+  labs(x = NULL, y = "Exports (billion US$)")
+```
+
+- `stats::filter(x, rep(1, 12), sides = 1)` adds each value and the 11 before it (the first 11 months have no value). Write `stats::filter`: dplyr's `filter` has the same name.
+- The sum of the last 12 months always contains each calendar month once: seasonality disappears, and the last value can be compared with a full year.
+
+# Summary
+
+- Published tables mix data rows, total rows and notes: separate them, keep the totals for checks.
+- Fill labels written only once per block downwards (`fill()`); test the result against the published totals.
+- A missing row may mean zero: decide and say so.
+- Join on codes; check what has no match (here: nonspecified and confidential).
+- Concentration, rankings, seasonality: one figure per question.

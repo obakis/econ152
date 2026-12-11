@@ -1,0 +1,122 @@
+---
+title: "Lab 3 (R): Data transformation and manipulation"
+format:
+  html:
+    embed-resources: true
+execute:
+  warning: false
+---
+
+Put this file into your `econ152` folder and `tur_gdp-un-inf.csv` and `pwt10.parquet` into its `data`
+subfolder (download them from the course page).
+
+## Setup
+
+Run this chunk first.
+
+```{r}
+#| label: setup
+library(dplyr)
+library(readr)
+library(nanoparquet)
+```
+
+## Task 0: Load the data
+
+Read `data/tur_gdp-un-inf.csv` (missing values are written as `NA`) into `gdp`, sorted by year, and
+`data/pwt10.parquet` into `pwt` (turn `country` into text with `as.character()`).
+
+```{r}
+
+```
+
+# Part 1: Main verbs
+
+**1.1** List the years with negative real GDP growth (`gdp_gr < 0`), together with inflation and
+unemployment.
+
+```{r}
+
+```
+
+**1.2** Create a column `decade` (1980, 1990, 2000, 2010) and compute the number of years and the mean
+growth, inflation and unemployment by decade. (Hint: `(year %/% 10) * 10`.)
+
+```{r}
+
+```
+
+**1.3** Classify each year as `"high"` (inflation ≥ 50), `"moderate"` (10–50) or `"low"` inflation with
+`case_when()`. How many years in each class? What is the mean growth in each class?
+
+```{r}
+
+```
+
+# Part 2: Time-series transformations
+
+**2.1** Compute the annual change of the unemployment rate (`un - lag(un)`, in percentage points) and
+the growth rate of `cpi94` (in %). Check that the latter equals `inf` (largest absolute difference).
+
+```{r}
+
+```
+
+**2.2** Add a 5-year moving average of GDP growth (`stats::filter(gdp_gr, rep(1/5, 5), sides = 1)`,
+wrapped in `as.numeric()`). In which year was the 5-year average lowest?
+
+```{r}
+
+```
+
+# Part 3: Nominal, real, base year
+
+**3.1** Compute real GDP deflated by the CPI, in 1994 prices (`rgdp_cpi`). Rebase the CPI to
+2010 = 100 (`cpi10`) and compute real GDP in 2010 prices (`rgdp10`). Show that the growth rates of
+`rgdp_cpi` and `rgdp10` are the same.
+
+```{r}
+
+```
+
+**3.2** Verify the decomposition $(1+g^{nom}) = (1+\pi)(1+g^{real})$ with `ngdp`, `inf` and `gr94`.
+
+```{r}
+
+```
+
+**3.3** Compare `gr94` (CPI-deflated) with the official real growth `gdp_gr` from 2000 on: mean
+absolute difference, and the year with the largest difference.
+
+```{r}
+
+```
+
+# Part 4: Groups with Penn World Table
+
+**4.1** For Turkey, Spain, Brazil, China and Germany, from 2000 on: compute GDP per capita
+(`rgdpna / pop`), its annual growth rate **within each country** and an index with 2000 = 100. Show
+GDP per capita and the index in 2019, sorted by the index.
+
+```{r}
+
+```
+
+**4.2** Compute the CAGR of GDP per capita for 2000–2019 for each country and compare it with the
+mean of the annual growth rates.
+
+```{r}
+
+```
+
+**4.3** Rank all countries by GDP per capita in each year (`group_by(year)`, then `rank(-gdppc)`).
+What was Turkey's rank in 2000 and in 2019, and among how many countries (`n()`)?
+
+```{r}
+
+```
+
+# Final question
+
+In Part 3 the CPI-deflated growth rate differs from the official real growth rate. Explain in two or
+three sentences why, and which one you would report as "real GDP growth".

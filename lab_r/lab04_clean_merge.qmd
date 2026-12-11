@@ -1,0 +1,144 @@
+---
+title: "Lab 4 (R): Data cleaning and merging"
+format:
+  html:
+    embed-resources: true
+execute:
+  warning: false
+---
+
+Put this file into your `econ152` folder and these files into its `data` subfolder: the nine
+`il_*.xls` files, `prov-nuts_match.xlsx`, `nuts1_lab_market.xlsx`. The file writes
+`data/provinces.parquet` and `data/nuts1.parquet`; you need them from week 5 on.
+
+## Setup
+
+Run this chunk first.
+
+```{r}
+#| label: setup
+library(dplyr)
+library(tidyr)
+library(readxl)
+library(nanoparquet)
+```
+
+# Part 1: Reading the TurkStat files
+
+**1.1** Copy the function `read_tuik` from the lecture. Use it to read the nine provincial files into
+a named list `tabs` (name: variable name, value: long table):
+
+| name | file |
+|------|------|
+| `pop` | `il_pop.xls` |
+| `gdp_pc` | `il_gdp_pc.xls` |
+| `el_pc` | `il_el_pc.xls` |
+| `x` | `il_x.xls` |
+| `m` | `il_m.xls` |
+| `birth_rate` | `il_birth_rate.xls` |
+| `mar_rate` | `il_mar_rate.xls` |
+| `div_rate` | `il_div_rate.xls` |
+| `mig_rate` | `il_mig_rate.xls` |
+
+Hint: a named vector `files <- c(pop = "il_pop", ...)` and a `for` loop over `names(files)`.
+
+```{r}
+
+```
+
+**1.2** For each table print: first and last year, number of distinct provinces, number of missing
+values, number of duplicated `province, year` pairs. Which file has no Türkiye column?
+
+```{r}
+
+```
+
+**1.3** Where are the missing values of `x` and `m`? Show the rows.
+
+```{r}
+
+```
+
+**1.4** Check: do the provinces add up to Türkiye for imports (`m`) in each year? Show the largest
+absolute relative difference.
+
+```{r}
+
+```
+
+# Part 2: The province panel
+
+**2.1** Read `data/prov-nuts_match.xlsx` (first sheet) and rename `il` to `province`. Build a key
+table with all provinces and the years 2013–2024 (`cross_join()`), then add the nine variables with
+left joins (`relationship = "one-to-one"`). Drop the Türkiye rows before joining. Check: number of
+rows, duplicates, missing values.
+
+```{r}
+
+```
+
+**2.2** Before 2.1 you should have checked that the province names are the same in all files. Do it
+now with anti joins against `key`.
+
+```{r}
+
+```
+
+**2.3** Save `prov`, sorted by `plaka` and `year`, as `data/provinces.parquet`
+(`write_parquet()` from nanoparquet).
+
+```{r}
+
+```
+
+# Part 3: The NUTS-1 panel
+
+**3.1** Read `data/nuts1_lab_market.xlsx` with the short names as header. Rename `yil` to `year`
+(as an integer), make the codes lowercase, turn the four rates into numbers.
+
+```{r}
+
+```
+
+**3.2** Replace the broken region names with the names of the second sheet of
+`prov-nuts_match.xlsx` (watch the column names, remove trailing spaces). Check: 12 regions × 22
+years, no duplicates. In which years is `unemp_na` missing?
+
+```{r}
+
+```
+
+**3.3** Save `nuts1` as `data/nuts1.parquet`.
+
+```{r}
+
+```
+
+# Part 4: Joining the two levels
+
+**4.1** For 2024, aggregate the provinces to NUTS-1 regions: total population, total GDP
+(`pop * gdp_pc`), total exports. Compute GDP per capita and exports per capita of each region from
+the sums. Then add the unemployment rate from `nuts1` (`relationship = "one-to-one"`).
+
+```{r}
+
+```
+
+**4.2** Compare `gdp_pc` with `mean_gdp_pc`. In which region is the difference largest, and why?
+
+```{r}
+
+```
+
+**4.3** Add the regional unemployment rate of each year to the province panel
+(`relationship = "many-to-one"`). How many distinct values of `unemp` are there in 2024, and why not
+81?
+
+```{r}
+
+```
+
+# Final question
+
+After 4.3 you could compute the correlation between `gdp_pc` and `unemp` over the 81 provinces. Why
+would this look like 81 observations but carry the information of only 12?

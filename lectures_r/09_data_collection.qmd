@@ -1,0 +1,263 @@
+---
+title: "Week 9 (R): Data Collection from National and International Institutions"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{r}
+#| label: setup
+#| message: false
+library(dplyr)
+library(readr)
+library(ggplot2)
+library(httr2)
+library(jsonlite)
+
+theme_set(theme_minimal())
+options(pillar.sigfig = 6)   # tables: 6 significant digits (default 3)
+```
+
+This is the R version of [week 9](../lectures/09_data_collection.qmd). The concepts and the data are the same; the code is R.
+
+# Where the data come from
+
+## Institutions and their portals
+
+| Institution | Portal | Access |
+|-------------|--------|--------|
+| TurkStat (TÜİK) | <https://www.tuik.gov.tr> | tables to download (Excel) |
+| Central Bank (CBRT), EVDS | <https://evds3.tcmb.gov.tr/anasayfa> | download and API |
+| World Bank Open Data | <https://data.worldbank.org> | download and API |
+| Eurostat | <https://ec.europa.eu/eurostat/web/main/data/database> | download and API |
+| OECD Data Explorer | <https://www.oecd.org/en/data.html> | download and API |
+
+- **Download**: you click, choose the series, get a file. Fine once; hard to repeat exactly.
+- **API** (application programming interface): you ask for the data with a program. The request is written down in your code, so you (and anyone else) can repeat it and update it next month.
+- This week: the CBRT's EVDS and its API.
+
+## What is in EVDS
+
+```{r}
+groups <- read_csv("../data/evds_groups.csv", col_types = cols(.default = "c"))
+cat(nrow(groups), "data groups\n")
+groups |>
+  filter(grepl("Consumer Price Index", DATAGROUP_NAME_ENG, fixed = TRUE)) |>
+  select(DATAGROUP_CODE, DATAGROUP_NAME_ENG, FREQUENCY_STR, START_DATE)
+```
+
+- EVDS is organized as **main category → data group → series**. Every series has a code, such as `TP.TUKFIY2025.GENEL` (CPI, general index).
+- The table above comes from the EVDS catalog, downloaded with the API (`data/_fetch/evds_catalog.py`, a Python script).
+- Many groups are marked "(Archive)": an old base year or a discontinued series. Use the current one unless you need the old one.
+
+# The EVDS API
+
+## The API key
+
+- EVDS requires an account. The key is under *My Profile → Copy API Key*.
+- The key identifies **you**. It never goes into a script, a report or a GitHub repository.
+- Keep it in an environment variable, set for the current terminal only, and start R (or Positron) from that terminal:
+
+```powershell
+$env:EVDS_KEY = "your key"     # PowerShell (Windows)
+```
+
+```bash
+export EVDS_KEY="your key"     # macOS, Linux
+```
+
+- Alternative: a line `EVDS_KEY=your key` in the file `.Renviron` in your home folder (not in the course folder); R reads it at every start.
+- In R, read it from the environment. `Sys.getenv()` returns an empty string `""` when the variable is not set:
+
+```{r}
+#| eval: false
+key <- Sys.getenv("EVDS_KEY")
+key != ""      # TRUE if the key is set; never print the key itself
+```
+
+## A request is a URL
+
+- The API answers a web address with parameters. The key is sent in the request **header**, not in the address. In R the httr2 package sends the request and jsonlite reads the answer:
+
+```{r}
+#| eval: false
+url <- paste0("https://evds3.tcmb.gov.tr/igmevdsms-dis/",
+              "series=TP.DK.USD.A.YTL-TP.DK.EUR.A.YTL&startDate=01-01-2024&endDate=31-12-2024&type=json")
+resp <- request(url) |>
+  req_headers(key = key, .redact = "key") |>   # .redact: the key is never printed
+  req_perform()
+resp_status(resp)                               # 200 = OK
+data <- fromJSON(resp_body_string(resp))$items  # data frame, one row per date
+```
+
+- Several series are joined with `-`; dates are written `dd-mm-yyyy`; `type=json` asks for JSON.
+- The answer is JSON: a list of records, one per date, each with the date and one entry per series. `fromJSON()` turns the list into a data frame; the values arrive as text.
+
+## A function for data requests
+
+- Python has a package (`evds`) that writes the URL for you. In R we write a short function that builds the same address:
+
+```{r}
+#| eval: false
+evds_get <- function(series, start, end, frequency = "", aggregation = "") {
+  # series: vector of codes; start, end: "dd-mm-yyyy"; aggregation: one type for all series
+  agg <- if (aggregation == "") "" else paste(rep(aggregation, length(series)), collapse = "-")
+  params <- paste0("series=", paste(series, collapse = "-"),
+                   "&startDate=", start, "&endDate=", end, "&type=json",
+                   "&formulas=&frequency=", frequency, "&aggregationTypes=", agg)
+  resp <- request(paste0("https://evds3.tcmb.gov.tr/igmevdsms-dis/", params)) |>
+    req_headers(key = Sys.getenv("EVDS_KEY"), .redact = "key") |>
+    req_perform()
+  fromJSON(resp_body_string(resp))$items
+}
+
+fx <- evds_get(c("TP.DK.USD.A.YTL", "TP.DK.EUR.A.YTL"), start = "01-01-2000",
+               end = "01-12-2026", frequency = 5, aggregation = "avg")
+```
+
+- The result is a data frame with the date, one text column per series and `UNIXTIME`.
+
+## Options of a data request
+
+| Parameter | Meaning | Values |
+|-----------|---------|--------|
+| `frequency` | frequency of the result | 1 daily, 2 workday, 3 weekly, 4 twice a month, 5 monthly, 6 quarterly, 7 semiannual, 8 annual |
+| `aggregationTypes` | how to aggregate to a lower frequency | `avg`, `min`, `max`, `first`, `last`, `sum` |
+| `formulas` | transformation computed by EVDS | 1 % change, 2 difference, 3 annual % change, 4 annual difference, ... |
+
+- Each series has a **default** aggregation. For the exchange rate it is the average; for electricity consumption (MWh per day) it is also the average, so a monthly value would be the average **day**. For a monthly total you must ask for `sum`.
+- Prefer to download levels and compute changes yourself: you then know exactly what was computed.
+
+## Limits
+
+- One request returns **at most 1000 observations** per series. Daily data since 2016 are about 4000 days: ask for a lower frequency, or split the period into several requests.
+- Be polite: a short pause (`Sys.sleep(0.3)`) between requests.
+
+# Download once, then work with the file
+
+## Save what the API returns
+
+- The course data were downloaded once with `data/_fetch/evds_download.py` (Python) and saved **as delivered**: every column as text.
+- Your script should not call the API every time it runs: the data change (revisions, new months), the key may not be available, the server may be down.
+- Pattern: download if the file does not exist (and the key is set), otherwise read the file.
+
+```{r}
+#| eval: false
+path <- "data/evds_fx_monthly.csv"
+if (!file.exists(path) && Sys.getenv("EVDS_KEY") != "") {
+  rows <- evds_get(c("TP.DK.USD.A.YTL", "TP.DK.EUR.A.YTL"), start = "01-01-2000",
+                   end = "01-12-2026", frequency = 5, aggregation = "avg")
+  write_csv(flatten(rows), path, na = "")   # flatten(): UNIXTIME arrives as a nested column
+}
+fx_raw <- read_csv(path, col_types = cols(.default = "c"))
+```
+
+- `col_types = cols(.default = "c")` reads every column as text (`c` = character): nothing is converted behind your back.
+- Write down the download date: EVDS series are revised.
+
+# Cleaning the API output
+
+## What we got
+
+```{r}
+fx_raw <- read_csv("../data/evds_fx_monthly.csv", col_types = cols(.default = "c"))
+dim(fx_raw)
+head(fx_raw, 3)
+```
+
+- `Tarih`: the date as text, `year-month` without a leading zero (`2000-1`).
+- Series codes as column names, with `_` instead of `.`.
+- `UNIXTIME`: the date once more, as seconds since 1970. We do not need it.
+
+## Names from the metadata
+
+```{r}
+meta <- read_csv("../data/evds_meta.csv", show_col_types = FALSE)
+meta |>
+  filter(FILE == "evds_fx_monthly.csv") |>
+  select(SERIE_CODE, SERIE_NAME_ENG, FREQUENCY_STR, DEFAULT_AGG_METHOD_STR)
+```
+
+- The series are published daily (`GÜNLÜK`); the file has monthly averages because we asked EVDS for `frequency=5`, `avg`.
+
+## Dates
+
+```{r}
+as.Date(head(fx_raw$Tarih, 3), format = "%Y-%m")
+```
+
+- `%Y-%m` does not read `2000-1`: a date needs a day. R gives no error, only `NA` (missing): check the result of every conversion. Add the day and use `%Y-%m-%d`:
+
+```{r}
+fx <- fx_raw |>
+  select(-UNIXTIME) |>
+  rename(date = Tarih, usd = TP_DK_USD_A_YTL, eur = TP_DK_EUR_A_YTL) |>
+  mutate(
+    date = as.Date(paste0(date, "-1"), format = "%Y-%m-%d"),
+    across(c(usd, eur), as.numeric)
+  )
+head(fx, 3)
+```
+
+- Weekly and daily EVDS files write dates as `dd-mm-yyyy`: `as.Date(x, format = "%d-%m-%Y")`.
+
+## Checks
+
+```{r}
+colSums(is.na(fx))
+gaps <- sort(unique(as.numeric(diff(fx$date))))
+gaps
+range(fx$date)
+```
+
+- No missing values; consecutive dates are `r min(gaps)`–`r max(gaps)` days apart: every month is there once.
+- The last month may be incomplete: its average covers only the days published so far.
+
+# From data to information
+
+## Levels on a log scale
+
+```{r}
+#| fig-width: 8
+#| fig-height: 3.5
+ggplot(fx, aes(x = date)) +
+  geom_line(aes(y = usd, colour = "US dollar")) +
+  geom_line(aes(y = eur, colour = "Euro")) +
+  scale_y_log10() +
+  labs(x = NULL, y = "TRY per unit (log scale)", colour = NULL,
+       caption = "Source: CBRT EVDS, buying rates, monthly averages.")
+```
+
+## Annual change
+
+```{r}
+#| fig-width: 8
+#| fig-height: 3.5
+fx <- fx |>
+  arrange(date) |>
+  mutate(usd_yoy = 100 * (usd / lag(usd, 12) - 1))
+
+ggplot(filter(fx, !is.na(usd_yoy)), aes(date, usd_yoy)) +
+  geom_line() +
+  geom_hline(yintercept = 0) +
+  labs(x = NULL, y = "Change over 12 months (%)", title = "TRY per US dollar")
+```
+
+- `lag(usd, 12)` is the value 12 rows earlier: after `arrange(date)` and with every month present, the same month a year before. The first 12 months have no value (`NA`) and are left out of the plot.
+
+## A table by year
+
+```{r}
+fx_y <- fx |>
+  group_by(year = as.integer(format(date, "%Y"))) |>
+  summarise(usd_mean = round(mean(usd), 2), months = n())
+tail(fx_y, 6)
+```
+
+- Keep the number of months: an annual mean over fewer than 12 months is not comparable with the others. And check the last month: `r month.name[as.integer(format(max(fx$date), "%m"))]` `r format(max(fx$date), "%Y")` is counted, but it covers only the days published when the file was downloaded.
+
+# Summary
+
+- An API request is a URL with parameters; the key goes in the header and stays in an environment variable.
+- Read the catalog (main category → data group → series) and the metadata (unit, frequency, default aggregation) before you download.
+- Download once, save as delivered, record the date; clean in your script.
+- EVDS output: dates as text, codes as column names, numbers as text. Parse, rename, convert, check.

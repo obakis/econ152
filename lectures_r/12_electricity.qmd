@@ -1,0 +1,296 @@
+---
+title: "Week 12 (R): Case Study 3 – Electricity Consumption in Türkiye"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{r}
+#| label: setup
+#| message: false
+library(dplyr)
+library(tidyr)
+library(readr)
+library(ggplot2)
+
+theme_set(theme_minimal())
+```
+
+This is the R version of [week 12](../lectures/12_electricity.qmd). The questions and the data are the same; the code is R.
+
+# The questions and the data
+
+## Questions
+
+1. How has electricity consumption developed since 2016?
+2. What does the seasonal pattern look like?
+3. Does consumption move with industrial production?
+
+## The data
+
+| File | Content | Frequency |
+|------|---------|-----------|
+| `evds_electricity_weekly.csv` | production, imports, exports, consumption (MWh); since February 2026 also renewable and non-renewable production, storage | weekly totals, 2016– |
+| `evds_ipi.csv` | industrial production index, seasonally and calendar adjusted | monthly |
+| `evds_meta.csv` | names, units, sources | |
+
+```{r}
+meta <- read_csv("../data/evds_meta.csv", col_types = cols(.default = "c"))
+meta |>
+  filter(FILE == "evds_electricity_weekly.csv") |>
+  select(SERIE_CODE, SERIE_NAME_ENG, FREQUENCY_STR, DEFAULT_AGG_METHOD_STR, START_DATE, END_DATE)
+```
+
+- The series are published **daily** by the Turkish Electricity Transmission Corporation (TEİAŞ). The weekly totals were computed by EVDS on download (`frequency=3`, `aggregation="sum"`); the default aggregation would have been the mean.
+
+# Cleaning
+
+## Read, rename, parse
+
+```{r}
+new_names <- c(date = "Tarih", yearweek = "YEARWEEK",
+               production = "TP_ELEKTUKETIM_URT", nonrenewable = "TP_ELEKTUKETIM_URTYMZ",
+               renewable = "TP_ELEKTUKETIM_URTYB", storage_out = "TP_ELEKTUKETIM_DEPODJ",
+               storage_in = "TP_ELEKTUKETIM_DEPOSJ", imports = "TP_ELEKTUKETIM_ITH",
+               exports = "TP_ELEKTUKETIM_IHR", consumption = "TP_ELEKTUKETIM_TKT1")
+el <- read_csv("../data/evds_electricity_weekly.csv", col_types = cols(.default = "c")) |>
+  select(-UNIXTIME) |>
+  rename(all_of(new_names)) |>
+  mutate(date = as.Date(date, format = "%d-%m-%Y"),
+         across(-c(date, yearweek), function(x) as.numeric(x) / 1e6))   # MWh -> TWh
+el |> select(date, yearweek, production, imports, exports, consumption) |> head(3)
+```
+
+- `cols(.default = "c")` reads every column as text; `as.numeric()` converts it. Empty cells become `NA`.
+- `rename(all_of(new_names))`: the vector has the form `new = "old"`.
+
+## What is a week here?
+
+```{r}
+unique(format(el$date, "%u"))        # 1 = Monday ... 7 = Sunday
+unique(diff(el$date))                # days between consecutive dates
+```
+
+- Every date is a Friday, seven days apart. But is the Friday the **last** day of the week or the first?
+- Look at the first and the last weeks:
+
+```{r}
+rbind(head(el, 2), tail(el, 2)) |> select(date, consumption)
+```
+
+```{r}
+#| include: false
+n_el <- nrow(el)
+inner <- round(range(el$consumption[2:(n_el - 1)]), 1)
+```
+
+- Every week except the first and the last has between `r inner[1]` and `r inner[2]` TWh. The first week (Friday 1 January 2016) has about `r round(el$consumption[1], 2)` TWh: **one day**. The data start on 1 January, so the week must end on that Friday: weeks run from **Saturday to Friday** and carry the date of the Friday.
+- The last week (Friday 11 December 2026) has about `r round(el$consumption[n_el], 2)` TWh: two days. The data end on Sunday 6 December (see `END_DATE`), so the week contains Saturday and Sunday only.
+- Partial weeks must not be compared with full ones.
+
+## Days in each week
+
+```{r}
+first_day <- as.Date("2016-01-01")
+last_day <- as.Date("2026-12-06")
+el <- el |>
+  mutate(start = pmax(date - 6, first_day),
+         end = pmin(date, last_day),
+         days = as.integer(end - start) + 1L)
+count(el, days)
+```
+
+- Dates are numbers of days: `date - 6` is six days earlier; `end - start` is a number of days. `pmax()` and `pmin()` take the larger and the smaller value element by element.
+
+## An identity as a check
+
+- What is produced or imported is consumed or exported:
+$$
+\text{production} + \text{imports} - \text{exports} = \text{consumption}.
+$$
+
+```{r}
+el |>
+  summarise(max_gap_pct = max(abs(100 * (production + imports - exports - consumption)
+                                  / consumption)))
+```
+
+- The identity holds up to rounding in every week.
+
+## New series start in the middle of a week
+
+```{r}
+el |>
+  filter(!is.na(renewable)) |>
+  transmute(date, production, renewable_plus_non = renewable + nonrenewable) |>
+  head(3)
+```
+
+```{r}
+#| include: false
+first_ren <- el |> filter(!is.na(renewable)) |> slice(1)
+ren_ratio <- with(first_ren, (renewable + nonrenewable) / production)
+```
+
+- Renewable and non-renewable production start on 1 February 2026, a Sunday. The week ending on Friday 6 February has 7 days of total production but only 6 days of the two parts: their sum is `r round(ren_ratio, 3)` of the total (6/7 = `r round(6 / 7, 3)`). A new series can start inside a week too.
+
+# From weeks to months and years
+
+## The problem
+
+- A week does not belong to one month: the week ending on Friday 6 February 2026 has one day in January.
+- Two ways to aggregate:
+  1. **by label**: give the whole week to the month of its Friday (simple, wrong at the edges);
+  2. **by day**: split each week into its days, give each day $1/\text{days}$ of the week, then sum the days of each month. This assumes that consumption is the same on every day of a week.
+
+## Splitting weeks into days
+
+```{r}
+cols <- c("consumption", "production", "imports", "exports")
+daily <- el |>
+  select(start, days, all_of(cols)) |>
+  mutate(across(all_of(cols), function(x) x / days)) |>
+  uncount(days, .id = "k") |>
+  mutate(day = start + k - 1) |>
+  select(day, all_of(cols))
+c(nrow(daily), sum(duplicated(daily$day)))
+range(daily$day)
+```
+
+- `uncount(days)` (tidyr) repeats each week `days` times; `.id = "k"` numbers the copies 1, 2, ...; the day is `start + k - 1`.
+- Check: one row per calendar day, no gaps, no duplicates. The total is unchanged:
+
+```{r}
+c(by_day = sum(daily$consumption), by_week = sum(el$consumption))
+```
+
+## The two methods compared
+
+```{r}
+by_label <- el |>
+  group_by(year = as.integer(format(date, "%Y"))) |>
+  summarise(by_label = sum(consumption))
+by_day <- daily |>
+  group_by(year = as.integer(format(day, "%Y"))) |>
+  summarise(by_day = sum(consumption))
+by_label |>
+  inner_join(by_day, by = "year") |>
+  mutate(diff_pct = 100 * (by_label / by_day - 1)) |>
+  knitr::kable(digits = 3)
+```
+
+- By label, a year gets 52 or 53 weeks: up to a week more or less than its 365 days. By day, every year gets its days. 2026 is incomplete in both.
+
+## Monthly consumption
+
+```{r}
+monthly <- daily |>
+  group_by(month = as.Date(format(day, "%Y-%m-01"))) |>
+  summarise(consumption = sum(consumption), days = n()) |>
+  mutate(per_day = consumption / days)
+tail(monthly, 3)
+```
+
+- `format(day, "%Y-%m-01")` turns every day into the first day of its month.
+- Months have 28–31 days: compare **consumption per day**, not monthly totals.
+- December 2026 has `r monthly$days[nrow(monthly)]` days: drop it from monthly comparisons.
+
+# From data to information
+
+## Weekly consumption and its trend
+
+```{r}
+#| fig-width: 9
+#| fig-height: 3.8
+roll_mean_centered <- function(x, k) {
+  # mean of the k values x[i - k/2], ..., x[i + k/2 - 1]; NA where the window does not fit
+  n <- length(x)
+  out <- rep(NA_real_, n)
+  for (i in (k / 2 + 1):(n - k / 2 + 1)) out[i] <- mean(x[(i - k / 2):(i + k / 2 - 1)])
+  out
+}
+full <- el |>
+  filter(days == 7) |>
+  mutate(trend = roll_mean_centered(consumption, 52))
+ggplot(full, aes(date)) +
+  geom_line(aes(y = consumption, colour = "weekly (full weeks)")) +
+  geom_line(aes(y = trend, colour = "52-week centered mean"), na.rm = TRUE) +
+  scale_colour_manual(values = c("weekly (full weeks)" = "grey75",
+                                 "52-week centered mean" = "steelblue")) +
+  labs(x = NULL, y = "Consumption (TWh per week)", colour = NULL,
+       caption = "Source: CBRT EVDS (TEİAŞ).")
+```
+
+- With an even window (52 weeks) the "center" is between two weeks: here the window runs from 26 weeks before to 25 weeks after the week.
+- The grey line moves around the trend in a regular yearly pattern; sharp one-week drops stand out.
+
+## The seasonal pattern
+
+```{r}
+#| fig-width: 9
+#| fig-height: 4
+m <- monthly |>
+  filter(days >= 28) |>
+  mutate(year = as.integer(format(month, "%Y")), mon = as.integer(format(month, "%m")))
+ggplot(m, aes(factor(year), factor(mon, levels = 12:1), fill = per_day * 1000)) +
+  geom_tile() +
+  geom_text(aes(label = round(per_day * 1000),
+                colour = per_day > mean(range(per_day))), size = 3, show.legend = FALSE) +
+  scale_fill_viridis_c() +
+  scale_colour_manual(values = c("TRUE" = "black", "FALSE" = "white")) +
+  labs(x = "Year", y = "Month", fill = "GWh per day")
+```
+
+- Read down a column: within a year, which months have the highest daily consumption? Read along a row: how does the same month change over the years?
+
+## Growth over 12 months
+
+```{r}
+#| fig-width: 9
+#| fig-height: 3.5
+g <- m |> mutate(yoy = 100 * (per_day / lag(per_day, 12) - 1))
+ggplot(filter(g, !is.na(yoy)), aes(month, yoy, fill = yoy >= 0)) +
+  geom_col(width = 25, show.legend = FALSE) +
+  geom_hline(yintercept = 0, linewidth = 0.3) +
+  scale_fill_manual(values = c("TRUE" = "steelblue", "FALSE" = "firebrick")) +
+  labs(x = NULL, y = "Consumption per day,\nchange over 12 months (%)")
+```
+
+- `lag(per_day, 12)` is the value 12 rows earlier: the same month a year earlier, because there is one row per month and no gaps.
+- Comparing a month with the same month a year earlier removes most of the seasonal pattern.
+
+## Electricity and industry
+
+```{r}
+#| fig-width: 6
+#| fig-height: 4.5
+ipi <- read_csv("../data/evds_ipi.csv", col_types = cols(.default = "c")) |>
+  transmute(month = as.Date(paste0(Tarih, "-1")),
+            ipi = as.numeric(TP_TSANAYMT2021_BCD))
+yr <- m |>
+  inner_join(ipi, by = "month") |>
+  group_by(year) |>
+  summarise(per_day = mean(per_day), ipi = mean(ipi), months = n()) |>
+  filter(months == 12) |>
+  mutate(el_gr = 100 * (per_day / lag(per_day) - 1),
+         ipi_gr = 100 * (ipi / lag(ipi) - 1)) |>
+  filter(!is.na(el_gr))
+ggplot(yr, aes(ipi_gr, el_gr)) +
+  geom_hline(yintercept = 0, colour = "grey") +
+  geom_vline(xintercept = 0, colour = "grey") +
+  geom_point(colour = "steelblue", size = 2) +
+  geom_text(aes(label = year), size = 3, hjust = -0.2, vjust = -0.3) +
+  scale_x_continuous(expand = expansion(mult = c(0.05, 0.12))) +
+  labs(x = "Industrial production, annual change (%)",
+       y = "Electricity consumption per day,\nannual change (%)")
+```
+
+- `Tarih` has the form `2005-1` (no day). `as.Date()` accepts months and days without a leading zero (`"2005-1-1"`), so adding `"-1"` is enough.
+- Correlation: `r round(cor(yr$ipi_gr, yr$el_gr), 2)` over `r nrow(yr)` years. Only complete years with both series. With so few points, the correlation is a description, not evidence.
+- The industrial production index is seasonally and calendar adjusted; for annual averages this matters little.
+
+# Summary
+
+- Find out what a period means before aggregating: here, Saturday–Friday weeks dated by the Friday. Partial weeks at both ends, and where a series starts.
+- Check accounting identities: production + imports − exports = consumption.
+- Weeks do not fit into months or years: split them into days (`uncount()`) and state the assumption.
+- Compare per day; compare a month with the same month a year earlier; keep incomplete periods out.

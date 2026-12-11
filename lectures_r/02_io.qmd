@@ -1,0 +1,230 @@
+---
+title: "Week 2 (R): Data Input-Output and Basic Data Structures"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{r}
+#| label: setup
+#| message: false
+library(dplyr)
+library(readr)
+library(readxl)
+library(jsonlite)
+library(nanoparquet)
+library(DBI)
+library(RSQLite)
+
+tmp <- tempdir()    # a scratch folder for the files we write
+```
+
+This is the R version of [week 2](../lectures/02_io.qmd). The concepts and the data are the same; the code is R.
+
+# Basic data structures
+
+## Vectors and data frames
+
+- A **vector** is one column: values of one type, optionally with names.
+- A **data frame** is a set of vectors of equal length: one row per observation. The tidyverse version is called a *tibble*.
+
+```{r}
+infl <- c(8.9, 7.7, 7.8, 11.1)
+class(infl); length(infl); mean(infl)
+```
+
+```{r}
+df <- tibble(
+  year = c(2014, 2015, 2016, 2017),
+  inf = c(8.9, 7.7, 7.8, 11.1)
+)
+df
+```
+
+- The numbers above are the inflation rates of `tur_gdp-un-inf.xlsx` for 2014–2017, rounded.
+- `df$inf` (or `df[["inf"]]`) returns a vector; `select(df, inf)` returns a data frame with one column.
+
+## Types
+
+| R type | content | example |
+|--------|---------|---------|
+| `integer` | whole numbers (`2017L`) | year, province code |
+| `numeric` (`double`) | decimal numbers | GDP, rates |
+| `character` | text | province name |
+| `logical` | `TRUE`/`FALSE` | crisis year? |
+| `Date` | dates | 2024-01-01 |
+| `factor` | a few repeated labels | region |
+
+- A column has **one** type. Missing values are `NA` in every type.
+- R stores numbers as `numeric` (double) unless you ask for integers: `c(2014, 2015)` is numeric, `c(2014L, 2015L)` is integer.
+- Change a type with the `as.*` functions:
+
+```{r}
+df |>
+  mutate(year = as.integer(year), inf = as.character(inf)) |>
+  sapply(class)
+```
+
+## Missing values
+
+```{r}
+x <- c(1, NA, 3)
+sum(is.na(x))          # number of missing values
+mean(x)                # NA: R does not drop missing values silently
+mean(x, na.rm = TRUE)  # drop them explicitly
+```
+
+- `NA` = missing. `NaN` ("not a number", e.g. `0/0`) is a special numeric value; `is.na()` is `TRUE` for both, `is.nan()` only for `NaN`.
+- Most statistics in R return `NA` if one value is missing; `na.rm = TRUE` drops the missing values. Count them (`sum(is.na(x))`) before you drop them.
+
+## Vectorized functions
+
+- Arithmetic and mathematical functions work on whole vectors, without a loop (week 1). Every column of a data frame is such a vector.
+
+```{r}
+a <- df$inf
+class(a)
+mean(a)
+round(log(a), 3)
+```
+
+- Base R also has random numbers (`rnorm()`, `sample()`) and matrices; data handling is done with dplyr.
+
+# Reading and writing files
+
+## Formats
+
+| Format | Read | Write | Comment |
+|--------|------|-------|---------|
+| CSV | `readr::read_csv` | `readr::write_csv` | universal; types are guessed |
+| Excel | `readxl::read_excel` | (needs `writexl`) | what institutions publish |
+| JSON | `jsonlite::fromJSON`, `stream_in` | `write_json`, `stream_out` | web APIs |
+| Parquet | `nanoparquet::read_parquet` | `write_parquet` | types kept, small, fast |
+| SQL database | `DBI::dbGetQuery` | `DBI::dbAppendTable` | data in a database server or file |
+
+## CSV and Excel
+
+```{r}
+el <- read_csv("../data/elektrik_df.csv", show_col_types = FALSE)
+dim(el)
+head(el)
+```
+
+- `elektrik_df.csv`: monthly electricity consumption in Türkiye (`el`), `r min(el$year)`–`r max(el$year)`.
+
+```{r}
+gdp <- read_excel("../data/tur_gdp-un-inf.xlsx")
+dim(gdp)
+gdp |> select(year, gdp_gr, un, inf) |> head(3)
+excel_sheets("../data/tur_gdp-un-inf.xlsx")   # names of the sheets in the file
+```
+
+- `read_excel(path, sheet = "...")` reads another sheet.
+- Writing `.xlsx` files needs the package `writexl`, which is not in the course list: save your own data as CSV or Parquet.
+
+## JSON
+
+- Web APIs return JSON: a list of records `{"name": value, ...}`.
+
+```{r}
+path_j <- file.path(tmp, "el.json")
+write_json(el, path_j, digits = NA)   # digits = NA: all digits (default: 4 decimals)
+substr(readLines(path_j, warn = FALSE), 1, 120)
+all.equal(as.data.frame(fromJSON(path_j)), as.data.frame(el))
+```
+
+- `all.equal()` compares values and column names; `as.data.frame()` removes the difference between a tibble and a plain data frame.
+- **NDJSON** (newline-delimited JSON): one record per line; common for large files and logs.
+
+```{r}
+path_nd <- file.path(tmp, "el.ndjson")
+stream_out(el, file(path_nd), digits = NA, verbose = FALSE)
+readLines(path_nd, n = 2)
+```
+
+## Parquet
+
+```{r}
+path_p <- file.path(tmp, "gdp.parquet")
+write_parquet(gdp, path_p)
+c(xlsx = file.size("../data/tur_gdp-un-inf.xlsx"), parquet = file.size(path_p))
+gdp_p <- read_parquet(path_p)
+identical(sapply(gdp_p, class), sapply(gdp, class))
+```
+
+- Parquet keeps the types: what you write is what you read. Use it for your cleaned data.
+
+## SQL databases
+
+- Data in organizations often live in a database. You send a query in **SQL**; the answer comes back as a table.
+- We build a small SQLite database (a single file; the RSQLite package contains SQLite) from the electricity data. DBI is the common interface to all databases:
+
+```{r}
+path_db <- file.path(tmp, "energy.db")
+con <- dbConnect(SQLite(), path_db)
+dbExecute(con, "DROP TABLE IF EXISTS el")
+dbExecute(con, "CREATE TABLE el (year INTEGER, month INTEGER, el REAL)")
+dbAppendTable(con, "el", el)   # returns the number of rows written
+```
+
+```{r}
+query <- "
+SELECT year, SUM(el) AS el_total, COUNT(*) AS n_months
+FROM el
+GROUP BY year
+ORDER BY year
+"
+dbGetQuery(con, query)
+dbDisconnect(con)
+```
+
+- The database did the work (sum by year); R only received the result.
+
+# Time series format
+
+## From year and month to a date
+
+- `elektrik_df.csv` has `year` and `month` columns. A time series needs one **date** column, sorted:
+
+```{r}
+el <- el |>
+  mutate(date = as.Date(paste(year, month, 1, sep = "-"))) |>
+  arrange(date) |>
+  select(date, el)
+head(el, 3)
+```
+
+- Dates written as text are parsed with `as.Date()` and a format:
+
+```{r}
+as.Date(c("2024-01-31", "2024-02-29"), format = "%Y-%m-%d")
+```
+
+## Period alignment
+
+- Electricity is **monthly**; GDP and inflation are **annual**. To compare them, bring them to the same frequency.
+- Monthly → quarterly or annual: aggregate. For a flow (consumption, exports) the sum; for a level or a rate (price index, interest rate) usually the mean.
+- `cut(date, "quarter")` gives the first day of each date's quarter:
+
+```{r}
+el_q <- el |>
+  group_by(date = as.Date(cut(date, "quarter"))) |>
+  summarise(el = sum(el), n = n())
+head(el_q, 5)
+```
+
+```{r}
+el_y <- el |>
+  group_by(year = as.numeric(format(date, "%Y"))) |>
+  summarise(el = sum(el), n_months = n())
+el_y |> left_join(select(gdp, year, gdp_gr), by = "year")
+```
+
+- Always keep the number of months (`n`): an annual sum of 11 months is not an annual value.
+- `left_join`: keep all years of the electricity data; GDP growth is missing (`NA`) where the GDP file has no year.
+- Week 4: joins and period alignment in more detail.
+
+# Summary
+
+- One type per column; check the types (`glimpse()`) and the missing values (`colSums(is.na(df))`) after every read.
+- Read with `read_csv`, `read_excel`, `fromJSON`, `read_parquet`; write with `write_csv`, `write_json`, `write_parquet`; Parquet for your own cleaned data.
+- Time series: one sorted date column; aggregate to a common frequency before comparing series (sum for flows, mean for levels and rates).

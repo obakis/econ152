@@ -55,21 +55,21 @@ print(groups.height, "data groups")
 - Keep it in an environment variable, set for the current terminal only:
 
 ```powershell
-$env:EVDS_API_KEY = "your key"     # PowerShell (Windows)
+$env:EVDS_KEY = "your key"     # PowerShell (Windows)
 ```
 
 ```bash
-export EVDS_API_KEY="your key"     # macOS, Linux
+export EVDS_KEY="your key"     # macOS, Linux
 ```
 
 - In Python, read it from the environment:
 
 ```{python}
 #| eval: false
-key = os.environ["EVDS_API_KEY"]
+key = os.environ["EVDS_KEY"]
 ```
 
-- Google Colab: store it under *Secrets* (key icon on the left) and read it with `from google.colab import userdata; key = userdata.get("EVDS_API_KEY")`.
+- Google Colab: store it under *Secrets* (key icon on the left) and read it with `from google.colab import userdata; key = userdata.get("EVDS_KEY")`.
 
 ## A request is a URL
 
@@ -97,7 +97,7 @@ data = response.json()["items"]      # list of dictionaries, one per date
 #| eval: false
 from evds import evdsAPI
 
-evds = evdsAPI(os.environ["EVDS_API_KEY"], lang="ENG")
+evds = evdsAPI(os.environ["EVDS_KEY"], lang="ENG")
 evds.main_categories                          # main categories
 evds.get_sub_categories(2)                    # data groups of main category 2
 evds.get_series("bie_dkdovytl")               # series of a data group
