@@ -1,0 +1,38 @@
+---
+title: "ECON152 - R Environment & Quarto Test"
+format: html # html, docx, pdf
+---
+
+## 1. Environment Check
+Confirm that Quarto runs R and finds the course packages (installed with `Rscript install_packages.R`):
+
+```{r}
+R.version.string
+R.home()
+packageVersion("dplyr")
+packageVersion("ggplot2")
+```
+
+## 2. Data & Regression (`dplyr` + `lm`)
+```{r}
+#| message: false
+library(dplyr)
+
+set.seed(42)
+df <- tibble(x = seq(0, 10, length.out = 50)) |>
+  mutate(y = 2.5 * x + rnorm(50, 0, 2.0))
+
+model <- lm(y ~ x, data = df)
+summary(model)$coefficients
+```
+
+## 3. Figure (`ggplot2`; works for HTML, Word and PDF)
+
+```{r}
+library(ggplot2)
+
+ggplot(df, aes(x, y)) +
+  geom_point() +
+  geom_smooth(method = "lm", formula = y ~ x) +
+  labs(title = "OLS Regression Fit")
+```

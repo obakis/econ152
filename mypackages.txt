@@ -1,0 +1,25 @@
+# R packages used in the R version of the course (one per line).
+# Install them all with:  Rscript install_packages.R
+# (or, in the R console:  source("install_packages.R"))
+
+# --- documents: Quarto needs these to run R code ---
+rmarkdown
+knitr
+
+# --- data ---
+dplyr
+tidyr
+readr
+readxl
+nanoparquet
+
+# --- figures ---
+ggplot2
+
+# --- web data (EVDS API, week 9) ---
+httr2
+jsonlite
+
+# --- databases (SQLite) ---
+DBI
+RSQLite

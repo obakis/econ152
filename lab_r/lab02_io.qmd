@@ -1,0 +1,135 @@
+---
+title: "Lab 2 (R): Data input-output and basic data structures"
+format:
+  html:
+    embed-resources: true
+execute:
+  warning: false
+---
+
+Put this file into your `econ152` folder and `tur_gdp-un-inf.xlsx` and `elektrik_df.csv` into its
+`data` subfolder (download them from the course page). The lab writes a few small files into your
+course folder.
+
+## Setup
+
+Run this chunk first.
+
+```{r}
+#| label: setup
+library(dplyr)
+library(readr)
+library(readxl)
+library(jsonlite)
+library(nanoparquet)
+library(DBI)
+library(RSQLite)
+```
+
+# Part 1: Basic data structures
+
+**1.1** Read `data/tur_gdp-un-inf.xlsx` into `gdp`. Print its dimensions and the type of every
+column (`glimpse(gdp)`). Which type does `year` have? Is that the type you expected for years?
+
+```{r}
+
+```
+
+**1.2** Extract the inflation column as a vector `inf`. Print its type, length, number of missing
+values, mean and maximum.
+
+```{r}
+
+```
+
+**1.3** Which columns have missing values, and how many? (`colSums(is.na(gdp))`). Why do the lagged
+columns (`gdp_gr_1`, `gdp_gr_2`) have missing values at the start?
+
+```{r}
+
+```
+
+**1.4** Convert `year` to integer (`as.integer`) and `inf` to text (`as.character`). Print the types of
+the two columns and the first three values of `inf`. What happens to `mean()` of `inf` after the
+conversion?
+
+```{r}
+
+```
+
+# Part 2: File formats
+
+**2.1** Read `data/elektrik_df.csv` into `el`. Save it as JSON (`write_json(..., digits = NA)`), NDJSON
+(`stream_out(el, file("el.ndjson"), digits = NA)`), Parquet and CSV (in your course folder, e.g.
+`el.json`, `el_copy.csv`). Read each file back and check that nothing changed:
+`all.equal(as.data.frame(<file read back>), as.data.frame(el))`.
+
+```{r}
+
+```
+
+**2.2** Compare the file sizes (`file.size()`). Which format is the smallest?
+
+```{r}
+
+```
+
+# Part 3: SQL
+
+**3.1** Create a SQLite database `energy.db` (`dbConnect(SQLite(), "energy.db")`) with a table `el`
+that contains the electricity data (`CREATE TABLE` with `dbExecute()`, then `dbAppendTable()`).
+
+```{r}
+
+```
+
+**3.2** With one SQL query (`dbGetQuery()`), compute the average consumption of each calendar month
+over all years (`GROUP BY month`), sorted from the highest to the lowest. Which months have the
+highest consumption?
+
+```{r}
+
+```
+
+**3.3** Compute the same table with dplyr (`group_by`, `summarise`, `arrange`) and check that the
+results agree. Close the connection with `dbDisconnect(con)`.
+
+```{r}
+
+```
+
+# Part 4: Time series and period alignment
+
+**4.1** Add a `date` column (first day of each month; hint: `as.Date(paste(year, month, 1, sep = "-"))`)
+and sort by it.
+
+```{r}
+
+```
+
+**4.2** Compute quarterly totals: group by the first day of the quarter
+(`as.Date(cut(date, "quarter"))`). Keep the number of months in each quarter.
+
+```{r}
+
+```
+
+**4.3** Compute annual totals and the annual growth rate of electricity consumption in percent
+(`100 * (el / lag(el) - 1)`). Join them with real GDP growth (`gdp_gr`) from `gdp`.
+
+```{r}
+
+```
+
+**4.4** Compute the correlation between electricity growth and GDP growth for 2011–2017. How many
+observations is it based on?
+
+```{r}
+
+```
+
+# Final question
+
+Electricity is a monthly flow and GDP growth an annual rate. Explain in two or three sentences why
+you summed (not averaged) the months, and what you can and cannot conclude from a correlation based
+on so few years.

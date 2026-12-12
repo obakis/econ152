@@ -1,0 +1,122 @@
+---
+title: "Lab 10 (R): Case study 1: Price indices"
+format:
+  html:
+    embed-resources: true
+execute:
+  warning: false
+---
+
+Put this file into your `econ152` folder and these files into its `data` subfolder: `evds_cpi.csv`,
+`evds_cpi_weights.csv`, `evds_ppi.csv`, `evds_card.csv`, `evds_meta.csv`. Write your code in the empty
+chunks.
+
+## Setup
+
+Run this chunk first.
+
+```{r}
+#| label: setup
+library(dplyr)
+library(tidyr)
+library(readr)
+library(ggplot2)
+
+options(pillar.sigfig = 6)
+
+read_evds_monthly <- function(path, names) {
+  # Read a monthly EVDS file saved as text; names: c(short name = "column", ...)
+  read_csv(path, col_types = cols(.default = "c")) |>
+    select(-UNIXTIME) |>
+    rename(date = Tarih, all_of(names)) |>
+    mutate(
+      date = as.Date(paste0(date, "-1"), format = "%Y-%m-%d"),
+      across(-date, as.numeric)
+    ) |>
+    arrange(date)
+}
+
+short <- c("food", "alcohol", "clothing", "housing", "furnishing", "health", "transport",
+           "communication", "recreation", "education", "restaurants", "insurance", "personal")
+```
+
+# Part 1: The data
+
+**1.1** Read `data/evds_cpi.csv` with `read_evds_monthly`. Name the general index `cpi` and the 13
+groups with the names in `short` (take the codes from `data/evds_meta.csv`, in the order of the
+metadata). Read the weights `data/evds_cpi_weights.csv` with the same names and `year` as an integer.
+
+```{r}
+
+```
+
+**1.2** Rebase the general CPI to 2020 = 100. Check that its 2020 average is 100 and that the 12-month
+changes are the same as before rebasing.
+
+```{r}
+
+```
+
+# Part 2: Inflation by group
+
+**2.1** Compute the 12-month inflation of every group in the last month of the data. Draw a
+horizontal bar chart, sorted, with the general index in another color.
+
+```{r}
+
+```
+
+**2.2** Contributions since December 2025: for the last month of the data, compute each group's
+contribution (percentage points) to the change of the general index since December 2025, using the
+2026 weights. Check that the contributions add up to the change of the general index. Which three
+groups contribute most?
+
+```{r}
+
+```
+
+**2.3** For the same groups compute the weight and the price change since December 2025. Is the
+largest contributor the group with the largest price change? Explain with the formula of the lecture.
+
+```{r}
+
+```
+
+# Part 3: Producer and consumer prices
+
+**3.1** Read `data/evds_ppi.csv` (general index and the four sections: `ppi`, `mining`, `manuf`,
+`energy`, `water`). Rebase the general PPI, the energy section and the CPI to 2020 = 100 and plot
+them from 2020 on a log scale.
+
+```{r}
+
+```
+
+# Part 4: Nominal and real
+
+**4.1** Read `data/evds_card.csv`. Keep the date, the total (`TP_KKHARTUT_KT1`) and spending at
+petrol stations (`TP_KKHARTUT_KT4`), in billion TL. Aggregate to complete calendar years (2015–2025).
+
+```{r}
+
+```
+
+**4.2** Deflate petrol-station spending twice: with the general CPI and with the transport CPI
+(annual averages, 2025 = 100). Compute real growth with each deflator. Which deflator is closer to
+the prices paid at petrol stations, and why do the two real series differ?
+
+```{r}
+
+```
+
+**4.3** For total card spending, split nominal growth into price growth (CPI) and real growth for
+each year, and check $(1 + g_n) = (1 + \pi)(1 + g_r)$.
+
+```{r}
+
+```
+
+# Final question
+
+A newspaper writes: "Card spending rose 56% in 2025." Using your results, write two sentences that a
+reader without economics training would understand, and say which price index you used and why.

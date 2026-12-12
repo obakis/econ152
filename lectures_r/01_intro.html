@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Ozan Bakış">
+
+<title>Week 1 (R): Introduction to Data Science and Setting Up the R Environment – ECON152</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-6f893ef82d37a47c9571b0fdc519196a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">ECON152</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures_r/01_intro.html">Lectures (R)</a></li><li class="breadcrumb-item"><a href="../lectures_r/01_intro.html">Week 1 (R): Introduction to Data Science and Setting Up the R Environment</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Lectures (Python)</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/01_intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 1: Introduction to Data Science and Setting Up the Python Environment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/02_io.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 2: Data Input-Output and Basic Data Structures</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/03_transform.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 3: Data Transformation and Manipulation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/04_clean_merge.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 4: Data Cleaning and Merging</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/05_eda_report.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 5: Exploratory Data Analysis and Reporting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/07_viz.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 7: Fundamentals of Data Visualization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/08_viz_advanced.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 8: Advanced Visualization and Exploratory Graphics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/09_data_collection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 9: Data Collection from National and International Institutions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/10_price_indices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 10: Case Study 1 – Price Indices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/11_foreign_trade.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 11: Case Study 2 – Provincial Monthly Foreign Trade</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/12_electricity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 12: Case Study 3 – Electricity Consumption in Türkiye</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Lectures (R)</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/01_intro.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Week 1 (R): Introduction to Data Science and Setting Up the R Environment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/02_io.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 2 (R): Data Input-Output and Basic Data Structures</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/03_transform.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 3 (R): Data Transformation and Manipulation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/04_clean_merge.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 4 (R): Data Cleaning and Merging</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/05_eda_report.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 5 (R): Exploratory Data Analysis and Reporting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/07_viz.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 7 (R): Fundamentals of Data Visualization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/08_viz_advanced.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 8 (R): Advanced Visualization and Exploratory Graphics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/09_data_collection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 9 (R): Data Collection from National and International Institutions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/10_price_indices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 10 (R): Case Study 1 – Price Indices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/11_foreign_trade.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 11 (R): Case Study 2 – Provincial Monthly Foreign Trade</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/12_electricity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 12 (R): Case Study 3 – Electricity Consumption in Türkiye</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#data-science-for-economists" id="toc-data-science-for-economists" class="nav-link active" data-scroll-target="#data-science-for-economists"><span class="header-section-number">1</span> Data science for economists</a>
+  <ul class="collapse">
+  <li><a href="#what-is-data-science" id="toc-what-is-data-science" class="nav-link" data-scroll-target="#what-is-data-science"><span class="header-section-number">1.1</span> What is data science?</a></li>
+  <li><a href="#why-economists-need-it" id="toc-why-economists-need-it" class="nav-link" data-scroll-target="#why-economists-need-it"><span class="header-section-number">1.2</span> Why economists need it</a></li>
+  <li><a href="#types-of-economic-data" id="toc-types-of-economic-data" class="nav-link" data-scroll-target="#types-of-economic-data"><span class="header-section-number">1.3</span> Types of economic data</a></li>
+  <li><a href="#reproducible-work" id="toc-reproducible-work" class="nav-link" data-scroll-target="#reproducible-work"><span class="header-section-number">1.4</span> Reproducible work</a></li>
+  </ul></li>
+  <li><a href="#course-organization" id="toc-course-organization" class="nav-link" data-scroll-target="#course-organization"><span class="header-section-number">2</span> Course organization</a>
+  <ul class="collapse">
+  <li><a href="#weekly-plan" id="toc-weekly-plan" class="nav-link" data-scroll-target="#weekly-plan"><span class="header-section-number">2.1</span> Weekly plan</a></li>
+  <li><a href="#assessment" id="toc-assessment" class="nav-link" data-scroll-target="#assessment"><span class="header-section-number">2.2</span> Assessment</a></li>
+  <li><a href="#resources" id="toc-resources" class="nav-link" data-scroll-target="#resources"><span class="header-section-number">2.3</span> Resources</a></li>
+  </ul></li>
+  <li><a href="#the-toolchain" id="toc-the-toolchain" class="nav-link" data-scroll-target="#the-toolchain"><span class="header-section-number">3</span> The toolchain</a>
+  <ul class="collapse">
+  <li><a href="#components" id="toc-components" class="nav-link" data-scroll-target="#components"><span class="header-section-number">3.1</span> Components</a></li>
+  <li><a href="#packages-and-versions" id="toc-packages-and-versions" class="nav-link" data-scroll-target="#packages-and-versions"><span class="header-section-number">3.2</span> Packages and versions</a></li>
+  <li><a href="#your-course-folder" id="toc-your-course-folder" class="nav-link" data-scroll-target="#your-course-folder"><span class="header-section-number">3.3</span> Your course folder</a></li>
+  <li><a href="#check-the-environment" id="toc-check-the-environment" class="nav-link" data-scroll-target="#check-the-environment"><span class="header-section-number">3.4</span> Check the environment</a></li>
+  <li><a href="#quarto-documents" id="toc-quarto-documents" class="nav-link" data-scroll-target="#quarto-documents"><span class="header-section-number">3.5</span> Quarto documents</a></li>
+  </ul></li>
+  <li><a href="#r-essentials" id="toc-r-essentials" class="nav-link" data-scroll-target="#r-essentials"><span class="header-section-number">4</span> R essentials</a>
+  <ul class="collapse">
+  <li><a href="#numbers-strings-variables" id="toc-numbers-strings-variables" class="nav-link" data-scroll-target="#numbers-strings-variables"><span class="header-section-number">4.1</span> Numbers, strings, variables</a></li>
+  <li><a href="#vectors-and-lists" id="toc-vectors-and-lists" class="nav-link" data-scroll-target="#vectors-and-lists"><span class="header-section-number">4.2</span> Vectors and lists</a></li>
+  <li><a href="#loops-vectorized-code-functions" id="toc-loops-vectorized-code-functions" class="nav-link" data-scroll-target="#loops-vectorized-code-functions"><span class="header-section-number">4.3</span> Loops, vectorized code, functions</a></li>
+  <li><a href="#packages-and-help" id="toc-packages-and-help" class="nav-link" data-scroll-target="#packages-and-help"><span class="header-section-number">4.4</span> Packages and help</a></li>
+  </ul></li>
+  <li><a href="#a-first-look-at-economic-data" id="toc-a-first-look-at-economic-data" class="nav-link" data-scroll-target="#a-first-look-at-economic-data"><span class="header-section-number">5</span> A first look at economic data</a>
+  <ul class="collapse">
+  <li><a href="#reading-a-file" id="toc-reading-a-file" class="nav-link" data-scroll-target="#reading-a-file"><span class="header-section-number">5.1</span> Reading a file</a></li>
+  <li><a href="#summaries" id="toc-summaries" class="nav-link" data-scroll-target="#summaries"><span class="header-section-number">5.2</span> Summaries</a></li>
+  <li><a href="#a-first-plot" id="toc-a-first-plot" class="nav-link" data-scroll-target="#a-first-plot"><span class="header-section-number">5.3</span> A first plot</a></li>
+  <li><a href="#what-comes-next" id="toc-what-comes-next" class="nav-link" data-scroll-target="#what-comes-next"><span class="header-section-number">5.4</span> What comes next</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures_r/01_intro.html">Lectures (R)</a></li><li class="breadcrumb-item"><a href="../lectures_r/01_intro.html">Week 1 (R): Introduction to Data Science and Setting Up the R Environment</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Week 1 (R): Introduction to Data Science and Setting Up the R Environment</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Ozan Bakış </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">theme_set</span>(<span class="fu">theme_minimal</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>This is the R version of <a href="../lectures/01_intro.html">week 1</a>. The concepts and the data are the same; the code is R.</p>
+<section id="data-science-for-economists" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Data science for economists</h1>
+<section id="what-is-data-science" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="what-is-data-science"><span class="header-section-number">1.1</span> What is data science?</h2>
+<ul>
+<li>Data science is the practice of turning raw data into knowledge with code: you <strong>retrieve</strong> data, <strong>clean</strong> and <strong>transform</strong> it, <strong>explore</strong> and <strong>visualize</strong> it, and <strong>communicate</strong> the results.</li>
+<li>A typical project follows these steps:
+<ol type="1">
+<li>Import: read data from files (CSV, Excel, JSON, Parquet) or from the APIs of institutions.</li>
+<li>Clean: fix types, missing values, names, units.</li>
+<li>Transform: filter, create new variables, group and summarize, merge, reshape.</li>
+<li>Explore and visualize: descriptive statistics, distributions, time series plots.</li>
+<li>Communicate: a report that combines code, results and interpretation.</li>
+</ol></li>
+<li>The steps are not linear: a plot often shows a data problem, and you go back to cleaning.</li>
+<li>In this course every step is done with code, so that the whole analysis can be repeated by anyone (including you, six months later).</li>
+</ul>
+</section>
+<section id="why-economists-need-it" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="why-economists-need-it"><span class="header-section-number">1.2</span> Why economists need it</h2>
+<ul>
+<li>Economic data come from many institutions, in different formats, frequencies and units:
+<ul>
+<li>TURKSTAT, CBRT (EVDS), BRSA, the Presidency Strategy and Budget Office</li>
+<li>World Bank, OECD, Eurostat, Penn World Table</li>
+</ul></li>
+<li>Typical economic tasks that this course covers:
+<ul>
+<li>converting <strong>nominal</strong> values (GDP, wages, exports) into <strong>real</strong> values with a price index;</li>
+<li>converting series into an <strong>index</strong> with a chosen base year (<span class="math inline">\(= 100\)</span>);</li>
+<li>decomposing a nominal change into a <strong>price effect</strong> and a <strong>volume (real) effect</strong>;</li>
+<li>aligning series with different frequencies (monthly, quarterly, annual).</li>
+</ul></li>
+<li>Three case studies at the end of the semester: price indices, provincial monthly foreign trade, electricity consumption in Türkiye.</li>
+</ul>
+</section>
+<section id="types-of-economic-data" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="types-of-economic-data"><span class="header-section-number">1.3</span> Types of economic data</h2>
+<ul>
+<li><strong>Cross-section:</strong> many units at one point in time (provinces in 2024).</li>
+<li><strong>Time series:</strong> one unit over time (Türkiye’s monthly CPI).</li>
+<li><strong>Panel:</strong> many units over time (provinces, monthly, 2010–2024).</li>
+<li>Two questions to ask about every variable:
+<ul>
+<li><strong>Unit and scale:</strong> TL, thousand TL, USD, percent, index (<span class="math inline">\(2003 = 100\)</span>)?</li>
+<li><strong>Nominal or real, stock or flow, frequency?</strong></li>
+</ul></li>
+<li>Most errors in applied work are not in the “model” but in these details.</li>
+</ul>
+</section>
+<section id="reproducible-work" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="reproducible-work"><span class="header-section-number">1.4</span> Reproducible work</h2>
+<ul>
+<li>A result is <strong>reproducible</strong> if someone else can obtain it again from the same data and code.</li>
+<li>Rules we follow in this course:
+<ul>
+<li>Never edit raw data by hand; every change is a line of code.</li>
+<li>Keep data, code and report in one course folder.</li>
+<li>A report is produced from code (Quarto document), not by copying numbers into Word.</li>
+<li>Record the packages you use (<code>mypackages.txt</code>) and the R version (<code>sessionInfo()</code>).</li>
+</ul></li>
+</ul>
+</section>
+</section>
+<section id="course-organization" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Course organization</h1>
+<section id="weekly-plan" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="weekly-plan"><span class="header-section-number">2.1</span> Weekly plan</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 46%">
+<col style="width: 53%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Week</th>
+<th>Topic</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Introduction to data science, setting up the environment and reproducible reports (Quarto)</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Data input-output and basic data structures</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Data transformation and manipulation</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Data cleaning and merging</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Exploratory data analysis and reporting (HTML/PDF/Word with Quarto)</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Midterm exam (research design presentations)</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Fundamentals of data visualization</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Advanced visualization and exploratory graphics</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Data collection from national and international institutions</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Case study 1: Price indices</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Case study 2: Provincial monthly foreign trade</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Case study 3: Electricity consumption in Türkiye</td>
+</tr>
+<tr class="odd">
+<td>13–14</td>
+<td>Project presentations</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Every week has a Python and an R version with the same content. You may work in either language.</li>
+</ul>
+</section>
+<section id="assessment" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="assessment"><span class="header-section-number">2.2</span> Assessment</h2>
+<ul>
+<li>The term project is a <strong>research design project</strong> carried out in groups of (at most) two.</li>
+<li><strong>Midterm (40%):</strong> research design report (2–3 pages, Jupyter or Quarto) and a 5-minute presentation. The “first look at the data” section uses the tools of weeks 1–4.</li>
+<li><strong>Final (60%):</strong> written report, poster, and poster presentation with oral defense.</li>
+<li>AI tools are allowed, but you must be able to explain, verify and defend every line of code, table, figure and interpretation you submit.</li>
+<li>Details: see the syllabus.</li>
+</ul>
+</section>
+<section id="resources" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="resources"><span class="header-section-number">2.3</span> Resources</h2>
+<ul>
+<li>McKinney, W. (2022). <em>Python for Data Analysis</em> (3rd ed.). Free online version: <a href="https://wesmckinney.com/book/" class="uri">https://wesmckinney.com/book/</a>. It is a Python book, but the ideas (data frames, filtering, grouping, merging, reshaping) are the same in R.</li>
+<li>In R we use the <strong>tidyverse</strong> packages: readr and readxl (reading files), dplyr and tidyr (data frames), ggplot2 (plots). Documentation: <a href="https://dplyr.tidyverse.org" class="uri">https://dplyr.tidyverse.org</a>, <a href="https://ggplot2.tidyverse.org" class="uri">https://ggplot2.tidyverse.org</a>.</li>
+</ul>
+</section>
+</section>
+<section id="the-toolchain" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> The toolchain</h1>
+<section id="components" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="components"><span class="header-section-number">3.1</span> Components</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tool</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R</td>
+<td>the programming language</td>
+</tr>
+<tr class="even">
+<td>packages</td>
+<td>dplyr, tidyr (data frames), readr, readxl (files), ggplot2 (plots), …</td>
+</tr>
+<tr class="odd">
+<td><code>install_packages.R</code></td>
+<td>installs the course packages listed in <code>mypackages.txt</code></td>
+</tr>
+<tr class="even">
+<td>Positron (or RStudio)</td>
+<td>editor: write code, run it, see data and plots</td>
+</tr>
+<tr class="odd">
+<td>Quarto (<code>.qmd</code>)</td>
+<td>turns code + text into HTML, PDF or Word reports; R labs are <code>.qmd</code> files</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Installation: install R from <a href="https://cloud.r-project.org" class="uri">https://cloud.r-project.org</a>, then Positron and Quarto as in <code>notes_setup.txt</code> on the course page.</li>
+<li>Put <code>mypackages.txt</code> and <code>install_packages.R</code> (course page) into your course folder and run, in a terminal opened in that folder:</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> install_packages.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>It installs the missing packages and prints one line per package (<code>installed</code> or <code>MISSING</code>). Run it again whenever <code>mypackages.txt</code> changes.</li>
+</ul>
+</section>
+<section id="packages-and-versions" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="packages-and-versions"><span class="header-section-number">3.2</span> Packages and versions</h2>
+<ul>
+<li>A <strong>package</strong> adds functions to R. It is installed once (<code>install.packages()</code>, done by <code>install_packages.R</code>) and loaded in every session with <code>library()</code>.</li>
+<li>Packages are installed into your R library, not into the course folder; the list <code>mypackages.txt</code> says which ones the course needs.</li>
+<li><code>sessionInfo()</code> prints the R version and the versions of the loaded packages: add it at the end of a report.</li>
+</ul>
+</section>
+<section id="your-course-folder" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="your-course-folder"><span class="header-section-number">3.3</span> Your course folder</h2>
+<pre><code>econ152/
+├── mypackages.txt, install_packages.R   (from the course page)
+├── data/                                (data files used by the labs)
+├── lab01_intro.qmd
+├── lab02_....qmd
+└── ...</code></pre>
+<ul>
+<li>Labs read data with relative paths such as <code>"data/tur_gdp-un-inf.xlsx"</code>. R looks for the file relative to the <strong>working directory</strong>. When Quarto renders a <code>.qmd</code> file, the working directory is the folder of the file.</li>
+<li>Do not put this folder inside OneDrive, Desktop or Documents, and avoid spaces and Turkish characters in the path.</li>
+</ul>
+</section>
+<section id="check-the-environment" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="check-the-environment"><span class="header-section-number">3.4</span> Check the environment</h2>
+<p>The first chunk of a report can tell you which R and which packages are running:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>R.version.string</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "R version 4.6.2 (2026-10-29 ucrt)"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">packageVersion</span>(<span class="st">"dplyr"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] '1.2.1'</code></pre>
+</div>
+</div>
+<ul>
+<li><code>getwd()</code> prints the working directory; in Positron, open the course folder (File &gt; Open Folder) so that the working directory is the course folder.</li>
+</ul>
+</section>
+<section id="quarto-documents" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="quarto-documents"><span class="header-section-number">3.5</span> Quarto documents</h2>
+<ul>
+<li>A <code>.qmd</code> file is plain text: a YAML header, markdown text and code chunks. R chunks start with <code>```{r}</code>.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "My first report"</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="fu">## Inflation in Türkiye</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(<span class="st">"data/tur_gdp-un-inf.xlsx"</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span>(df[, <span class="fu">c</span>(<span class="st">"year"</span>, <span class="st">"inf"</span>)])</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>In Positron, run a chunk with Ctrl + Enter (line by line) or with the chunk’s Run button. Chunks run in the order <strong>you</strong> run them; before you submit, render the whole file, which runs everything from the top.</li>
+<li><code>quarto preview report.qmd</code> shows a live preview; <code>quarto render report.qmd --to pdf</code> (or <code>docx</code>, <code>html</code>) produces the final file.</li>
+<li>These notes are Quarto documents.</li>
+</ul>
+</section>
+</section>
+<section id="r-essentials" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> R essentials</h1>
+<section id="numbers-strings-variables" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="numbers-strings-variables"><span class="header-section-number">4.1</span> Numbers, strings, variables</h2>
+<ul>
+<li>These are the building blocks we use every week.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>p_2016 <span class="ot">&lt;-</span> <span class="fl">24456.88</span>    <span class="co"># price index, 2016</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>p_2017 <span class="ot">&lt;-</span> <span class="fl">27182.43</span>    <span class="co"># price index, 2017</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>inflation <span class="ot">&lt;-</span> (p_2017 <span class="sc">/</span> p_2016 <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>inflation</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 11.14431</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sprintf</span>(<span class="st">"Inflation in 2017: %.1f%%"</span>, inflation)   <span class="co"># formatted output</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Inflation in 2017: 11.1%"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">class</span>(inflation), <span class="fu">class</span>(<span class="dv">2017</span>L), <span class="fu">class</span>(<span class="st">"Türkiye"</span>), <span class="fu">class</span>(<span class="cn">TRUE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "numeric"   "integer"   "character" "logical"  </code></pre>
+</div>
+</div>
+<ul>
+<li>Decimal (<code>numeric</code>), integer (<code>integer</code>, written <code>2017L</code>), text (<code>character</code>), logical (<code>logical</code>: <code>TRUE</code>/<code>FALSE</code>).</li>
+<li><code>&lt;-</code> assigns a value to a name; <code>==</code> compares.</li>
+</ul>
+</section>
+<section id="vectors-and-lists" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="vectors-and-lists"><span class="header-section-number">4.2</span> Vectors and lists</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2014</span>, <span class="dv">2015</span>, <span class="dv">2016</span>, <span class="dv">2017</span>)          <span class="co"># vector: ordered, indexed from 1</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>cpi <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">21075.82</span>, <span class="fl">22692.51</span>, <span class="fl">24456.88</span>, <span class="fl">27182.43</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>years[<span class="dv">1</span>]; years[<span class="fu">length</span>(years)]              <span class="co"># first and last element</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2014</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2017</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>years[<span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>]                                  <span class="co"># elements 2 and 3</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2015 2016</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>capitals <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">TR =</span> <span class="st">"Ankara"</span>, <span class="at">FR =</span> <span class="st">"Paris"</span>)   <span class="co"># list: name -&gt; value</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>capitals<span class="sc">$</span>DE <span class="ot">&lt;-</span> <span class="st">"Berlin"</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>capitals<span class="sc">$</span>FR</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Paris"</code></pre>
+</div>
+</div>
+<ul>
+<li>The CPI values above are the <code>cpi94</code> values of the data set used below (1994 = 100).</li>
+<li>Indexing in R starts at 1 (Python starts at 0).</li>
+</ul>
+</section>
+<section id="loops-vectorized-code-functions" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="loops-vectorized-code-functions"><span class="header-section-number">4.3</span> Loops, vectorized code, functions</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># loop: year-on-year inflation from a vector of price levels</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>infl <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span><span class="fu">length</span>(cpi)) {</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  infl <span class="ot">&lt;-</span> <span class="fu">c</span>(infl, <span class="fu">round</span>((cpi[i] <span class="sc">/</span> cpi[i <span class="sc">-</span> <span class="dv">1</span>] <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">2</span>))</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>infl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1]  7.67  7.78 11.14</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># the same with vector arithmetic: no loop needed</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>((cpi[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">/</span> cpi[<span class="sc">-</span><span class="fu">length</span>(cpi)] <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1]  7.67  7.78 11.14</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># the same as a reusable function</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>growth <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="co"># percentage change between consecutive elements of x</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  (x[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">/</span> x[<span class="sc">-</span><span class="fu">length</span>(x)] <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">growth</span>(cpi), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1]  7.67  7.78 11.14</code></pre>
+</div>
+</div>
+<ul>
+<li>Curly braces <code>{ }</code> define the body of a loop or function. <code>x[-1]</code> drops the first element.</li>
+<li>Arithmetic in R works on whole vectors; from next week on we do such calculations on the columns of a data frame with dplyr.</li>
+</ul>
+</section>
+<section id="packages-and-help" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="packages-and-help"><span class="header-section-number">4.4</span> Packages and help</h2>
+<ul>
+<li><code>library(dplyr)</code> loads the dplyr package; its functions can then be used by name. <code>readxl::read_excel()</code> uses one function without loading the package.</li>
+<li>Packages we use: dplyr, tidyr, readr, readxl, ggplot2; others when a week needs them.</li>
+<li>Help: <code>?read_excel</code> or <code>help(read_excel)</code>.</li>
+</ul>
+</section>
+</section>
+<section id="a-first-look-at-economic-data" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> A first look at economic data</h1>
+<section id="reading-a-file" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="reading-a-file"><span class="header-section-number">5.1</span> Reading a file</h2>
+<ul>
+<li><code>tur_gdp-un-inf.xlsx</code>: annual data for Türkiye. Main variables: <code>gdp_gr</code> (real GDP growth, %), <code>un</code> (unemployment rate, %), <code>inf</code> (inflation, %), <code>cpi94</code> (CPI, 1994 = 100), <code>ngdp</code> (nominal GDP).</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(<span class="st">"../data/tur_gdp-un-inf.xlsx"</span>)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 37 10</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 10
+   year gdp_gr gdp_gr_1 gdp_gr_2    un    d_un   inf  d_inf cpi94  ngdp
+  &lt;dbl&gt;  &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;   &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+1  1981   4.86    NA       NA      7.1 NA       34    NA    0.335  10.9
+2  1982   3.56     4.86    NA      7   -0.1000  28.4  -5.60 0.430  14.4
+3  1983   4.97     3.56     4.86   7.7  0.7     31.4   3.00 0.565  19.1
+4  1984   6.71     4.97     3.56   7.6 -0.100   48.4  17    0.839  30.3
+5  1985   4.24     6.71     4.97   7.1 -0.5     45    -3.4  1.22   48.3
+6  1986   7.01     4.24     6.71   7.9  0.800   34.6 -10.4  1.64   70.3</code></pre>
+</div>
+</div>
+<ul>
+<li>A <strong>data frame</strong> (here a <em>tibble</em>, the tidyverse version): rows are observations (years), columns are variables. Every column has one type (<code>dbl</code> decimal, <code>int</code> integer, <code>chr</code> text, …).</li>
+<li>The data cover 1981–2017.</li>
+</ul>
+</section>
+<section id="summaries" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="summaries"><span class="header-section-number">5.2</span> Summaries</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">select</span>(df, gdp_gr, un, inf))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     gdp_gr             un              inf         
+ Min.   :-5.962   Min.   : 6.500   Min.   :  6.253  
+ 1st Qu.: 3.184   1st Qu.: 7.700   1st Qu.: 10.138  
+ Median : 5.984   Median : 8.500   Median : 34.600  
+ Mean   : 4.806   Mean   : 8.768   Mean   : 39.815  
+ 3rd Qu.: 7.441   3rd Qu.: 9.900   3rd Qu.: 64.867  
+ Max.   :11.113   Max.   :13.100   Max.   :106.300  </code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># the year with the highest inflation</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>df <span class="sc">|&gt;</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(inf)) <span class="sc">|&gt;</span> <span class="fu">select</span>(year, inf) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 2
+   year   inf
+  &lt;dbl&gt; &lt;dbl&gt;
+1  1994 106. 
+2  1995  88.0
+3  1997  85.7</code></pre>
+</div>
+</div>
+<ul>
+<li><code>|&gt;</code> (the pipe) passes the result on the left as the first argument of the function on the right: read it as “then”.</li>
+</ul>
+</section>
+<section id="a-first-plot" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="a-first-plot"><span class="header-section-number">5.3</span> A first plot</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(df, <span class="fu">aes</span>(<span class="at">x =</span> year)) <span class="sc">+</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> inf, <span class="at">colour =</span> <span class="st">"Inflation"</span>)) <span class="sc">+</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> inf, <span class="at">colour =</span> <span class="st">"Inflation"</span>)) <span class="sc">+</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> un, <span class="at">colour =</span> <span class="st">"Unemployment"</span>)) <span class="sc">+</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> un, <span class="at">colour =</span> <span class="st">"Unemployment"</span>), <span class="at">shape =</span> <span class="dv">15</span>) <span class="sc">+</span></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Year"</span>, <span class="at">y =</span> <span class="st">"Percent"</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="01_intro_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Reading, summarizing, plotting: a few lines each. The rest of the course adds the steps in between (cleaning, transforming, merging) and better plots.</li>
+</ul>
+</section>
+<section id="what-comes-next" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="what-comes-next"><span class="header-section-number">5.4</span> What comes next</h2>
+<ul>
+<li>Week 2: reading and writing data in different formats (CSV, Excel, JSON, Parquet), R data structures.</li>
+<li>Before next week: finish the installation (R, Positron, Quarto, <code>install_packages.R</code>), create your <code>econ152</code> folder and work through <code>lab01_intro.qmd</code>.</li>
+<li>Start thinking about your project group and a topic.</li>
+</ul>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

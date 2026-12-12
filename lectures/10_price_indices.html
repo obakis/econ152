@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Ozan Bakış">
+
+<title>Week 10: Case Study 1 – Price Indices – ECON152</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-6f893ef82d37a47c9571b0fdc519196a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">ECON152</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01_intro.html">Lectures (Python)</a></li><li class="breadcrumb-item"><a href="../lectures/10_price_indices.html">Week 10: Case Study 1 – Price Indices</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Lectures (Python)</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/01_intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 1: Introduction to Data Science and Setting Up the Python Environment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/02_io.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 2: Data Input-Output and Basic Data Structures</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/03_transform.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 3: Data Transformation and Manipulation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/04_clean_merge.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 4: Data Cleaning and Merging</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/05_eda_report.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 5: Exploratory Data Analysis and Reporting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/07_viz.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 7: Fundamentals of Data Visualization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/08_viz_advanced.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 8: Advanced Visualization and Exploratory Graphics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/09_data_collection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 9: Data Collection from National and International Institutions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/10_price_indices.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Week 10: Case Study 1 – Price Indices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/11_foreign_trade.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 11: Case Study 2 – Provincial Monthly Foreign Trade</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/12_electricity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 12: Case Study 3 – Electricity Consumption in Türkiye</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Lectures (R)</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/01_intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 1 (R): Introduction to Data Science and Setting Up the R Environment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/02_io.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 2 (R): Data Input-Output and Basic Data Structures</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/03_transform.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 3 (R): Data Transformation and Manipulation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/04_clean_merge.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 4 (R): Data Cleaning and Merging</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/05_eda_report.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 5 (R): Exploratory Data Analysis and Reporting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/07_viz.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 7 (R): Fundamentals of Data Visualization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/08_viz_advanced.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 8 (R): Advanced Visualization and Exploratory Graphics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/09_data_collection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 9 (R): Data Collection from National and International Institutions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/10_price_indices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 10 (R): Case Study 1 – Price Indices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/11_foreign_trade.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 11 (R): Case Study 2 – Provincial Monthly Foreign Trade</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/12_electricity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 12 (R): Case Study 3 – Electricity Consumption in Türkiye</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-questions" id="toc-the-questions" class="nav-link active" data-scroll-target="#the-questions"><span class="header-section-number">1</span> The questions</a>
+  <ul class="collapse">
+  <li><a href="#three-questions-about-prices-in-türkiye" id="toc-three-questions-about-prices-in-türkiye" class="nav-link" data-scroll-target="#three-questions-about-prices-in-türkiye"><span class="header-section-number">1.1</span> Three questions about prices in Türkiye</a></li>
+  </ul></li>
+  <li><a href="#preparing-the-data" id="toc-preparing-the-data" class="nav-link" data-scroll-target="#preparing-the-data"><span class="header-section-number">2</span> Preparing the data</a>
+  <ul class="collapse">
+  <li><a href="#one-function-for-the-monthly-evds-files" id="toc-one-function-for-the-monthly-evds-files" class="nav-link" data-scroll-target="#one-function-for-the-monthly-evds-files"><span class="header-section-number">2.1</span> One function for the monthly EVDS files</a></li>
+  <li><a href="#short-names-from-the-metadata" id="toc-short-names-from-the-metadata" class="nav-link" data-scroll-target="#short-names-from-the-metadata"><span class="header-section-number">2.2</span> Short names from the metadata</a></li>
+  </ul></li>
+  <li><a href="#index-numbers-and-base-years" id="toc-index-numbers-and-base-years" class="nav-link" data-scroll-target="#index-numbers-and-base-years"><span class="header-section-number">3</span> Index numbers and base years</a>
+  <ul class="collapse">
+  <li><a href="#the-same-index-with-two-bases" id="toc-the-same-index-with-two-bases" class="nav-link" data-scroll-target="#the-same-index-with-two-bases"><span class="header-section-number">3.1</span> The same index with two bases</a></li>
+  <li><a href="#rebasing" id="toc-rebasing" class="nav-link" data-scroll-target="#rebasing"><span class="header-section-number">3.2</span> Rebasing</a></li>
+  <li><a href="#consumer-and-producer-prices-on-a-common-base" id="toc-consumer-and-producer-prices-on-a-common-base" class="nav-link" data-scroll-target="#consumer-and-producer-prices-on-a-common-base"><span class="header-section-number">3.3</span> Consumer and producer prices on a common base</a></li>
+  </ul></li>
+  <li><a href="#measuring-inflation" id="toc-measuring-inflation" class="nav-link" data-scroll-target="#measuring-inflation"><span class="header-section-number">4</span> Measuring inflation</a>
+  <ul class="collapse">
+  <li><a href="#three-common-measures" id="toc-three-common-measures" class="nav-link" data-scroll-target="#three-common-measures"><span class="header-section-number">4.1</span> Three common measures</a></li>
+  <li><a href="#annual-inflation-in-december" id="toc-annual-inflation-in-december" class="nav-link" data-scroll-target="#annual-inflation-in-december"><span class="header-section-number">4.2</span> Annual inflation in December</a></li>
+  </ul></li>
+  <li><a href="#which-groups-drive-inflation" id="toc-which-groups-drive-inflation" class="nav-link" data-scroll-target="#which-groups-drive-inflation"><span class="header-section-number">5</span> Which groups drive inflation?</a>
+  <ul class="collapse">
+  <li><a href="#weights" id="toc-weights" class="nav-link" data-scroll-target="#weights"><span class="header-section-number">5.1</span> Weights</a></li>
+  <li><a href="#the-general-index-as-a-weighted-average" id="toc-the-general-index-as-a-weighted-average" class="nav-link" data-scroll-target="#the-general-index-as-a-weighted-average"><span class="header-section-number">5.2</span> The general index as a weighted average</a></li>
+  <li><a href="#contributions" id="toc-contributions" class="nav-link" data-scroll-target="#contributions"><span class="header-section-number">5.3</span> Contributions</a></li>
+  <li><a href="#contributions-as-stacked-bars" id="toc-contributions-as-stacked-bars" class="nav-link" data-scroll-target="#contributions-as-stacked-bars"><span class="header-section-number">5.4</span> Contributions as stacked bars</a></li>
+  </ul></li>
+  <li><a href="#from-nominal-to-real" id="toc-from-nominal-to-real" class="nav-link" data-scroll-target="#from-nominal-to-real"><span class="header-section-number">6</span> From nominal to real</a>
+  <ul class="collapse">
+  <li><a href="#card-spending-weekly-to-annual" id="toc-card-spending-weekly-to-annual" class="nav-link" data-scroll-target="#card-spending-weekly-to-annual"><span class="header-section-number">6.1</span> Card spending: weekly to annual</a></li>
+  <li><a href="#deflating" id="toc-deflating" class="nav-link" data-scroll-target="#deflating"><span class="header-section-number">6.2</span> Deflating</a></li>
+  <li><a href="#price-effect-and-real-effect" id="toc-price-effect-and-real-effect" class="nav-link" data-scroll-target="#price-effect-and-real-effect"><span class="header-section-number">6.3</span> Price effect and real effect</a></li>
+  </ul></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">7</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01_intro.html">Lectures (Python)</a></li><li class="breadcrumb-item"><a href="../lectures/10_price_indices.html">Week 10: Case Study 1 – Price Indices</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Week 10: Case Study 1 – Price Indices</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Ozan Bakış </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div id="setup" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>pl.Config.set_tbl_rows(<span class="dv">20</span>)<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="the-questions" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> The questions</h1>
+<section id="three-questions-about-prices-in-türkiye" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="three-questions-about-prices-in-türkiye"><span class="header-section-number">1.1</span> Three questions about prices in Türkiye</h2>
+<ol type="1">
+<li>How fast have consumer and producer prices risen?</li>
+<li>Which expenditure groups account for annual consumer price inflation?</li>
+<li>Has card spending grown in real terms, or only because prices rose?</li>
+</ol>
+<ul>
+<li>Data: CBRT EVDS (downloaded in week 9, saved as delivered):</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 34%">
+<col style="width: 42%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Content</th>
+<th>Frequency</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>evds_cpi.csv</code></td>
+<td>CPI (2025=100), general index and 13 expenditure groups</td>
+<td>monthly, 2005–</td>
+</tr>
+<tr class="even">
+<td><code>evds_cpi2003.csv</code></td>
+<td>CPI (2003=100), general index</td>
+<td>monthly, 2003–</td>
+</tr>
+<tr class="odd">
+<td><code>evds_cpi_weights.csv</code></td>
+<td>weights of the 13 groups (%)</td>
+<td>annual, 2016–</td>
+</tr>
+<tr class="even">
+<td><code>evds_ppi.csv</code></td>
+<td>domestic PPI (2003=100), general and 4 sections</td>
+<td>monthly, 2003–</td>
+</tr>
+<tr class="odd">
+<td><code>evds_card.csv</code></td>
+<td>card spending (thousand TL)</td>
+<td>weekly, 2014–</td>
+</tr>
+<tr class="even">
+<td><code>evds_meta.csv</code></td>
+<td>names, units, frequencies of all series</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="preparing-the-data" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Preparing the data</h1>
+<section id="one-function-for-the-monthly-evds-files" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="one-function-for-the-monthly-evds-files"><span class="header-section-number">2.1</span> One function for the monthly EVDS files</h2>
+<div id="effcbdec" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_evds_monthly(path, names):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Read a monthly EVDS file saved as text; names: {column: short name}."""</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        pl.read_csv(path, infer_schema_length<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        .drop(<span class="st">"UNIXTIME"</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        .rename({<span class="st">"Tarih"</span>: <span class="st">"date"</span>, <span class="op">**</span>names})</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        .with_columns(</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>            (pl.col(<span class="st">"date"</span>) <span class="op">+</span> <span class="st">"-1"</span>).<span class="bu">str</span>.to_date(<span class="st">"%Y-%m-</span><span class="sc">%d</span><span class="st">"</span>),</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>            pl.<span class="bu">all</span>().exclude(<span class="st">"date"</span>).cast(pl.Float64),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        .sort(<span class="st">"date"</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="short-names-from-the-metadata" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="short-names-from-the-metadata"><span class="header-section-number">2.2</span> Short names from the metadata</h2>
+<div id="87ae23f8" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>meta <span class="op">=</span> pl.read_csv(<span class="st">"../data/evds_meta.csv"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>cpi_meta <span class="op">=</span> meta.<span class="bu">filter</span>(pl.col(<span class="st">"FILE"</span>) <span class="op">==</span> <span class="st">"evds_cpi.csv"</span>).select(<span class="st">"SERIE_CODE"</span>, <span class="st">"SERIE_NAME_ENG"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>cpi_meta</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (14, 2)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">SERIE_CODE</th>
+<th data-quarto-table-cell-role="th">SERIE_NAME_ENG</th>
+</tr>
+<tr class="even">
+<td>str</td>
+<td>str</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"TP.TUKFIY2025.GENEL"</td>
+<td>"General Index"</td>
+</tr>
+<tr class="even">
+<td>"TP.TUKFIY2025.01"</td>
+<td>"01. Food and Non-Alcoholic Bev…</td>
+</tr>
+<tr class="odd">
+<td>"TP.TUKFIY2025.02"</td>
+<td>"02. Alcoholic Beverages, Tobac…</td>
+</tr>
+<tr class="even">
+<td>"TP.TUKFIY2025.03"</td>
+<td>"03. Clothing and Footwear"</td>
+</tr>
+<tr class="odd">
+<td>"TP.TUKFIY2025.04"</td>
+<td>"04. Housing, Water, Electricit…</td>
+</tr>
+<tr class="even">
+<td>"TP.TUKFIY2025.05"</td>
+<td>"05. Furniture, Furnishings, an…</td>
+</tr>
+<tr class="odd">
+<td>"TP.TUKFIY2025.06"</td>
+<td>"06. Health"</td>
+</tr>
+<tr class="even">
+<td>"TP.TUKFIY2025.07"</td>
+<td>"07. Transportation"</td>
+</tr>
+<tr class="odd">
+<td>"TP.TUKFIY2025.08"</td>
+<td>"08. Information and Communicat…</td>
+</tr>
+<tr class="even">
+<td>"TP.TUKFIY2025.09"</td>
+<td>"09. Entertainment, Recreation,…</td>
+</tr>
+<tr class="odd">
+<td>"TP.TUKFIY2025.10"</td>
+<td>"10. Educational Services"</td>
+</tr>
+<tr class="even">
+<td>"TP.TUKFIY2025.11"</td>
+<td>"11. Restaurants and Accommodat…</td>
+</tr>
+<tr class="odd">
+<td>"TP.TUKFIY2025.12"</td>
+<td>"12. Insurance and Financial Se…</td>
+</tr>
+<tr class="even">
+<td>"TP.TUKFIY2025.13"</td>
+<td>"13. Personal Care, Social Prot…</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="dff3e0fa" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>short <span class="op">=</span> [<span class="st">"food"</span>, <span class="st">"alcohol"</span>, <span class="st">"clothing"</span>, <span class="st">"housing"</span>, <span class="st">"furnishing"</span>, <span class="st">"health"</span>, <span class="st">"transport"</span>,</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>         <span class="st">"communication"</span>, <span class="st">"recreation"</span>, <span class="st">"education"</span>, <span class="st">"restaurants"</span>, <span class="st">"insurance"</span>, <span class="st">"personal"</span>]</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>codes <span class="op">=</span> cpi_meta[<span class="st">"SERIE_CODE"</span>].<span class="bu">str</span>.replace_all(<span class="st">"."</span>, <span class="st">"_"</span>, literal<span class="op">=</span><span class="va">True</span>).to_list()</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>names <span class="op">=</span> {codes[<span class="dv">0</span>]: <span class="st">"cpi"</span>} <span class="op">|</span> <span class="bu">dict</span>(<span class="bu">zip</span>(codes[<span class="dv">1</span>:], short))</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>cpi <span class="op">=</span> read_evds_monthly(<span class="st">"../data/evds_cpi.csv"</span>, names)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>cpi.select(<span class="st">"date"</span>, <span class="st">"cpi"</span>, <span class="st">"food"</span>, <span class="st">"housing"</span>, <span class="st">"transport"</span>).tail(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (3, 5)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">date</th>
+<th data-quarto-table-cell-role="th">cpi</th>
+<th data-quarto-table-cell-role="th">food</th>
+<th data-quarto-table-cell-role="th">housing</th>
+<th data-quarto-table-cell-role="th">transport</th>
+</tr>
+<tr class="even">
+<td>date</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2026-09-01</td>
+<td>137.23</td>
+<td>134.04</td>
+<td>152.1</td>
+<td>144.05</td>
+</tr>
+<tr class="even">
+<td>2026-10-01</td>
+<td>140.77</td>
+<td>138.73</td>
+<td>156.42</td>
+<td>146.96</td>
+</tr>
+<tr class="odd">
+<td>2026-11-01</td>
+<td>142.33</td>
+<td>141.84</td>
+<td>158.6</td>
+<td>148.06</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<ul>
+<li><code>codes[0]</code> is the general index, then the 13 groups in the order of the metadata. Check that the order of the names matches the metadata table above.</li>
+</ul>
+</section>
+</section>
+<section id="index-numbers-and-base-years" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Index numbers and base years</h1>
+<section id="the-same-index-with-two-bases" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="the-same-index-with-two-bases"><span class="header-section-number">3.1</span> The same index with two bases</h2>
+<div id="1f7214b9" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>cpi03 <span class="op">=</span> read_evds_monthly(<span class="st">"../data/evds_cpi2003.csv"</span>, {<span class="st">"TP_GENENDEKS_T1"</span>: <span class="st">"cpi03"</span>})</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>both <span class="op">=</span> cpi.select(<span class="st">"date"</span>, <span class="st">"cpi"</span>).join(cpi03, on<span class="op">=</span><span class="st">"date"</span>, how<span class="op">=</span><span class="st">"inner"</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>both.with_columns(ratio<span class="op">=</span>pl.col(<span class="st">"cpi03"</span>) <span class="op">/</span> pl.col(<span class="st">"cpi"</span>)).select(</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    pl.col(<span class="st">"ratio"</span>).<span class="bu">min</span>().alias(<span class="st">"min"</span>), pl.col(<span class="st">"ratio"</span>).<span class="bu">max</span>().alias(<span class="st">"max"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (1, 2)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">min</th>
+<th data-quarto-table-cell-role="th">max</th>
+</tr>
+<tr class="even">
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>31.83102</td>
+<td>31.833524</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<ul>
+<li>The ratio is constant (up to rounding): one series, two <strong>base years</strong>. In the base year the index averages 100; changes over time are the same.</li>
+</ul>
+</section>
+<section id="rebasing" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="rebasing"><span class="header-section-number">3.2</span> Rebasing</h2>
+<ul>
+<li>New base year <span class="math inline">\(b\)</span>: divide by the mean of the base year and multiply by 100, <span class="math display">\[
+I_t^{(b)} = 100 \times \frac{I_t}{\bar I_b}, \qquad \bar I_b = \text{mean of } I \text{ in year } b.
+\]</span></li>
+</ul>
+<div id="d5edfe35" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rebase(df, col, year):</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    base <span class="op">=</span> df.<span class="bu">filter</span>(pl.col(<span class="st">"date"</span>).dt.year() <span class="op">==</span> year)[col].mean()</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">100</span> <span class="op">*</span> pl.col(col) <span class="op">/</span> base</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>check <span class="op">=</span> both.with_columns(cpi03_2025<span class="op">=</span>rebase(both, <span class="st">"cpi03"</span>, <span class="dv">2025</span>))</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((check[<span class="st">"cpi03_2025"</span>] <span class="op">-</span> check[<span class="st">"cpi"</span>]).<span class="bu">abs</span>().<span class="bu">max</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>0.005381393370242904</code></pre>
+</div>
+</div>
+<ul>
+<li>Rebasing changes the level, never the growth rates. To compare two indices, put them on the <strong>same</strong> base.</li>
+</ul>
+</section>
+<section id="consumer-and-producer-prices-on-a-common-base" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="consumer-and-producer-prices-on-a-common-base"><span class="header-section-number">3.3</span> Consumer and producer prices on a common base</h2>
+<div id="5bf01fb4" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>ppi <span class="op">=</span> read_evds_monthly(<span class="st">"../data/evds_ppi.csv"</span>, {</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"TP_TUFE1YI_T1"</span>: <span class="st">"ppi"</span>, <span class="st">"TP_TUFE1YI_T2"</span>: <span class="st">"mining"</span>, <span class="st">"TP_TUFE1YI_T15"</span>: <span class="st">"manuf"</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"TP_TUFE1YI_T118"</span>: <span class="st">"energy"</span>, <span class="st">"TP_TUFE1YI_T123"</span>: <span class="st">"water"</span>})</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>cp <span class="op">=</span> (</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    cpi.select(<span class="st">"date"</span>, <span class="st">"cpi"</span>).join(ppi.select(<span class="st">"date"</span>, <span class="st">"ppi"</span>), on<span class="op">=</span><span class="st">"date"</span>, how<span class="op">=</span><span class="st">"inner"</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"date"</span>).dt.year() <span class="op">&gt;=</span> <span class="dv">2005</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>cp <span class="op">=</span> cp.with_columns(cpi_b<span class="op">=</span>rebase(cp, <span class="st">"cpi"</span>, <span class="dv">2005</span>), ppi_b<span class="op">=</span>rebase(cp, <span class="st">"ppi"</span>, <span class="dv">2005</span>))</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">3.8</span>))</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>ax.plot(cp[<span class="st">"date"</span>], cp[<span class="st">"cpi_b"</span>], label<span class="op">=</span><span class="st">"CPI"</span>)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>ax.plot(cp[<span class="st">"date"</span>], cp[<span class="st">"ppi_b"</span>], label<span class="op">=</span><span class="st">"Domestic PPI"</span>)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>ax.set_yscale(<span class="st">"log"</span>)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Index, 2005 = 100 (log scale)"</span>)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>fig.text(<span class="fl">0.01</span>, <span class="op">-</span><span class="fl">0.02</span>, <span class="st">"Source: CBRT EVDS (TurkStat)."</span>, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="10_price_indices_files/figure-html/cell-8-output-1.png" width="703" height="350" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>On a log scale the slope is the growth rate: where the PPI line is steeper, producer prices rose faster.</li>
+</ul>
+</section>
+</section>
+<section id="measuring-inflation" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Measuring inflation</h1>
+<section id="three-common-measures" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="three-common-measures"><span class="header-section-number">4.1</span> Three common measures</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Formula</th>
+<th>Answers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>monthly</td>
+<td><span class="math inline">\(100\,(I_t/I_{t-1} - 1)\)</span></td>
+<td>how much prices rose this month</td>
+</tr>
+<tr class="even">
+<td>annual (12-month)</td>
+<td><span class="math inline">\(100\,(I_t/I_{t-12} - 1)\)</span></td>
+<td>compared with the same month last year</td>
+</tr>
+<tr class="odd">
+<td>annual average</td>
+<td><span class="math inline">\(100\,(\bar I_y/\bar I_{y-1} - 1)\)</span></td>
+<td>this year’s average level vs.&nbsp;last year’s</td>
+</tr>
+</tbody>
+</table>
+<div id="a863f45e" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>infl <span class="op">=</span> cpi.select(<span class="st">"date"</span>, <span class="st">"cpi"</span>).with_columns(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    monthly<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> pl.col(<span class="st">"cpi"</span>).pct_change(),</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    annual<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> pl.col(<span class="st">"cpi"</span>).pct_change(<span class="dv">12</span>),</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>infl.tail(<span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (4, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">date</th>
+<th data-quarto-table-cell-role="th">cpi</th>
+<th data-quarto-table-cell-role="th">monthly</th>
+<th data-quarto-table-cell-role="th">annual</th>
+</tr>
+<tr class="even">
+<td>date</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2026-08-01</td>
+<td>134.75</td>
+<td>1.844154</td>
+<td>31.507343</td>
+</tr>
+<tr class="even">
+<td>2026-09-01</td>
+<td>137.23</td>
+<td>1.840445</td>
+<td>29.731511</td>
+</tr>
+<tr class="odd">
+<td>2026-10-01</td>
+<td>140.77</td>
+<td>2.579611</td>
+<td>29.768749</td>
+</tr>
+<tr class="even">
+<td>2026-11-01</td>
+<td>142.33</td>
+<td>1.108191</td>
+<td>30.0816</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="dffe717b" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">3.5</span>))</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>ax.plot(infl[<span class="st">"date"</span>], infl[<span class="st">"annual"</span>], label<span class="op">=</span><span class="st">"CPI"</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>ax.plot(ppi[<span class="st">"date"</span>], <span class="dv">100</span> <span class="op">*</span> ppi[<span class="st">"ppi"</span>].pct_change(<span class="dv">12</span>), label<span class="op">=</span><span class="st">"Domestic PPI"</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"black"</span>, linewidth<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Change over 12 months (%)"</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="10_price_indices_files/figure-html/cell-10-output-1.png" width="668" height="301" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="annual-inflation-in-december" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="annual-inflation-in-december"><span class="header-section-number">4.2</span> Annual inflation in December</h2>
+<ul>
+<li>The 12-month change in December compares December with December: inflation <strong>over</strong> the calendar year. The annual-average measure compares the two years’ average levels; it reacts later.</li>
+</ul>
+<div id="89aa3b56" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>annual <span class="op">=</span> (</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    cpi.group_by(pl.col(<span class="st">"date"</span>).dt.year().alias(<span class="st">"year"</span>))</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    .agg(pl.col(<span class="st">"cpi"</span>).mean().alias(<span class="st">"mean"</span>), pl.col(<span class="st">"cpi"</span>).last().alias(<span class="st">"dec"</span>), pl.<span class="bu">len</span>().alias(<span class="st">"months"</span>))</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    .sort(<span class="st">"year"</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    .with_columns(dec_dec<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> pl.col(<span class="st">"dec"</span>).pct_change(),</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>                  avg_avg<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> pl.col(<span class="st">"mean"</span>).pct_change())</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>annual.<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">&gt;=</span> <span class="dv">2019</span>).select(<span class="st">"year"</span>, <span class="st">"months"</span>, <span class="st">"dec_dec"</span>, <span class="st">"avg_avg"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="10">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (8, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">months</th>
+<th data-quarto-table-cell-role="th">dec_dec</th>
+<th data-quarto-table-cell-role="th">avg_avg</th>
+</tr>
+<tr class="even">
+<td>i32</td>
+<td>u32</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2019</td>
+<td>12</td>
+<td>11.836087</td>
+<td>15.176821</td>
+</tr>
+<tr class="even">
+<td>2020</td>
+<td>12</td>
+<td>14.599322</td>
+<td>12.278958</td>
+</tr>
+<tr class="odd">
+<td>2021</td>
+<td>12</td>
+<td>36.080897</td>
+<td>19.596492</td>
+</tr>
+<tr class="even">
+<td>2022</td>
+<td>12</td>
+<td>64.269599</td>
+<td>72.308836</td>
+</tr>
+<tr class="odd">
+<td>2023</td>
+<td>12</td>
+<td>64.772918</td>
+<td>53.859409</td>
+</tr>
+<tr class="even">
+<td>2024</td>
+<td>12</td>
+<td>44.378772</td>
+<td>58.50645</td>
+</tr>
+<tr class="odd">
+<td>2025</td>
+<td>12</td>
+<td>30.892329</td>
+<td>34.881163</td>
+</tr>
+<tr class="even">
+<td>2026</td>
+<td>11</td>
+<td>28.937327</td>
+<td>29.91</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<ul>
+<li>2026 has 11 months: its last value is November, not December. Do not put it in the same column without saying so.</li>
+</ul>
+</section>
+</section>
+<section id="which-groups-drive-inflation" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Which groups drive inflation?</h1>
+<section id="weights" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="weights"><span class="header-section-number">5.1</span> Weights</h2>
+<div id="dc9977e4" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>w_raw <span class="op">=</span> pl.read_csv(<span class="st">"../data/evds_cpi_weights.csv"</span>, infer_schema_length<span class="op">=</span><span class="dv">0</span>).drop(<span class="st">"UNIXTIME"</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>wcodes <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> w_raw.columns <span class="cf">if</span> c <span class="op">!=</span> <span class="st">"Tarih"</span>]</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> w_raw.rename({<span class="st">"Tarih"</span>: <span class="st">"year"</span>} <span class="op">|</span> <span class="bu">dict</span>(<span class="bu">zip</span>(wcodes, short))).with_columns(</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    pl.col(<span class="st">"year"</span>).cast(pl.Int32), pl.<span class="bu">all</span>().exclude(<span class="st">"year"</span>).cast(pl.Float64))</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(w.select(<span class="st">"year"</span>, pl.sum_horizontal(short).alias(<span class="st">"sum"</span>)).tail(<span class="dv">3</span>))</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>w.<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2026</span>).unpivot(index<span class="op">=</span><span class="st">"year"</span>, variable_name<span class="op">=</span><span class="st">"group"</span>, value_name<span class="op">=</span><span class="st">"weight"</span>) <span class="op">\</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a> .sort(<span class="st">"weight"</span>, descending<span class="op">=</span><span class="va">True</span>).head(<span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>shape: (3, 2)
+┌──────┬────────┐
+│ year ┆ sum    │
+│ ---  ┆ ---    │
+│ i32  ┆ f64    │
+╞══════╪════════╡
+│ 2024 ┆ 100.0  │
+│ 2025 ┆ 100.01 │
+│ 2026 ┆ 99.97  │
+└──────┴────────┘</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (5, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">group</th>
+<th data-quarto-table-cell-role="th">weight</th>
+</tr>
+<tr class="even">
+<td>i32</td>
+<td>str</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2026</td>
+<td>"food"</td>
+<td>24.44</td>
+</tr>
+<tr class="even">
+<td>2026</td>
+<td>"transport"</td>
+<td>16.62</td>
+</tr>
+<tr class="odd">
+<td>2026</td>
+<td>"housing"</td>
+<td>11.4</td>
+</tr>
+<tr class="even">
+<td>2026</td>
+<td>"restaurants"</td>
+<td>11.13</td>
+</tr>
+<tr class="odd">
+<td>2026</td>
+<td>"furnishing"</td>
+<td>7.92</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<ul>
+<li>The weights (in %) are the shares of the groups in household spending and add up to 100. They change every year.</li>
+</ul>
+</section>
+<section id="the-general-index-as-a-weighted-average" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="the-general-index-as-a-weighted-average"><span class="header-section-number">5.2</span> The general index as a weighted average</h2>
+<ul>
+<li>Within a year, the change of the general index since the previous December is the weighted average of the groups’ changes, with that year’s weights: <span class="math display">\[
+\frac{I_t}{I_{\text{Dec}}} = \sum_i w_i \, \frac{I_{i,t}}{I_{i,\text{Dec}}}, \qquad \sum_i w_i = 1.
+\]</span></li>
+<li>Check it with the data, for December 2024 against December 2023:</li>
+</ul>
+<div id="ea4f92b2" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rel_to_dec(year, month):</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Index in (year, month) relative to December of year-1, for all columns."""</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    now <span class="op">=</span> cpi.<span class="bu">filter</span>(pl.col(<span class="st">"date"</span>) <span class="op">==</span> pl.date(year, month, <span class="dv">1</span>))</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    dec <span class="op">=</span> cpi.<span class="bu">filter</span>(pl.col(<span class="st">"date"</span>) <span class="op">==</span> pl.date(year <span class="op">-</span> <span class="dv">1</span>, <span class="dv">12</span>, <span class="dv">1</span>))</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {c: now[c].item() <span class="op">/</span> dec[c].item() <span class="cf">for</span> c <span class="kw">in</span> [<span class="st">"cpi"</span>] <span class="op">+</span> short}</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> rel_to_dec(<span class="dv">2024</span>, <span class="dv">12</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>wy <span class="op">=</span> w.<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> <span class="dv">2024</span>).row(<span class="dv">0</span>, named<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"general index:   "</span>, <span class="bu">round</span>(r[<span class="st">"cpi"</span>], <span class="dv">4</span>))</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"weighted average:"</span>, <span class="bu">round</span>(<span class="bu">sum</span>(wy[g] <span class="op">/</span> <span class="dv">100</span> <span class="op">*</span> r[g] <span class="cf">for</span> g <span class="kw">in</span> short), <span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>general index:    1.4438
+weighted average: 1.4438</code></pre>
+</div>
+</div>
+</section>
+<section id="contributions" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="contributions"><span class="header-section-number">5.3</span> Contributions</h2>
+<ul>
+<li>Subtract 1 on both sides: the inflation of the year is the sum of the groups’ <strong>contributions</strong> (percentage points), <span class="math display">\[
+100\left(\frac{I_t}{I_{\text{Dec}}} - 1\right) = \sum_i \underbrace{100\, w_i \left(\frac{I_{i,t}}{I_{i,\text{Dec}}} - 1\right)}_{\text{contribution of group } i}.
+\]</span></li>
+</ul>
+<div id="be8dc5dd" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> y <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2016</span>, <span class="dv">2026</span>):</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> rel_to_dec(y, <span class="dv">12</span>)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    wy <span class="op">=</span> w.<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>) <span class="op">==</span> y).row(<span class="dv">0</span>, named<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    rows.append({<span class="st">"year"</span>: y, <span class="st">"inflation"</span>: <span class="dv">100</span> <span class="op">*</span> (r[<span class="st">"cpi"</span>] <span class="op">-</span> <span class="dv">1</span>)}</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>                <span class="op">|</span> {g: <span class="dv">100</span> <span class="op">*</span> wy[g] <span class="op">/</span> <span class="dv">100</span> <span class="op">*</span> (r[g] <span class="op">-</span> <span class="dv">1</span>) <span class="cf">for</span> g <span class="kw">in</span> short})</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>contrib <span class="op">=</span> pl.DataFrame(rows)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>contrib.select(<span class="st">"year"</span>, <span class="st">"inflation"</span>, pl.sum_horizontal(short).alias(<span class="st">"sum_contrib"</span>)).tail(<span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="13">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (4, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">inflation</th>
+<th data-quarto-table-cell-role="th">sum_contrib</th>
+</tr>
+<tr class="even">
+<td>i64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2022</td>
+<td>64.269599</td>
+<td>64.277028</td>
+</tr>
+<tr class="even">
+<td>2023</td>
+<td>64.772918</td>
+<td>64.76624</td>
+</tr>
+<tr class="odd">
+<td>2024</td>
+<td>44.378772</td>
+<td>44.378161</td>
+</tr>
+<tr class="even">
+<td>2025</td>
+<td>30.892329</td>
+<td>30.896116</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="contributions-as-stacked-bars" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="contributions-as-stacked-bars"><span class="header-section-number">5.4</span> Contributions as stacked bars</h2>
+<div id="a32bd022" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>top <span class="op">=</span> [<span class="st">"food"</span>, <span class="st">"housing"</span>, <span class="st">"transport"</span>, <span class="st">"restaurants"</span>]</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>plot <span class="op">=</span> contrib.with_columns(other<span class="op">=</span>pl.sum_horizontal([g <span class="cf">for</span> g <span class="kw">in</span> short <span class="cf">if</span> g <span class="kw">not</span> <span class="kw">in</span> top]))</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">4.5</span>))</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>bottom <span class="op">=</span> np.zeros(plot.height)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> g, col <span class="kw">in</span> <span class="bu">zip</span>(top <span class="op">+</span> [<span class="st">"other"</span>], sns.color_palette(<span class="st">"tab10"</span>, <span class="dv">5</span>)):</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    ax.bar(plot[<span class="st">"year"</span>], plot[g], bottom<span class="op">=</span>bottom, label<span class="op">=</span>g, color<span class="op">=</span>col, width<span class="op">=</span><span class="fl">0.75</span>)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    bottom <span class="op">+=</span> plot[g].to_numpy()</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>ax.plot(plot[<span class="st">"year"</span>], plot[<span class="st">"inflation"</span>], <span class="st">"o"</span>, color<span class="op">=</span><span class="st">"black"</span>, label<span class="op">=</span><span class="st">"CPI inflation (Dec/Dec)"</span>)</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Percentage points"</span>)</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">8</span>, loc<span class="op">=</span><span class="st">"center left"</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">1.01</span>, <span class="fl">0.5</span>), frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="10_price_indices_files/figure-html/cell-15-output-1.png" width="904" height="375" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The four groups shown separately have the largest weights in 2026; the other nine are summed in “other”.</li>
+<li>A group’s contribution is large if its weight is large <strong>or</strong> its prices rose much more than the others.</li>
+</ul>
+</section>
+</section>
+<section id="from-nominal-to-real" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> From nominal to real</h1>
+<section id="card-spending-weekly-to-annual" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="card-spending-weekly-to-annual"><span class="header-section-number">6.1</span> Card spending: weekly to annual</h2>
+<div id="594b6f16" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>card <span class="op">=</span> (</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    pl.read_csv(<span class="st">"../data/evds_card.csv"</span>, infer_schema_length<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    .select(pl.col(<span class="st">"Tarih"</span>).<span class="bu">str</span>.to_date(<span class="st">"</span><span class="sc">%d</span><span class="st">-%m-%Y"</span>).alias(<span class="st">"date"</span>),</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>            (pl.col(<span class="st">"TP_KKHARTUT_KT1"</span>).cast(pl.Float64) <span class="op">/</span> <span class="fl">1e6</span>).alias(<span class="st">"card"</span>))   <span class="co"># billion TL</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    .drop_nulls(<span class="st">"card"</span>)</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>card_y <span class="op">=</span> (</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    card.group_by(pl.col(<span class="st">"date"</span>).dt.year().alias(<span class="st">"year"</span>))</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    .agg(pl.col(<span class="st">"card"</span>).<span class="bu">sum</span>(), pl.<span class="bu">len</span>().alias(<span class="st">"weeks"</span>))</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    .sort(<span class="st">"year"</span>)</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>card_y.head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="15">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (3, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">card</th>
+<th data-quarto-table-cell-role="th">weeks</th>
+</tr>
+<tr class="even">
+<td>i32</td>
+<td>f64</td>
+<td>u32</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2014</td>
+<td>395.498593</td>
+<td>43</td>
+</tr>
+<tr class="even">
+<td>2015</td>
+<td>550.70822</td>
+<td>52</td>
+</tr>
+<tr class="odd">
+<td>2016</td>
+<td>618.376086</td>
+<td>53</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<ul>
+<li>2014 starts in March; 2026 ends in November. Only complete years can be compared: 2015–2025.</li>
+</ul>
+</section>
+<section id="deflating" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="deflating"><span class="header-section-number">6.2</span> Deflating</h2>
+<ul>
+<li>A nominal value is price × quantity. Divide by a price index to get the value at the prices of the base year (here: average 2025 prices): <span class="math display">\[
+\text{real}_y = \frac{\text{nominal}_y}{\bar I_y / 100}.
+\]</span></li>
+<li>A flow over a year is deflated with the <strong>average</strong> index of that year.</li>
+</ul>
+<div id="95d2b5f7" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> (</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    card_y.<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>).is_between(<span class="dv">2015</span>, <span class="dv">2025</span>))</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    .join(annual.select(<span class="st">"year"</span>, pl.col(<span class="st">"mean"</span>).alias(<span class="st">"cpi"</span>)), on<span class="op">=</span><span class="st">"year"</span>)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    .with_columns(real<span class="op">=</span>pl.col(<span class="st">"card"</span>) <span class="op">/</span> (pl.col(<span class="st">"cpi"</span>) <span class="op">/</span> <span class="dv">100</span>))</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>        nominal_gr<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> pl.col(<span class="st">"card"</span>).pct_change(),</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>        price_gr<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> pl.col(<span class="st">"cpi"</span>).pct_change(),</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>        real_gr<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> pl.col(<span class="st">"real"</span>).pct_change(),</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>d.select(<span class="st">"year"</span>, <span class="st">"card"</span>, <span class="st">"real"</span>, <span class="st">"nominal_gr"</span>, <span class="st">"price_gr"</span>, <span class="st">"real_gr"</span>).tail(<span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (5, 6)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">card</th>
+<th data-quarto-table-cell-role="th">real</th>
+<th data-quarto-table-cell-role="th">nominal_gr</th>
+<th data-quarto-table-cell-role="th">price_gr</th>
+<th data-quarto-table-cell-role="th">real_gr</th>
+</tr>
+<tr class="even">
+<td>i32</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2021</td>
+<td>1687.886262</td>
+<td>9566.939587</td>
+<td>59.002925</td>
+<td>19.596492</td>
+<td>32.949489</td>
+</tr>
+<tr class="even">
+<td>2022</td>
+<td>3607.257061</td>
+<td>11865.864793</td>
+<td>113.714463</td>
+<td>72.308836</td>
+<td>24.029892</td>
+</tr>
+<tr class="odd">
+<td>2023</td>
+<td>7972.032291</td>
+<td>17043.83387</td>
+<td>120.999839</td>
+<td>53.859409</td>
+<td>43.63752</td>
+</tr>
+<tr class="even">
+<td>2024</td>
+<td>14867.249155</td>
+<td>20053.118592</td>
+<td>86.492586</td>
+<td>58.50645</td>
+<td>17.656149</td>
+</tr>
+<tr class="odd">
+<td>2025</td>
+<td>23232.809815</td>
+<td>23232.809815</td>
+<td>56.268383</td>
+<td>34.881163</td>
+<td>15.856343</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<section id="price-effect-and-real-effect" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="price-effect-and-real-effect"><span class="header-section-number">6.3</span> Price effect and real effect</h2>
+<ul>
+<li>Nominal growth splits into a price part and a real part, exactly: <span class="math display">\[
+(1 + g_{\text{nominal}}) = (1 + \pi)(1 + g_{\text{real}}).
+\]</span></li>
+</ul>
+<div id="3ef322db" class="cell" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>d.select(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"year"</span>,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    ((<span class="dv">1</span> <span class="op">+</span> pl.col(<span class="st">"price_gr"</span>) <span class="op">/</span> <span class="dv">100</span>) <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> pl.col(<span class="st">"real_gr"</span>) <span class="op">/</span> <span class="dv">100</span>) <span class="op">-</span> <span class="dv">1</span> <span class="op">-</span> pl.col(<span class="st">"nominal_gr"</span>) <span class="op">/</span> <span class="dv">100</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">abs</span>().alias(<span class="st">"check"</span>),</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>).<span class="bu">max</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="17">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (1, 2)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">check</th>
+</tr>
+<tr class="even">
+<td>i32</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2025</td>
+<td>6.6613e-16</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<ul>
+<li>In logs the split is additive: <span class="math inline">\(\ln(1+g_{\text{nominal}}) = \ln(1+\pi) + \ln(1+g_{\text{real}})\)</span>.</li>
+</ul>
+<div id="7fc48ddc" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>dd <span class="op">=</span> d.drop_nulls(<span class="st">"nominal_gr"</span>).with_columns(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    price<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> pl.col(<span class="st">"price_gr"</span>) <span class="op">/</span> <span class="dv">100</span>).log(),</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    real_part<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> pl.col(<span class="st">"real_gr"</span>) <span class="op">/</span> <span class="dv">100</span>).log(),</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>ax.bar(dd[<span class="st">"year"</span>], dd[<span class="st">"price"</span>], label<span class="op">=</span><span class="st">"prices (CPI)"</span>, color<span class="op">=</span><span class="st">"tab:red"</span>)</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>pos <span class="op">=</span> np.where(dd[<span class="st">"real_part"</span>] <span class="op">&gt;=</span> <span class="dv">0</span>, dd[<span class="st">"price"</span>], <span class="dv">0</span>)</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>ax.bar(dd[<span class="st">"year"</span>], dd[<span class="st">"real_part"</span>], bottom<span class="op">=</span>pos, label<span class="op">=</span><span class="st">"real"</span>, color<span class="op">=</span><span class="st">"tab:blue"</span>)</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>ax.plot(dd[<span class="st">"year"</span>], <span class="dv">100</span> <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> dd[<span class="st">"nominal_gr"</span>] <span class="op">/</span> <span class="dv">100</span>).log(), <span class="st">"o"</span>, color<span class="op">=</span><span class="st">"black"</span>, label<span class="op">=</span><span class="st">"nominal"</span>)</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"black"</span>, linewidth<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Log growth × 100"</span>)</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Card spending: price and real growth"</span>)</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="10_price_indices_files/figure-html/cell-19-output-1.png" width="660" height="358" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Negative real growth is drawn below zero; the dot is the sum of the two bars.</li>
+<li>The CPI measures consumer prices in general. Card spending is not a CPI basket: the real series is spending in “2025 consumer prices”, not a quantity of goods.</li>
+</ul>
+</section>
+</section>
+<section id="summary" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Summary</h1>
+<ul>
+<li>Rebase before you compare indices; rebasing never changes growth rates.</li>
+<li>Say which inflation measure you report: monthly, 12-month, Dec/Dec, annual average.</li>
+<li>Weights turn group indices into the general index; contributions show what drives inflation and add up to it.</li>
+<li>Deflate flows with the average index of the period; nominal growth = price growth × real growth.</li>
+<li>Keep incomplete years out of annual comparisons, or mark them.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

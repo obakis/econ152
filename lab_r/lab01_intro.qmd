@@ -1,0 +1,141 @@
+---
+title: "Lab 1 (R): Introduction and the R environment"
+format:
+  html:
+    embed-resources: true
+execute:
+  warning: false
+---
+
+Put this file into your `econ152` folder and `tur_gdp-un-inf.xlsx` into its `data` subfolder
+(download both from the course page). Install the course packages once with
+`Rscript install_packages.R` (week 1 notes). Write your code in the empty chunks; run a chunk with
+Ctrl+Enter (line by line) or the chunk's Run button.
+
+## Setup
+
+Run this chunk first.
+
+```{r}
+#| label: setup
+library(dplyr)
+library(ggplot2)
+library(readxl)
+```
+
+# Part 1: Check your environment
+
+**1.1** Print the R version (`R.version.string`), the folder of the R installation (`R.home()`), the
+working directory (`getwd()`) and the dplyr version (`packageVersion("dplyr")`). On your own
+computer, is the working directory your `econ152` folder?
+
+```{r}
+
+```
+
+# Part 2: R essentials
+
+The vectors below contain the CPI (1994 = 100) of Türkiye for 2010–2017, taken from
+`tur_gdp-un-inf.xlsx`.
+
+```r
+years <- c(2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017)
+cpi <- c(15535.60, 16541.04, 18011.80, 19361.44, 21075.82, 22692.51, 24456.88, 27182.43)
+```
+
+**2.1** Create the two vectors. Print the first year, the last year and the CPI of 2013 (use
+indexing, not typing the number; hint: `cpi[years == 2013]`).
+
+```{r}
+
+```
+
+**2.2** With a `for` loop, compute the annual inflation rate (in %) for 2011–2017 and store it in a
+vector `infl`. Round to 2 decimals.
+
+```{r}
+
+```
+
+**2.3** Compute the same vector without a loop, with vector arithmetic (`cpi[-1]`,
+`cpi[-length(cpi)]`). Check with `identical()` that the result equals `infl`.
+
+```{r}
+
+```
+
+**2.4** Write a function `growth(x)` that returns the percentage changes between consecutive
+elements of any numeric vector `x`. Check that `round(growth(cpi), 2)` gives the same result as 2.2.
+
+```{r}
+
+```
+
+**2.5** Give the elements of `infl` the years as names (`names(infl) <- years[-1]`). Print the
+inflation of 2016 with `sprintf()`, in the form `Inflation in 2016: 7.8%`.
+
+```{r}
+
+```
+
+# Part 3: A first look at the data
+
+**3.1** Read `data/tur_gdp-un-inf.xlsx` into a data frame `df` with `read_excel()`. How many rows
+and columns does it have? Print the column names and their types (`glimpse(df)`).
+
+```{r}
+
+```
+
+**3.2** Which years does the data cover? Use `min(df$year)` and `max(df$year)`.
+
+```{r}
+
+```
+
+**3.3** Show the three years with the highest inflation (`inf`) and the three years with the lowest
+real GDP growth (`gdp_gr`).
+
+```{r}
+
+```
+
+**3.4** Compute the mean and the median of unemployment (`un`). (Hint: `mean(df$un)`.)
+
+```{r}
+
+```
+
+**3.5** Check your answer to 2.2: select `year` and `inf` for 2011–2017 from `df` (hint:
+`filter(df, year >= 2011)`). Do your numbers agree with `inf`? If not, what could explain the
+difference?
+
+```{r}
+
+```
+
+**3.6** Plot real GDP growth (`gdp_gr`) over time with ggplot2 (`geom_line()` and `geom_point()`).
+Add a horizontal line at zero (`geom_hline(yintercept = 0)`), axis labels and a title (`labs()`).
+
+```{r}
+
+```
+
+# Part 4: Your first report
+
+**4.1** Change the title in the YAML header of this file to your own title and add your name
+(`author: "..."`). Add one sentence that describes the data and the inflation formula
+$\pi_t = 100 \times (P_t / P_{t-1} - 1)$ as text below the title.
+
+**4.2** Render the file to HTML in the terminal (this runs every chunk from the top):
+
+```bash
+quarto render lab01_intro.qmd --to html
+```
+
+Open the HTML file in your browser.
+
+# Final question
+
+Looking at your plots and tables: in which periods did Türkiye have high inflation and negative
+growth at the same time? Write two or three sentences.

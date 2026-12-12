@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Ozan Bakış">
+
+<title>Week 9 (R): Data Collection from National and International Institutions – ECON152</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-6f893ef82d37a47c9571b0fdc519196a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">ECON152</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures_r/01_intro.html">Lectures (R)</a></li><li class="breadcrumb-item"><a href="../lectures_r/09_data_collection.html">Week 9 (R): Data Collection from National and International Institutions</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Lectures (Python)</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/01_intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 1: Introduction to Data Science and Setting Up the Python Environment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/02_io.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 2: Data Input-Output and Basic Data Structures</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/03_transform.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 3: Data Transformation and Manipulation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/04_clean_merge.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 4: Data Cleaning and Merging</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/05_eda_report.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 5: Exploratory Data Analysis and Reporting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/07_viz.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 7: Fundamentals of Data Visualization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/08_viz_advanced.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 8: Advanced Visualization and Exploratory Graphics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/09_data_collection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 9: Data Collection from National and International Institutions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/10_price_indices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 10: Case Study 1 – Price Indices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/11_foreign_trade.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 11: Case Study 2 – Provincial Monthly Foreign Trade</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/12_electricity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 12: Case Study 3 – Electricity Consumption in Türkiye</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Lectures (R)</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/01_intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 1 (R): Introduction to Data Science and Setting Up the R Environment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/02_io.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 2 (R): Data Input-Output and Basic Data Structures</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/03_transform.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 3 (R): Data Transformation and Manipulation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/04_clean_merge.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 4 (R): Data Cleaning and Merging</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/05_eda_report.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 5 (R): Exploratory Data Analysis and Reporting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/07_viz.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 7 (R): Fundamentals of Data Visualization</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/08_viz_advanced.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 8 (R): Advanced Visualization and Exploratory Graphics</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/09_data_collection.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Week 9 (R): Data Collection from National and International Institutions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/10_price_indices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 10 (R): Case Study 1 – Price Indices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/11_foreign_trade.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 11 (R): Case Study 2 – Provincial Monthly Foreign Trade</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/12_electricity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Week 12 (R): Case Study 3 – Electricity Consumption in Türkiye</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#where-the-data-come-from" id="toc-where-the-data-come-from" class="nav-link active" data-scroll-target="#where-the-data-come-from"><span class="header-section-number">1</span> Where the data come from</a>
+  <ul class="collapse">
+  <li><a href="#institutions-and-their-portals" id="toc-institutions-and-their-portals" class="nav-link" data-scroll-target="#institutions-and-their-portals"><span class="header-section-number">1.1</span> Institutions and their portals</a></li>
+  <li><a href="#what-is-in-evds" id="toc-what-is-in-evds" class="nav-link" data-scroll-target="#what-is-in-evds"><span class="header-section-number">1.2</span> What is in EVDS</a></li>
+  </ul></li>
+  <li><a href="#the-evds-api" id="toc-the-evds-api" class="nav-link" data-scroll-target="#the-evds-api"><span class="header-section-number">2</span> The EVDS API</a>
+  <ul class="collapse">
+  <li><a href="#the-api-key" id="toc-the-api-key" class="nav-link" data-scroll-target="#the-api-key"><span class="header-section-number">2.1</span> The API key</a></li>
+  <li><a href="#a-request-is-a-url" id="toc-a-request-is-a-url" class="nav-link" data-scroll-target="#a-request-is-a-url"><span class="header-section-number">2.2</span> A request is a URL</a></li>
+  <li><a href="#a-function-for-data-requests" id="toc-a-function-for-data-requests" class="nav-link" data-scroll-target="#a-function-for-data-requests"><span class="header-section-number">2.3</span> A function for data requests</a></li>
+  <li><a href="#options-of-a-data-request" id="toc-options-of-a-data-request" class="nav-link" data-scroll-target="#options-of-a-data-request"><span class="header-section-number">2.4</span> Options of a data request</a></li>
+  <li><a href="#limits" id="toc-limits" class="nav-link" data-scroll-target="#limits"><span class="header-section-number">2.5</span> Limits</a></li>
+  </ul></li>
+  <li><a href="#download-once-then-work-with-the-file" id="toc-download-once-then-work-with-the-file" class="nav-link" data-scroll-target="#download-once-then-work-with-the-file"><span class="header-section-number">3</span> Download once, then work with the file</a>
+  <ul class="collapse">
+  <li><a href="#save-what-the-api-returns" id="toc-save-what-the-api-returns" class="nav-link" data-scroll-target="#save-what-the-api-returns"><span class="header-section-number">3.1</span> Save what the API returns</a></li>
+  </ul></li>
+  <li><a href="#cleaning-the-api-output" id="toc-cleaning-the-api-output" class="nav-link" data-scroll-target="#cleaning-the-api-output"><span class="header-section-number">4</span> Cleaning the API output</a>
+  <ul class="collapse">
+  <li><a href="#what-we-got" id="toc-what-we-got" class="nav-link" data-scroll-target="#what-we-got"><span class="header-section-number">4.1</span> What we got</a></li>
+  <li><a href="#names-from-the-metadata" id="toc-names-from-the-metadata" class="nav-link" data-scroll-target="#names-from-the-metadata"><span class="header-section-number">4.2</span> Names from the metadata</a></li>
+  <li><a href="#dates" id="toc-dates" class="nav-link" data-scroll-target="#dates"><span class="header-section-number">4.3</span> Dates</a></li>
+  <li><a href="#checks" id="toc-checks" class="nav-link" data-scroll-target="#checks"><span class="header-section-number">4.4</span> Checks</a></li>
+  </ul></li>
+  <li><a href="#from-data-to-information" id="toc-from-data-to-information" class="nav-link" data-scroll-target="#from-data-to-information"><span class="header-section-number">5</span> From data to information</a>
+  <ul class="collapse">
+  <li><a href="#levels-on-a-log-scale" id="toc-levels-on-a-log-scale" class="nav-link" data-scroll-target="#levels-on-a-log-scale"><span class="header-section-number">5.1</span> Levels on a log scale</a></li>
+  <li><a href="#annual-change" id="toc-annual-change" class="nav-link" data-scroll-target="#annual-change"><span class="header-section-number">5.2</span> Annual change</a></li>
+  <li><a href="#a-table-by-year" id="toc-a-table-by-year" class="nav-link" data-scroll-target="#a-table-by-year"><span class="header-section-number">5.3</span> A table by year</a></li>
+  </ul></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">6</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures_r/01_intro.html">Lectures (R)</a></li><li class="breadcrumb-item"><a href="../lectures_r/09_data_collection.html">Week 9 (R): Data Collection from National and International Institutions</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Week 9 (R): Data Collection from National and International Institutions</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Ozan Bakış </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readr)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(httr2)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(jsonlite)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">theme_set</span>(<span class="fu">theme_minimal</span>())</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">pillar.sigfig =</span> <span class="dv">6</span>)   <span class="co"># tables: 6 significant digits (default 3)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>This is the R version of <a href="../lectures/09_data_collection.html">week 9</a>. The concepts and the data are the same; the code is R.</p>
+<section id="where-the-data-come-from" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Where the data come from</h1>
+<section id="institutions-and-their-portals" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="institutions-and-their-portals"><span class="header-section-number">1.1</span> Institutions and their portals</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Institution</th>
+<th>Portal</th>
+<th>Access</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TurkStat (TÜİK)</td>
+<td><a href="https://www.tuik.gov.tr" class="uri">https://www.tuik.gov.tr</a></td>
+<td>tables to download (Excel)</td>
+</tr>
+<tr class="even">
+<td>Central Bank (CBRT), EVDS</td>
+<td><a href="https://evds3.tcmb.gov.tr/anasayfa" class="uri">https://evds3.tcmb.gov.tr/anasayfa</a></td>
+<td>download and API</td>
+</tr>
+<tr class="odd">
+<td>World Bank Open Data</td>
+<td><a href="https://data.worldbank.org" class="uri">https://data.worldbank.org</a></td>
+<td>download and API</td>
+</tr>
+<tr class="even">
+<td>Eurostat</td>
+<td><a href="https://ec.europa.eu/eurostat/web/main/data/database" class="uri">https://ec.europa.eu/eurostat/web/main/data/database</a></td>
+<td>download and API</td>
+</tr>
+<tr class="odd">
+<td>OECD Data Explorer</td>
+<td><a href="https://www.oecd.org/en/data.html" class="uri">https://www.oecd.org/en/data.html</a></td>
+<td>download and API</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Download</strong>: you click, choose the series, get a file. Fine once; hard to repeat exactly.</li>
+<li><strong>API</strong> (application programming interface): you ask for the data with a program. The request is written down in your code, so you (and anyone else) can repeat it and update it next month.</li>
+<li>This week: the CBRT’s EVDS and its API.</li>
+</ul>
+</section>
+<section id="what-is-in-evds" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="what-is-in-evds"><span class="header-section-number">1.2</span> What is in EVDS</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>groups <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"../data/evds_groups.csv"</span>, <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>))</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">nrow</span>(groups), <span class="st">"data groups</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>705 data groups</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>groups <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">"Consumer Price Index"</span>, DATAGROUP_NAME_ENG, <span class="at">fixed =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(DATAGROUP_CODE, DATAGROUP_NAME_ENG, FREQUENCY_STR, START_DATE)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 12 × 4
+   DATAGROUP_CODE  DATAGROUP_NAME_ENG                   FREQUENCY_STR START_DATE
+   &lt;chr&gt;           &lt;chr&gt;                                &lt;chr&gt;         &lt;chr&gt;     
+ 1 bie_imfcpind    IMF - Consumer Price Index (2010=10… AYLIK         01-01-2010
+ 2 bie_tukfiy4     Consumer Price Index (2003=100) (Ar… AYLIK         01-01-2003
+ 3 bie_itouge2023  Istanbul Consumer Price Index        AYLIK         01-01-2024
+ 4 bie_tuksehir2   Consumer Price Index and Indices By… AYLIK         01-01-2003
+ 5 bie_fgtukfiy3   Consumer Price Index (1994=100) (Ar… AYLIK         01-01-1994
+ 6 bie_fgtukfiy2   Consumer Price Index (1987=100) (Ar… AYLIK         01-01-1987
+ 7 bie_tuksehir    Consumer Price Index By Region and … AYLIK         01-01-1995
+ 8 bie_tukfiy1     Consumer Price Index (1978_1979=100… AYLIK         01-01-1982
+ 9 bie_tukfiy2025  Consumer Price Index (2025=100)      AYLIK         01-01-2005
+10 bie_tukfiy2003  Consumer Price Index (General) (200… AYLIK         01-01-2003
+11 bie_tukfiyarnd  Consumer Price Index - Seasonal Adj… AYLIK         01-01-2005
+12 bie_tukfiyagrlk Consumer Price Index - Weights by M… YILLIK        01-01-2016</code></pre>
+</div>
+</div>
+<ul>
+<li>EVDS is organized as <strong>main category → data group → series</strong>. Every series has a code, such as <code>TP.TUKFIY2025.GENEL</code> (CPI, general index).</li>
+<li>The table above comes from the EVDS catalog, downloaded with the API (<code>data/_fetch/evds_catalog.py</code>, a Python script).</li>
+<li>Many groups are marked “(Archive)”: an old base year or a discontinued series. Use the current one unless you need the old one.</li>
+</ul>
+</section>
+</section>
+<section id="the-evds-api" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> The EVDS API</h1>
+<section id="the-api-key" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="the-api-key"><span class="header-section-number">2.1</span> The API key</h2>
+<ul>
+<li>EVDS requires an account. The key is under <em>My Profile → Copy API Key</em>.</li>
+<li>The key identifies <strong>you</strong>. It never goes into a script, a report or a GitHub repository.</li>
+<li>Keep it in an environment variable, set for the current terminal only, and start R (or Positron) from that terminal:</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="va">$env</span><span class="op">:</span><span class="va">EVDS_KEY</span> <span class="op">=</span> <span class="st">"your key"</span>     <span class="co"># PowerShell (Windows)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">EVDS_KEY</span><span class="op">=</span><span class="st">"your key"</span>     <span class="co"># macOS, Linux</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>Alternative: a line <code>EVDS_KEY=your key</code> in the file <code>.Renviron</code> in your home folder (not in the course folder); R reads it at every start.</li>
+<li>In R, read it from the environment. <code>Sys.getenv()</code> returns an empty string <code>""</code> when the variable is not set:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>key <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"EVDS_KEY"</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>key <span class="sc">!=</span> <span class="st">""</span>      <span class="co"># TRUE if the key is set; never print the key itself</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="a-request-is-a-url" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="a-request-is-a-url"><span class="header-section-number">2.2</span> A request is a URL</h2>
+<ul>
+<li>The API answers a web address with parameters. The key is sent in the request <strong>header</strong>, not in the address. In R the httr2 package sends the request and jsonlite reads the answer:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>url <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"https://evds3.tcmb.gov.tr/igmevdsms-dis/"</span>,</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>              <span class="st">"series=TP.DK.USD.A.YTL-TP.DK.EUR.A.YTL&amp;startDate=01-01-2024&amp;endDate=31-12-2024&amp;type=json"</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>resp <span class="ot">&lt;-</span> <span class="fu">request</span>(url) <span class="sc">|&gt;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">req_headers</span>(<span class="at">key =</span> key, <span class="at">.redact =</span> <span class="st">"key"</span>) <span class="sc">|&gt;</span>   <span class="co"># .redact: the key is never printed</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">req_perform</span>()</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">resp_status</span>(resp)                               <span class="co"># 200 = OK</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">fromJSON</span>(<span class="fu">resp_body_string</span>(resp))<span class="sc">$</span>items  <span class="co"># data frame, one row per date</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>Several series are joined with <code>-</code>; dates are written <code>dd-mm-yyyy</code>; <code>type=json</code> asks for JSON.</li>
+<li>The answer is JSON: a list of records, one per date, each with the date and one entry per series. <code>fromJSON()</code> turns the list into a data frame; the values arrive as text.</li>
+</ul>
+</section>
+<section id="a-function-for-data-requests" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="a-function-for-data-requests"><span class="header-section-number">2.3</span> A function for data requests</h2>
+<ul>
+<li>Python has a package (<code>evds</code>) that writes the URL for you. In R we write a short function that builds the same address:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>evds_get <span class="ot">&lt;-</span> <span class="cf">function</span>(series, start, end, <span class="at">frequency =</span> <span class="st">""</span>, <span class="at">aggregation =</span> <span class="st">""</span>) {</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># series: vector of codes; start, end: "dd-mm-yyyy"; aggregation: one type for all series</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  agg <span class="ot">&lt;-</span> <span class="cf">if</span> (aggregation <span class="sc">==</span> <span class="st">""</span>) <span class="st">""</span> <span class="cf">else</span> <span class="fu">paste</span>(<span class="fu">rep</span>(aggregation, <span class="fu">length</span>(series)), <span class="at">collapse =</span> <span class="st">"-"</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  params <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"series="</span>, <span class="fu">paste</span>(series, <span class="at">collapse =</span> <span class="st">"-"</span>),</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"&amp;startDate="</span>, start, <span class="st">"&amp;endDate="</span>, end, <span class="st">"&amp;type=json"</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"&amp;formulas=&amp;frequency="</span>, frequency, <span class="st">"&amp;aggregationTypes="</span>, agg)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  resp <span class="ot">&lt;-</span> <span class="fu">request</span>(<span class="fu">paste0</span>(<span class="st">"https://evds3.tcmb.gov.tr/igmevdsms-dis/"</span>, params)) <span class="sc">|&gt;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">req_headers</span>(<span class="at">key =</span> <span class="fu">Sys.getenv</span>(<span class="st">"EVDS_KEY"</span>), <span class="at">.redact =</span> <span class="st">"key"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">req_perform</span>()</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fromJSON</span>(<span class="fu">resp_body_string</span>(resp))<span class="sc">$</span>items</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>fx <span class="ot">&lt;-</span> <span class="fu">evds_get</span>(<span class="fu">c</span>(<span class="st">"TP.DK.USD.A.YTL"</span>, <span class="st">"TP.DK.EUR.A.YTL"</span>), <span class="at">start =</span> <span class="st">"01-01-2000"</span>,</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>               <span class="at">end =</span> <span class="st">"01-12-2026"</span>, <span class="at">frequency =</span> <span class="dv">5</span>, <span class="at">aggregation =</span> <span class="st">"avg"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>The result is a data frame with the date, one text column per series and <code>UNIXTIME</code>.</li>
+</ul>
+</section>
+<section id="options-of-a-data-request" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="options-of-a-data-request"><span class="header-section-number">2.4</span> Options of a data request</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 39%">
+<col style="width: 32%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Meaning</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>frequency</code></td>
+<td>frequency of the result</td>
+<td>1 daily, 2 workday, 3 weekly, 4 twice a month, 5 monthly, 6 quarterly, 7 semiannual, 8 annual</td>
+</tr>
+<tr class="even">
+<td><code>aggregationTypes</code></td>
+<td>how to aggregate to a lower frequency</td>
+<td><code>avg</code>, <code>min</code>, <code>max</code>, <code>first</code>, <code>last</code>, <code>sum</code></td>
+</tr>
+<tr class="odd">
+<td><code>formulas</code></td>
+<td>transformation computed by EVDS</td>
+<td>1 % change, 2 difference, 3 annual % change, 4 annual difference, …</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Each series has a <strong>default</strong> aggregation. For the exchange rate it is the average; for electricity consumption (MWh per day) it is also the average, so a monthly value would be the average <strong>day</strong>. For a monthly total you must ask for <code>sum</code>.</li>
+<li>Prefer to download levels and compute changes yourself: you then know exactly what was computed.</li>
+</ul>
+</section>
+<section id="limits" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="limits"><span class="header-section-number">2.5</span> Limits</h2>
+<ul>
+<li>One request returns <strong>at most 1000 observations</strong> per series. Daily data since 2016 are about 4000 days: ask for a lower frequency, or split the period into several requests.</li>
+<li>Be polite: a short pause (<code>Sys.sleep(0.3)</code>) between requests.</li>
+</ul>
+</section>
+</section>
+<section id="download-once-then-work-with-the-file" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Download once, then work with the file</h1>
+<section id="save-what-the-api-returns" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="save-what-the-api-returns"><span class="header-section-number">3.1</span> Save what the API returns</h2>
+<ul>
+<li>The course data were downloaded once with <code>data/_fetch/evds_download.py</code> (Python) and saved <strong>as delivered</strong>: every column as text.</li>
+<li>Your script should not call the API every time it runs: the data change (revisions, new months), the key may not be available, the server may be down.</li>
+<li>Pattern: download if the file does not exist (and the key is set), otherwise read the file.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>path <span class="ot">&lt;-</span> <span class="st">"data/evds_fx_monthly.csv"</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(path) <span class="sc">&amp;&amp;</span> <span class="fu">Sys.getenv</span>(<span class="st">"EVDS_KEY"</span>) <span class="sc">!=</span> <span class="st">""</span>) {</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  rows <span class="ot">&lt;-</span> <span class="fu">evds_get</span>(<span class="fu">c</span>(<span class="st">"TP.DK.USD.A.YTL"</span>, <span class="st">"TP.DK.EUR.A.YTL"</span>), <span class="at">start =</span> <span class="st">"01-01-2000"</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>                   <span class="at">end =</span> <span class="st">"01-12-2026"</span>, <span class="at">frequency =</span> <span class="dv">5</span>, <span class="at">aggregation =</span> <span class="st">"avg"</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write_csv</span>(<span class="fu">flatten</span>(rows), path, <span class="at">na =</span> <span class="st">""</span>)   <span class="co"># flatten(): UNIXTIME arrives as a nested column</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>fx_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(path, <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li><code>col_types = cols(.default = "c")</code> reads every column as text (<code>c</code> = character): nothing is converted behind your back.</li>
+<li>Write down the download date: EVDS series are revised.</li>
+</ul>
+</section>
+</section>
+<section id="cleaning-the-api-output" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Cleaning the API output</h1>
+<section id="what-we-got" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="what-we-got"><span class="header-section-number">4.1</span> What we got</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fx_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"../data/evds_fx_monthly.csv"</span>, <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>))</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(fx_raw)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 324   4</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(fx_raw, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 4
+  Tarih  TP_DK_USD_A_YTL TP_DK_EUR_A_YTL UNIXTIME                    
+  &lt;chr&gt;  &lt;chr&gt;           &lt;chr&gt;           &lt;chr&gt;                       
+1 2000-1 0.54387815      0.55165650      {'$numberLong': '946681200'}
+2 2000-2 0.56239614      0.55344000      {'$numberLong': '949359600'}
+3 2000-3 0.57937519      0.55888710      {'$numberLong': '951865200'}</code></pre>
+</div>
+</div>
+<ul>
+<li><code>Tarih</code>: the date as text, <code>year-month</code> without a leading zero (<code>2000-1</code>).</li>
+<li>Series codes as column names, with <code>_</code> instead of <code>.</code>.</li>
+<li><code>UNIXTIME</code>: the date once more, as seconds since 1970. We do not need it.</li>
+</ul>
+</section>
+<section id="names-from-the-metadata" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="names-from-the-metadata"><span class="header-section-number">4.2</span> Names from the metadata</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>meta <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"../data/evds_meta.csv"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>meta <span class="sc">|&gt;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(FILE <span class="sc">==</span> <span class="st">"evds_fx_monthly.csv"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(SERIE_CODE, SERIE_NAME_ENG, FREQUENCY_STR, DEFAULT_AGG_METHOD_STR)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 4
+  SERIE_CODE      SERIE_NAME_ENG            FREQUENCY_STR DEFAULT_AGG_METHOD_STR
+  &lt;chr&gt;           &lt;chr&gt;                     &lt;chr&gt;         &lt;chr&gt;                 
+1 TP.DK.USD.A.YTL (USD)  US  Dollar  (Buyi… GÜNLÜK        ORTALAMA              
+2 TP.DK.EUR.A.YTL (EUR)  Euro  (Buying)     GÜNLÜK        ORTALAMA              </code></pre>
+</div>
+</div>
+<ul>
+<li>The series are published daily (<code>GÜNLÜK</code>); the file has monthly averages because we asked EVDS for <code>frequency=5</code>, <code>avg</code>.</li>
+</ul>
+</section>
+<section id="dates" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="dates"><span class="header-section-number">4.3</span> Dates</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">as.Date</span>(<span class="fu">head</span>(fx_raw<span class="sc">$</span>Tarih, <span class="dv">3</span>), <span class="at">format =</span> <span class="st">"%Y-%m"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] NA NA NA</code></pre>
+</div>
+</div>
+<ul>
+<li><code>%Y-%m</code> does not read <code>2000-1</code>: a date needs a day. R gives no error, only <code>NA</code> (missing): check the result of every conversion. Add the day and use <code>%Y-%m-%d</code>:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>fx <span class="ot">&lt;-</span> fx_raw <span class="sc">|&gt;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>UNIXTIME) <span class="sc">|&gt;</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">date =</span> Tarih, <span class="at">usd =</span> TP_DK_USD_A_YTL, <span class="at">eur =</span> TP_DK_EUR_A_YTL) <span class="sc">|&gt;</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">date =</span> <span class="fu">as.Date</span>(<span class="fu">paste0</span>(date, <span class="st">"-1"</span>), <span class="at">format =</span> <span class="st">"%Y-%m-%d"</span>),</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">across</span>(<span class="fu">c</span>(usd, eur), as.numeric)</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(fx, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 3
+  date            usd      eur
+  &lt;date&gt;        &lt;dbl&gt;    &lt;dbl&gt;
+1 2000-01-01 0.543878 0.551656
+2 2000-02-01 0.562396 0.55344 
+3 2000-03-01 0.579375 0.558887</code></pre>
+</div>
+</div>
+<ul>
+<li>Weekly and daily EVDS files write dates as <code>dd-mm-yyyy</code>: <code>as.Date(x, format = "%d-%m-%Y")</code>.</li>
+</ul>
+</section>
+<section id="checks" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="checks"><span class="header-section-number">4.4</span> Checks</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(fx))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>date  usd  eur 
+   0    0    0 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>gaps <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(<span class="fu">as.numeric</span>(<span class="fu">diff</span>(fx<span class="sc">$</span>date))))</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>gaps</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 28 29 30 31</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">range</span>(fx<span class="sc">$</span>date)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "2000-01-01" "2026-12-01"</code></pre>
+</div>
+</div>
+<ul>
+<li>No missing values; consecutive dates are 28–31 days apart: every month is there once.</li>
+<li>The last month may be incomplete: its average covers only the days published so far.</li>
+</ul>
+</section>
+</section>
+<section id="from-data-to-information" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> From data to information</h1>
+<section id="levels-on-a-log-scale" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="levels-on-a-log-scale"><span class="header-section-number">5.1</span> Levels on a log scale</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(fx, <span class="fu">aes</span>(<span class="at">x =</span> date)) <span class="sc">+</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> usd, <span class="at">colour =</span> <span class="st">"US dollar"</span>)) <span class="sc">+</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> eur, <span class="at">colour =</span> <span class="st">"Euro"</span>)) <span class="sc">+</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_log10</span>() <span class="sc">+</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"TRY per unit (log scale)"</span>, <span class="at">colour =</span> <span class="cn">NULL</span>,</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">caption =</span> <span class="st">"Source: CBRT EVDS, buying rates, monthly averages."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="09_data_collection_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="annual-change" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="annual-change"><span class="header-section-number">5.2</span> Annual change</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>fx <span class="ot">&lt;-</span> fx <span class="sc">|&gt;</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(date) <span class="sc">|&gt;</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">usd_yoy =</span> <span class="dv">100</span> <span class="sc">*</span> (usd <span class="sc">/</span> <span class="fu">lag</span>(usd, <span class="dv">12</span>) <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">filter</span>(fx, <span class="sc">!</span><span class="fu">is.na</span>(usd_yoy)), <span class="fu">aes</span>(date, usd_yoy)) <span class="sc">+</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>) <span class="sc">+</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Change over 12 months (%)"</span>, <span class="at">title =</span> <span class="st">"TRY per US dollar"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="09_data_collection_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><code>lag(usd, 12)</code> is the value 12 rows earlier: after <code>arrange(date)</code> and with every month present, the same month a year before. The first 12 months have no value (<code>NA</code>) and are left out of the plot.</li>
+</ul>
+</section>
+<section id="a-table-by-year" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="a-table-by-year"><span class="header-section-number">5.3</span> A table by year</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>fx_y <span class="ot">&lt;-</span> fx <span class="sc">|&gt;</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(<span class="at">year =</span> <span class="fu">as.integer</span>(<span class="fu">format</span>(date, <span class="st">"%Y"</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">usd_mean =</span> <span class="fu">round</span>(<span class="fu">mean</span>(usd), <span class="dv">2</span>), <span class="at">months =</span> <span class="fu">n</span>())</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span>(fx_y, <span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 3
+   year usd_mean months
+  &lt;int&gt;    &lt;dbl&gt;  &lt;int&gt;
+1  2021     8.83     12
+2  2022    16.54     12
+3  2023    23.69     12
+4  2024    32.78     12
+5  2025    39.43     12
+6  2026    46.7      12</code></pre>
+</div>
+</div>
+<ul>
+<li>Keep the number of months: an annual mean over fewer than 12 months is not comparable with the others. And check the last month: December 2026 is counted, but it covers only the days published when the file was downloaded.</li>
+</ul>
+</section>
+</section>
+<section id="summary" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Summary</h1>
+<ul>
+<li>An API request is a URL with parameters; the key goes in the header and stays in an environment variable.</li>
+<li>Read the catalog (main category → data group → series) and the metadata (unit, frequency, default aggregation) before you download.</li>
+<li>Download once, save as delivered, record the date; clean in your script.</li>
+<li>EVDS output: dates as text, codes as column names, numbers as text. Parse, rename, convert, check.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

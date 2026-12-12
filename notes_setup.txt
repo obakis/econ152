@@ -1,0 +1,349 @@
+=====================================================================
+ PYTHON SETUP: uv + Positron + Quarto + TinyTeX
+ For Windows and macOS, from scratch
+=====================================================================
+
+WHAT WE INSTALL
+  1. uv        Python and package manager (uv also installs Python)
+  2. Positron  Editor
+  3. Quarto    Tool that turns .qmd files into HTML/PDF
+  4. TinyTeX   A small LaTeX distribution for PDF output
+
+GENERAL RULES
+  - No administrator (admin) rights or password needed.
+  - Copy and paste the commands one at a time, and read the output.
+  - After each installation CLOSE AND REOPEN the terminal. PATH
+    changes take effect only in a newly opened terminal.
+  - If you already installed Anaconda or another Python, do not
+    remove it; it does not affect this setup.
+  - Do NOT put your course folder inside OneDrive, Desktop or
+    Documents. The folder path must contain no spaces and no Turkish
+    characters:
+      Windows : <work_path>\<course-code>  example: C:\work\econ152
+                (work_path is set in step W1)
+      macOS   : ~/work/<course-code>       example: ~/work/econ152
+
+
+=====================================================================
+ WINDOWS: QUICK SETUP (OPTIONAL)
+=====================================================================
+A script does steps W1-W6 in one go (setup_python.ps1). Positron (W7)
+is installed by hand in both cases.
+1. Download setup_python.ps1 from the course page.
+2. Open PowerShell (NOT as administrator), go to the folder that
+   contains the file (for example: cd $HOME\Downloads) and run:
+
+    powershell -ExecutionPolicy Bypass -File .\setup_python.ps1
+
+3. When the script finishes, CLOSE AND REOPEN PowerShell and run the
+   commands in the "FINAL CHECK" section.
+4. Install Positron by hand as in W7 (the script opens the download
+   page).
+
+If the script fails, follow the steps below by hand.
+
+
+=====================================================================
+ WINDOWS: STEP BY STEP
+=====================================================================
+
+W0. Open PowerShell
+-------------------
+Type "PowerShell" in the Start menu and open "Windows PowerShell".
+Do NOT choose "Run as administrator".
+
+
+W1. Choose install_path and work_path
+-------------------------------------
+install_path : folder where tools such as uv and Quarto are installed
+work_path    : folder that holds your course folders
+
+C:\tools and C:\work are tried first. If they cannot be written,
+$env:ProgramData\tools and $env:USERPROFILE\work are used.
+Paste the whole block below at once:
+
+    $install_path = "C:\tools"
+    $work_path    = "C:\work"
+    try {
+        New-Item -ItemType Directory -Force $install_path, $work_path -ErrorAction Stop | Out-Null
+        $t = Join-Path $install_path "write_test.txt"
+        Set-Content $t "ok" -ErrorAction Stop
+        Remove-Item $t
+    } catch {
+        $install_path = "$env:ProgramData\tools"
+        $work_path    = "$env:USERPROFILE\work"
+        New-Item -ItemType Directory -Force $install_path, $work_path | Out-Null
+    }
+    [Environment]::SetEnvironmentVariable("INSTALL_PATH", $install_path, "User")
+    [Environment]::SetEnvironmentVariable("WORK_PATH", $work_path, "User")
+    "install_path = $install_path"
+    "work_path    = $work_path"
+
+The last two lines print the chosen paths. Both values are saved as
+user environment variables (INSTALL_PATH, WORK_PATH) and are used in
+the next steps as $env:INSTALL_PATH and $env:WORK_PATH.
+
+If you want to set the paths yourself (for example, if the paths
+contain spaces or Turkish characters), run these lines with your own
+paths instead of the block above:
+
+    $install_path = "D:\tools"
+    $work_path    = "D:\work"
+    New-Item -ItemType Directory -Force $install_path, $work_path | Out-Null
+    [Environment]::SetEnvironmentVariable("INSTALL_PATH", $install_path, "User")
+    [Environment]::SetEnvironmentVariable("WORK_PATH", $work_path, "User")
+
+CLOSE AND REOPEN PowerShell, then check:
+
+    $env:INSTALL_PATH
+    $env:WORK_PATH
+
+
+W2. uv
+------
+Install (into install_path\uv; uv adds itself to the user PATH):
+
+    powershell -ExecutionPolicy ByPass -c {$env:UV_INSTALL_DIR = "$env:INSTALL_PATH\uv"; irm https://astral.sh/uv/install.ps1 | iex}
+
+CLOSE AND REOPEN PowerShell, then check:
+
+    uv --version
+    where.exe uv
+
+Expected: a version number and <install_path>\uv\uv.exe
+
+
+W3. Python (with uv)
+--------------------
+    uv python install 3.14
+    uv run --no-project --python 3.14 python --version
+
+Expected: Python 3.14.x
+
+NOTE: Ignore the warning "... .local\bin is not on your PATH".
+Do NOT run "uv python update-shell"; we always use Python through
+"uv run" or through the .venv in the course folder.
+
+
+W4. Quarto
+----------
+1. Download the Windows ZIP file from https://quarto.org/docs/download/
+   (ZIP, not MSI). Keep only one quarto ZIP file in your Downloads
+   folder.
+2. In PowerShell:
+
+    Expand-Archive -Path "$HOME\Downloads\quarto-*-win.zip" -DestinationPath "$env:INSTALL_PATH\quarto"
+
+3. Check where quarto.exe is:
+
+    Test-Path "$env:INSTALL_PATH\quarto\bin\quarto.exe"
+
+   Expected: True
+   If False: an intermediate folder was created inside
+   <install_path>\quarto (for example <install_path>\quarto\quarto-1.x.y\).
+   Move the CONTENTS of that folder up into <install_path>\quarto.
+
+4. The ZIP installation is not added to PATH; this is done in W6.
+
+
+W5. TinyTeX
+-----------
+First (once) run these two lines:
+
+    $env:TEXLIVE_PREFER_OWN = "1"
+    [Environment]::SetEnvironmentVariable("TEXLIVE_PREFER_OWN", "1", "User")
+
+Then:
+
+    & "$env:INSTALL_PATH\quarto\bin\quarto.exe" install tinytex --update-path
+
+NOTE: Waiting a few minutes at the "Verifying tlgpg support" step is
+normal. If it takes longer than 10 minutes, close the window (Ctrl+C
+may not work); the files are installed. A "pubkey missing" warning
+in later TinyTeX operations is harmless.
+
+Check:
+
+    Test-Path "$env:APPDATA\TinyTeX\bin\windows\xelatex.exe"
+
+Expected: True
+
+
+W6. Add to the user PATH and check
+----------------------------------
+Paste the whole block below at once. It adds the missing paths and
+leaves the existing ones alone:
+
+    $add = @("$env:INSTALL_PATH\uv", "$env:INSTALL_PATH\quarto\bin", "$env:APPDATA\TinyTeX\bin\windows")
+    $list = @([Environment]::GetEnvironmentVariable("Path", "User") -split ";" | Where-Object { $_ -ne "" })
+    $changed = $false
+    foreach ($p in $add) {
+        if (-not (Test-Path $p)) { "Folder missing, skipped: $p"; continue }
+        if ($list -notcontains $p) { $list += $p; $changed = $true; "Added: $p" }
+        else { "Already there: $p" }
+    }
+    if ($changed) { [Environment]::SetEnvironmentVariable("Path", ($list -join ";"), "User") }
+
+CLOSE AND REOPEN PowerShell, then check:
+
+    [Environment]::GetEnvironmentVariable("Path", "User") -split ";"
+
+The list must contain these three paths (if install_path = C:\tools):
+    C:\tools\uv
+    C:\tools\quarto\bin
+    C:\Users\<your-name>\AppData\Roaming\TinyTeX\bin\windows
+
+
+W7. Positron
+------------
+1. Go to https://positron.posit.co/download
+2. Download the Windows version; choose the "User" installation
+   (no administrator rights needed).
+3. Install it, open Positron once and close it.
+
+Then go to the "FINAL CHECK" section.
+
+
+=====================================================================
+ macOS
+=====================================================================
+
+M0. Open Terminal
+-----------------
+Applications > Utilities > Terminal
+(or Cmd+Space, type "Terminal")
+
+    mkdir -p ~/work ~/tools/quarto
+
+M1. uv
+------
+Install (into ~/.local/bin; uv adds itself to PATH in your shell
+settings):
+
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+
+CLOSE AND REOPEN Terminal, then check:
+
+    uv --version
+    which uv
+
+Expected: a version number and /Users/<your-name>/.local/bin/uv
+
+
+M2. Python (with uv)
+--------------------
+    uv python install 3.14
+    uv run --no-project --python 3.14 python --version
+
+Expected: Python 3.14.x
+
+NOTE: Do NOT run "uv python update-shell".
+
+
+M3. Quarto
+----------
+    url=$(curl -fsSL https://api.github.com/repos/quarto-dev/quarto-cli/releases/latest | grep -o '"browser_download_url": *"[^"]*macos.tar.gz"' | sed 's/.*"\(https[^"]*\)"/\1/')
+    curl -fL -o /tmp/quarto.tar.gz "$url"
+    tar -xzf /tmp/quarto.tar.gz -C ~/tools/quarto
+    ls ~/tools/quarto/bin/quarto
+
+Expected: ~/tools/quarto/bin/quarto is printed. If it says "No such
+file", an intermediate folder was created inside ~/tools/quarto; move
+its contents up into ~/tools/quarto.
+
+Add to PATH:
+
+    echo 'export PATH="$HOME/tools/quarto/bin:$PATH"' >> ~/.zshrc
+
+
+M4. TinyTeX
+-----------
+    ~/tools/quarto/bin/quarto install tinytex
+    ls ~/Library/TinyTeX/bin
+
+The last command prints a single folder name (for example
+universal-darwin). Add this folder to PATH (change the name in the
+command if it differs):
+
+    echo 'export PATH="$HOME/Library/TinyTeX/bin/universal-darwin:$PATH"' >> ~/.zshrc
+
+
+M5. Check PATH
+--------------
+CLOSE AND REOPEN Terminal, then:
+
+    echo $PATH | tr ':' '\n'
+
+The list must contain:
+    /Users/<your-name>/.local/bin
+    /Users/<your-name>/tools/quarto/bin
+    /Users/<your-name>/Library/TinyTeX/bin/universal-darwin
+
+M6. Positron
+------------
+1. Go to https://positron.posit.co/download
+2. Download the macOS version. If asked to choose a processor:
+   Apple menu > About This Mac > "Apple M..." means Apple Silicon,
+   "Intel" means the Intel version.
+3. Open the .dmg file and drag Positron into the Applications folder.
+4. Open Positron once and close it.
+
+
+=====================================================================
+ FINAL CHECK (Windows and macOS)
+=====================================================================
+In a new terminal these commands must run without errors:
+
+    uv --version
+    uv run --no-project --python 3.14 python --version
+    quarto --version
+    quarto check
+
+In the quarto check output:
+  - TinyTeX must appear under "Checking LaTeX".
+  - The warning "Checking Python 3 installation ... Unable to locate"
+    is NORMAL; we use Python through "uv run".
+
+Positron must also open.
+
+
+=====================================================================
+ TROUBLESHOOTING
+=====================================================================
+"command not found" / "is not recognized":
+  1. Did you close and reopen the terminal?
+  2. Check PATH (W6 or M5).
+  3. If it still fails: send a screenshot of the error message and
+     your operating system (Windows / macOS, version) to the
+     instructor.
+
+
+=====================================================================
+ SCHOOL COMPUTERS: USE GOOGLE COLAB
+=====================================================================
+On the school computers the Windows "Device Guard" application
+control policy is on. uv, Quarto and Positron install; but the TinyTeX
+installer and some unsigned files loaded while Python runs can be
+blocked, and which file is blocked cannot be known in advance.
+On school computers use Google Colab.
+
+IN EVERY SESSION
+1. Go to https://colab.research.google.com with your Google account.
+2. Open the lab file (labNN_xxx.ipynb) with File > Upload notebook.
+3. Install the course packages in the first cell:
+    !wget -q https://obakis.github.io/econ152/pyproject.toml
+    !pip install .
+   or, with uv:
+    !pip install uv && uv pip install --system -r pyproject.toml
+4. Read the data. Two ways:
+   - Directly from the course page:
+       pl.read_csv("https://obakis.github.io/econ152/data/<file>")
+   - Or, in the Files panel on the left, create a folder "data", upload
+     the file into it and use (same path as on your computer):
+       pl.read_csv("data/<file>")
+
+NOTE: Notebooks saved to Google Drive are available in later
+sessions. But installed packages, uploaded data files, variables in
+memory and files produced by the notebook (figures, csv) are deleted
+when the session ends or after a long idle time. Repeat steps 3 and 4
+in every session.
