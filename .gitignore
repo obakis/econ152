@@ -31,6 +31,7 @@ references/
 # Management files
 _create.sh
 _update.sh
+_yayin.sh
 _prompt_econ152.txt
 CLAUDE.md
 .claude/
