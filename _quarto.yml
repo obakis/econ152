@@ -17,6 +17,8 @@ project:
     - /test/
     - /templates/
     - /syllabus.pdf
+    - /syllabus_tr.pdf
+    - /syllabus_fr.pdf
     - /notes_setup.txt
     - /notes_workflow.txt
     - /notes_editor.txt
@@ -33,6 +35,10 @@ website:
     left:
       - text: "Home"
         href: index.qmd
+    right:
+      - icon: github
+        href: https://github.com/obakis/econ152
+        aria-label: GitHub repository        
   sidebar:
     style: docked
     contents:

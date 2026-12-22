@@ -8,6 +8,8 @@ Galatasaray University, Department of Economics. Instructor: Prof. Ozan Bakış.
 
 Syllabus: [English](syllabus.pdf) · [Türkçe](syllabus_tr.pdf) · [Français](syllabus_fr.pdf)
 
+Source files (data, notebooks, setup files): <https://github.com/obakis/econ152>
+
 ## Getting started
 
 We will do these steps together in the first week.
