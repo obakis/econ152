@@ -6,7 +6,7 @@ number-sections: false
 
 Galatasaray University, Department of Economics. Instructor: Prof. Ozan Bakış.
 
-[Syllabus](syllabus.pdf)
+Syllabus: [English](syllabus.pdf) · [Türkçe](syllabus_tr.pdf) · [Français](syllabus_fr.pdf)
 
 ## Getting started
 
