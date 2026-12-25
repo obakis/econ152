@@ -100,9 +100,7 @@ save(fetch(cpi03["SERIE_CODE"].to_list(), "01-01-2003"), "evds_cpi2003.csv", cpi
 w = group_series("bie_tukfiyagrlk")
 save(fetch(w["SERIE_CODE"].to_list(), "01-01-2016"), "evds_cpi_weights.csv", w)
 
-# EVDS renamed this group (seen 25 Dec 2026). evds_ppi.csv of 12 Dec 2026 has the old names,
-# in the same order: TP.TUFE1YI.T1, .T2, .T15, .T118, .T123. After a new download, lecture 10 and
-# lab 9 (both languages) need the new column names.
+# EVDS renamed this group in 2026 (before: bie_tufe1yi, TP.TUFE1YI.*).
 want = ["TP.YURTICIUFE.BE36",     # general index
         "TP.YURTICIUFE.B",        # mining and quarrying
         "TP.YURTICIUFE.C",        # manufacturing

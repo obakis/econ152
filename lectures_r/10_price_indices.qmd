@@ -115,8 +115,8 @@ max(abs(check$cpi03_2025 - check$cpi))
 #| fig-width: 8
 #| fig-height: 3.8
 ppi <- read_evds_monthly("../data/evds_ppi.csv", c(
-  ppi = "TP_TUFE1YI_T1", mining = "TP_TUFE1YI_T2", manuf = "TP_TUFE1YI_T15",
-  energy = "TP_TUFE1YI_T118", water = "TP_TUFE1YI_T123"))
+  ppi = "TP_YURTICIUFE_BE36", mining = "TP_YURTICIUFE_B", manuf = "TP_YURTICIUFE_C",
+  energy = "TP_YURTICIUFE_D", water = "TP_YURTICIUFE_E"))
 cp <- cpi |>
   select(date, cpi) |>
   inner_join(select(ppi, date, ppi), by = "date") |>

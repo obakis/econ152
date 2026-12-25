@@ -106,8 +106,8 @@ print((check["cpi03_2025"] - check["cpi"]).abs().max())
 
 ```{python}
 ppi = read_evds_monthly("../data/evds_ppi.csv", {
-    "TP_TUFE1YI_T1": "ppi", "TP_TUFE1YI_T2": "mining", "TP_TUFE1YI_T15": "manuf",
-    "TP_TUFE1YI_T118": "energy", "TP_TUFE1YI_T123": "water"})
+    "TP_YURTICIUFE_BE36": "ppi", "TP_YURTICIUFE_B": "mining", "TP_YURTICIUFE_C": "manuf",
+    "TP_YURTICIUFE_D": "energy", "TP_YURTICIUFE_E": "water"})
 cp = (
     cpi.select("date", "cpi").join(ppi.select("date", "ppi"), on="date", how="inner")
     .filter(pl.col("date").dt.year() >= 2005)
