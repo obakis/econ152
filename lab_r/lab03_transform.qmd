@@ -73,7 +73,7 @@ wrapped in `as.numeric()`). In which year was the 5-year average lowest?
 
 **3.1** Compute real GDP deflated by the CPI, in 1994 prices (`rgdp_cpi`). Rebase the CPI to
 2010 = 100 (`cpi10`) and compute real GDP in 2010 prices (`rgdp10`). Show that the growth rates of
-`rgdp_cpi` and `rgdp10` are the same.
+`rgdp_cpi` (call it `gr94`) and `rgdp10` (`gr10`) are the same.
 
 ```{r}
 
@@ -110,6 +110,7 @@ mean of the annual growth rates.
 ```
 
 **4.3** Rank all countries by GDP per capita in each year (`group_by(year)`, then `rank(-gdppc)`).
+First drop the rows without GDP per capita (`filter(!is.na(gdppc))`).
 What was Turkey's rank in 2000 and in 2019, and among how many countries (`n()`)?
 
 ```{r}

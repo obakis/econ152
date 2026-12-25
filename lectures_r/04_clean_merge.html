@@ -968,7 +968,7 @@ $ emp      &lt;chr&gt; "39,6", "41", "41,3", "40,9", "41,3", "38,8", "41", "43,1
 </div>
 <ul>
 <li>Same column name, different content: here <code>nuts1</code> is a number (1–12) and the code is in <code>ibbs_1</code>. Rename before joining.</li>
-<li>Some names end with a space in the file (<code>"Batı Marmara "</code>). readxl removes leading and trailing spaces by default (<code>trim_ws = TRUE</code>); with other readers, <code>trimws()</code> does it:</li>
+<li>One name ends with a space in the file (<code>"Batı Marmara "</code>). readxl removes leading and trailing spaces by default (<code>trim_ws = TRUE</code>); with other readers, <code>trimws()</code> does it:</li>
 </ul>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">read_excel</span>(<span class="st">"../data/prov-nuts_match.xlsx"</span>, <span class="at">sheet =</span> <span class="st">"Sheet2"</span>, <span class="at">trim_ws =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>

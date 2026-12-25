@@ -448,7 +448,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="what-is-in-evds" class="level2" data-number="1.2">
 <h2 data-number="1.2" class="anchored" data-anchor-id="what-is-in-evds"><span class="header-section-number">1.2</span> What is in EVDS</h2>
-<div id="286bf3b2" class="cell" data-execution_count="2">
+<div id="090d8c29" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>groups <span class="op">=</span> pl.read_csv(<span class="st">"../data/evds_groups.csv"</span>, infer_schema_length<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(groups.height, <span class="st">"data groups"</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>(</span>
@@ -581,7 +581,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li>In Python, read it from the environment:</li>
 </ul>
-<div id="fd93cdfc" class="cell" data-execution_count="3">
+<div id="7023ade9" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>key <span class="op">=</span> os.environ[<span class="st">"EVDS_KEY"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ul>
@@ -593,7 +593,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li>The API answers a web address with parameters. The key is sent in the request <strong>header</strong>, not in the address:</li>
 </ul>
-<div id="949a4a13" class="cell" data-execution_count="4">
+<div id="d4e7e887" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>url <span class="op">=</span> <span class="st">"https://evds3.tcmb.gov.tr/igmevdsms-dis/"</span></span>
@@ -612,7 +612,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li>The package writes the URL for you:</li>
 </ul>
-<div id="1be8fce6" class="cell" data-execution_count="5">
+<div id="107a3704" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> evds <span class="im">import</span> evdsAPI</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>evds <span class="op">=</span> evdsAPI(os.environ[<span class="st">"EVDS_KEY"</span>], lang<span class="op">=</span><span class="st">"ENG"</span>)</span>
@@ -683,13 +683,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Your notebook should not call the API every time it runs: the data change (revisions, new months), the key may not be available, the server may be down.</li>
 <li>Pattern: download if the file does not exist, otherwise read the file.</li>
 </ul>
-<div id="f1d3b7ce" class="cell" data-execution_count="6">
+<div id="74646655" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>path <span class="op">=</span> Path(<span class="st">"data/evds_fx_monthly.csv"</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> path.exists():</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> evds.get_data([<span class="st">"TP.DK.USD.A.YTL"</span>, <span class="st">"TP.DK.EUR.A.YTL"</span>], startdate<span class="op">=</span><span class="st">"01-01-2000"</span>,</span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>                         enddate<span class="op">=</span><span class="st">"01-12-2026"</span>, frequency<span class="op">=</span><span class="dv">5</span>, aggregation_types<span class="op">=</span><span class="st">"avg"</span>, raw<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    pl.DataFrame(rows).write_csv(path)</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>fx_raw <span class="op">=</span> pl.read_csv(path, infer_schema_length<span class="op">=</span><span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># every value as text: UNIXTIME arrives as a nested value, which CSV cannot hold</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> [{k: <span class="va">None</span> <span class="cf">if</span> v <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> <span class="bu">str</span>(v) <span class="cf">for</span> k, v <span class="kw">in</span> r.items()} <span class="cf">for</span> r <span class="kw">in</span> rows]</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    pl.DataFrame(rows).write_csv(path)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>fx_raw <span class="op">=</span> pl.read_csv(path, infer_schema_length<span class="op">=</span><span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ul>
 <li>Write down the download date: EVDS series are revised.</li>
@@ -700,7 +702,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1 data-number="4"><span class="header-section-number">4</span> Cleaning the API output</h1>
 <section id="what-we-got" class="level2" data-number="4.1">
 <h2 data-number="4.1" class="anchored" data-anchor-id="what-we-got"><span class="header-section-number">4.1</span> What we got</h2>
-<div id="73aca86d" class="cell" data-execution_count="7">
+<div id="2bb8c54b" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fx_raw <span class="op">=</span> pl.read_csv(<span class="st">"../data/evds_fx_monthly.csv"</span>, infer_schema_length<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(fx_raw.shape)</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>fx_raw.head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -763,7 +765,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="names-from-the-metadata" class="level2" data-number="4.2">
 <h2 data-number="4.2" class="anchored" data-anchor-id="names-from-the-metadata"><span class="header-section-number">4.2</span> Names from the metadata</h2>
-<div id="a94f76bc" class="cell" data-execution_count="8">
+<div id="e9021b3c" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>meta <span class="op">=</span> pl.read_csv(<span class="st">"../data/evds_meta.csv"</span>)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>(</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    meta.<span class="bu">filter</span>(pl.col(<span class="st">"FILE"</span>) <span class="op">==</span> <span class="st">"evds_fx_monthly.csv"</span>)</span>
@@ -817,7 +819,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="dates" class="level2" data-number="4.3">
 <h2 data-number="4.3" class="anchored" data-anchor-id="dates"><span class="header-section-number">4.3</span> Dates</h2>
-<div id="1040d89b" class="cell" data-execution_count="9">
+<div id="e2748e05" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fx_raw.select(pl.col(<span class="st">"Tarih"</span>).<span class="bu">str</span>.to_date(<span class="st">"%Y-%m"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-error">
 <div class="ansi-escaped-output">
@@ -827,17 +829,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> fx_raw.select(pl.col(<span class="ansi-yellow-fg">"Tarih"</span>).str.to_date(<span class="ansi-yellow-fg">"%Y-%m"</span>))
 
 <span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">~\.venvs\econ152\Lib\site-packages\polars\dataframe\frame.py:10724</span>, in <span class="ansi-cyan-fg">DataFrame.select</span><span class="ansi-blue-fg">(self, *exprs, **named_exprs)</span>
-<span class="ansi-green-fg">  10640</span> <span style="font-style:italic" class="ansi-yellow-fg">"""</span>
-<span class="ansi-green-fg">  10641</span> <span style="font-style:italic" class="ansi-yellow-fg">Select columns from this DataFrame.</span>
-<span class="ansi-green-fg">  10642</span> 
-<span class="ansi-green-fg">   (...)</span><span class="ansi-green-fg">  10717</span> <span style="font-style:italic" class="ansi-yellow-fg">└───────────┘</span>
-<span class="ansi-green-fg">  10718</span> <span style="font-style:italic" class="ansi-yellow-fg">"""</span>
-<span class="ansi-green-fg">  10719</span> <span style="font-weight:bold;color:rgb(0,135,0)">from</span><span style="color:rgb(188,188,188)"> </span><span class="ansi-blue-fg ansi-bold">polars</span><span class="ansi-blue-fg ansi-bold">.</span><span class="ansi-blue-fg ansi-bold">lazyframe</span><span class="ansi-blue-fg ansi-bold">.</span><span class="ansi-blue-fg ansi-bold">opt_flags</span><span style="color:rgb(188,188,188)"> </span><span style="font-weight:bold;color:rgb(0,135,0)">import</span> QueryOptFlags
-<span class="ansi-green-fg">  10721</span> <span style="font-weight:bold;color:rgb(0,135,0)">return</span> (
-<span class="ansi-green-fg">  10722</span>     <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">lazy</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
-<span class="ansi-green-fg">  10723</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">select</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">*</span><span class="ansi-black-fg ansi-yellow-bg">exprs</span><span class="ansi-black-fg ansi-yellow-bg">,</span><span class="ansi-black-fg ansi-yellow-bg"> </span><span class="ansi-black-fg ansi-yellow-bg">*</span><span class="ansi-black-fg ansi-yellow-bg">*</span><span class="ansi-black-fg ansi-yellow-bg">named_exprs</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
-<span class="ansi-green-fg">&gt; </span><span class="ansi-green-fg">10724</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">_collect_eager</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">optimizations</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">QueryOptFlags</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">_eager</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">)</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
-<span class="ansi-green-fg">  10725</span> )
+<span class="ansi-green-fg">  10720</span> 
+<span class="ansi-green-fg">  10721</span>         return (
+<span class="ansi-green-fg">  10722</span>             self.lazy()
+<span class="ansi-green-fg">  10723</span>             .select(*exprs, **named_exprs)
+<span class="ansi-green-fg">&gt; </span><span class="ansi-green-fg">10724</span>             ._collect_eager(optimizations=QueryOptFlags._eager())
+<span class="ansi-green-fg">  10725</span>         )
 
 <span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">~\.venvs\econ152\Lib\site-packages\polars\lazyframe\frame.py:1954</span>, in <span class="ansi-cyan-fg">LazyFrame._collect_eager</span><span class="ansi-blue-fg">(self, optimizations)</span>
 <span class="ansi-green-fg">   1950</span> <span style="font-weight:bold;color:rgb(0,135,0)">def</span><span style="color:rgb(188,188,188)"> </span><span class="ansi-blue-fg">_collect_eager</span>(
@@ -866,9 +863,9 @@ This error occurred in the following expression:
 </div>
 </div>
 <ul>
-<li><code>%Y-%m</code> does not read <code>2000-1</code>: a date needs a day, and the month has no leading zero. Add the day and use <code>%Y-%m-%d</code>:</li>
+<li><code>%Y-%m</code> does not read <code>2000-1</code>: without a day, polars expects a month with two digits (<code>2000-01</code>). Add the day and use <code>%Y-%m-%d</code>, which also reads <code>2000-1-1</code>:</li>
 </ul>
-<div id="949c7ae4" class="cell" data-execution_count="10">
+<div id="86d72ede" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>fx <span class="op">=</span> (</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    fx_raw.drop(<span class="st">"UNIXTIME"</span>)</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    .rename({<span class="st">"Tarih"</span>: <span class="st">"date"</span>, <span class="st">"TP_DK_USD_A_YTL"</span>: <span class="st">"usd"</span>, <span class="st">"TP_DK_EUR_A_YTL"</span>: <span class="st">"eur"</span>})</span>
@@ -927,7 +924,7 @@ This error occurred in the following expression:
 </section>
 <section id="checks" class="level2" data-number="4.4">
 <h2 data-number="4.4" class="anchored" data-anchor-id="checks"><span class="header-section-number">4.4</span> Checks</h2>
-<div id="250a2b43" class="cell" data-execution_count="11">
+<div id="876e1231" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(fx.null_count())</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(fx.select(pl.col(<span class="st">"date"</span>).diff().dt.total_days().unique().sort()))</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(fx[<span class="st">"date"</span>].<span class="bu">min</span>(), fx[<span class="st">"date"</span>].<span class="bu">max</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -965,7 +962,7 @@ shape: (5, 1)
 <h1 data-number="5"><span class="header-section-number">5</span> From data to information</h1>
 <section id="levels-on-a-log-scale" class="level2" data-number="5.1">
 <h2 data-number="5.1" class="anchored" data-anchor-id="levels-on-a-log-scale"><span class="header-section-number">5.1</span> Levels on a log scale</h2>
-<div id="764471ce" class="cell" data-execution_count="12">
+<div id="a0f7b1a1" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">3.5</span>))</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>ax.plot(fx[<span class="st">"date"</span>], fx[<span class="st">"usd"</span>], label<span class="op">=</span><span class="st">"US dollar"</span>)</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>ax.plot(fx[<span class="st">"date"</span>], fx[<span class="st">"eur"</span>], label<span class="op">=</span><span class="st">"Euro"</span>)</span>
@@ -985,7 +982,7 @@ shape: (5, 1)
 </section>
 <section id="annual-change" class="level2" data-number="5.2">
 <h2 data-number="5.2" class="anchored" data-anchor-id="annual-change"><span class="header-section-number">5.2</span> Annual change</h2>
-<div id="a368a2d4" class="cell" data-execution_count="13">
+<div id="dcf61265" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>fx <span class="op">=</span> fx.sort(<span class="st">"date"</span>).with_columns(</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    usd_yoy<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> pl.col(<span class="st">"usd"</span>).pct_change(<span class="dv">12</span>),</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>)</span>
@@ -1006,7 +1003,7 @@ shape: (5, 1)
 </section>
 <section id="a-table-by-year" class="level2" data-number="5.3">
 <h2 data-number="5.3" class="anchored" data-anchor-id="a-table-by-year"><span class="header-section-number">5.3</span> A table by year</h2>
-<div id="350dc5a9" class="cell" data-execution_count="14">
+<div id="060eb64d" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>(</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    fx.group_by(pl.col(<span class="st">"date"</span>).dt.year().alias(<span class="st">"year"</span>))</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    .agg(pl.col(<span class="st">"usd"</span>).mean().<span class="bu">round</span>(<span class="dv">2</span>).alias(<span class="st">"usd_mean"</span>),</span>
