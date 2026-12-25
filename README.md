@@ -4,7 +4,7 @@ Course materials for ECON152 (Galatasaray University, Department of Economics).
 Course site: <https://obakis.github.io/econ152/>
 
 - `lectures/`: lecture notes (Quarto, rendered to the course site)
-- `lab/`: weekly lab notebooks (exercises)
+- `lab/`: optional exercises (notebooks)
 - `lectures_r/`, `lab_r/`: the R version of the lecture notes and labs
 - `data/`: data files used in the lectures and labs
 - `test/`: first-week Jupyter/Quarto test files

@@ -8,8 +8,6 @@ Galatasaray University, Department of Economics. Instructor: Prof. Ozan Bakış.
 
 Syllabus: [English](syllabus.pdf) · [Türkçe](syllabus_tr.pdf) · [Français](syllabus_fr.pdf)
 
-Source files (data, notebooks, setup files): <https://github.com/obakis/econ152>
-
 ## Getting started
 
 We will do these steps together in the first week.
@@ -45,27 +43,47 @@ Files we use after the installation:
 ## Weekly schedule
 
 Every week has a Python and an R version with the same content and data.
-Lecture notes are also in the menu on the left. Put the lab file (Python
-notebook or R Quarto file) into your course folder and the data files into
-its `data` subfolder.
-`provinces.parquet` and `nuts1.parquet` are built from the TurkStat files in
-lab 4 and used from week 5 on.
+Lecture notes are also in the menu on the left. Put the data files into
+the `data` subfolder of your course folder.
+`provinces.parquet` and `nuts1.parquet` are built from the TurkStat files
+of week 4 and used from week 5 on.
 
-| Week | Topic | Lecture | Lab | Data |
-|------|-------|---------|-----|------|
-| 1 | Introduction, the Python environment and reproducible reports | [Python](lectures/01_intro.qmd) · [R](lectures_r/01_intro.qmd) | [Python](lab/lab01_intro.ipynb){download="lab01_intro.ipynb"} · [R](lab_r/lab01_intro.qmd){download="lab01_intro.qmd"} | [tur_gdp-un-inf.xlsx](data/tur_gdp-un-inf.xlsx) |
-| 2 | Data input-output and basic data structures | [Python](lectures/02_io.qmd) · [R](lectures_r/02_io.qmd) | [Python](lab/lab02_io.ipynb){download="lab02_io.ipynb"} · [R](lab_r/lab02_io.qmd){download="lab02_io.qmd"} | [tur_gdp-un-inf.xlsx](data/tur_gdp-un-inf.xlsx), [elektrik_df.csv](data/elektrik_df.csv) |
-| 3 | Data transformation and manipulation | [Python](lectures/03_transform.qmd) · [R](lectures_r/03_transform.qmd) | [Python](lab/lab03_transform.ipynb){download="lab03_transform.ipynb"} · [R](lab_r/lab03_transform.qmd){download="lab03_transform.qmd"} | [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv), [pwt10.parquet](data/pwt10.parquet) |
-| 4 | Data cleaning and merging | [Python](lectures/04_clean_merge.qmd) · [R](lectures_r/04_clean_merge.qmd) | [Python](lab/lab04_clean_merge.ipynb){download="lab04_clean_merge.ipynb"} · [R](lab_r/lab04_clean_merge.qmd){download="lab04_clean_merge.qmd"} | [il_pop.xls](data/il_pop.xls), [il_gdp_pc.xls](data/il_gdp_pc.xls), [il_el_pc.xls](data/il_el_pc.xls), [il_x.xls](data/il_x.xls), [il_m.xls](data/il_m.xls), [il_birth_rate.xls](data/il_birth_rate.xls), [il_mar_rate.xls](data/il_mar_rate.xls), [il_div_rate.xls](data/il_div_rate.xls), [il_mig_rate.xls](data/il_mig_rate.xls), [nuts1_lab_market.xlsx](data/nuts1_lab_market.xlsx), [prov-nuts_match.xlsx](data/prov-nuts_match.xlsx) |
-| 5 | Exploratory data analysis and reporting | [Python](lectures/05_eda_report.qmd) · [R](lectures_r/05_eda_report.qmd) | [Python](lab/lab05_eda_report.ipynb){download="lab05_eda_report.ipynb"} · [R](lab_r/lab05_eda_report.qmd){download="lab05_eda_report.qmd"} | [provinces.parquet](data/provinces.parquet), [nuts1.parquet](data/nuts1.parquet), [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv) |
-| 6 | Midterm exam: research design report and presentation | | Template: [Python](templates/midterm_report.qmd){download="midterm_report.qmd"} · [R](templates/midterm_report_r.qmd){download="midterm_report_r.qmd"} | |
-| 7 | Fundamentals of data visualization | [Python](lectures/07_viz.qmd) · [R](lectures_r/07_viz.qmd) | [Python](lab/lab07_viz.ipynb){download="lab07_viz.ipynb"} · [R](lab_r/lab07_viz.qmd){download="lab07_viz.qmd"} | [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv), [provinces.parquet](data/provinces.parquet), [nuts1.parquet](data/nuts1.parquet), [pwt10.parquet](data/pwt10.parquet) |
-| 8 | Advanced visualization and exploratory graphics | [Python](lectures/08_viz_advanced.qmd) · [R](lectures_r/08_viz_advanced.qmd) | [Python](lab/lab08_viz_advanced.ipynb){download="lab08_viz_advanced.ipynb"} · [R](lab_r/lab08_viz_advanced.qmd){download="lab08_viz_advanced.qmd"} | [provinces.parquet](data/provinces.parquet), [nuts1.parquet](data/nuts1.parquet), [pwt10.parquet](data/pwt10.parquet), [elektrik_df.csv](data/elektrik_df.csv) |
-| 9 | Data collection from national and international institutions | [Python](lectures/09_data_collection.qmd) · [R](lectures_r/09_data_collection.qmd) | [Python](lab/lab09_data_collection.ipynb){download="lab09_data_collection.ipynb"} · [R](lab_r/lab09_data_collection.qmd){download="lab09_data_collection.qmd"} | [evds_groups.csv](data/evds_groups.csv), [evds_meta.csv](data/evds_meta.csv), [evds_ppi.csv](data/evds_ppi.csv), [evds_card.csv](data/evds_card.csv), [evds_fx_monthly.csv](data/evds_fx_monthly.csv) |
-| 10 | Case study 1: Price indices | [Python](lectures/10_price_indices.qmd) · [R](lectures_r/10_price_indices.qmd) | [Python](lab/lab10_price_indices.ipynb){download="lab10_price_indices.ipynb"} · [R](lab_r/lab10_price_indices.qmd){download="lab10_price_indices.qmd"} | [evds_cpi.csv](data/evds_cpi.csv), [evds_cpi2003.csv](data/evds_cpi2003.csv), [evds_cpi_weights.csv](data/evds_cpi_weights.csv), [evds_ppi.csv](data/evds_ppi.csv), [evds_card.csv](data/evds_card.csv), [evds_meta.csv](data/evds_meta.csv) |
-| 11 | Case study 2: Provincial monthly foreign trade | [Python](lectures/11_foreign_trade.qmd) · [R](lectures_r/11_foreign_trade.qmd) | [Python](lab/lab11_foreign_trade.ipynb){download="lab11_foreign_trade.ipynb"} · [R](lab_r/lab11_foreign_trade.qmd){download="lab11_foreign_trade.qmd"} | [il_xm_13jan-16dec.xlsx](data/il_xm_13jan-16dec.xlsx), [il_xm_17jan-21dec.xlsx](data/il_xm_17jan-21dec.xlsx), [il_xm_22jan-26nov.xlsx](data/il_xm_22jan-26nov.xlsx), [prov-nuts_match.xlsx](data/prov-nuts_match.xlsx), [provinces.parquet](data/provinces.parquet), [evds_trade_index.csv](data/evds_trade_index.csv) |
-| 12 | Case study 3: Electricity consumption in Türkiye | [Python](lectures/12_electricity.qmd) · [R](lectures_r/12_electricity.qmd) | [Python](lab/lab12_electricity.ipynb){download="lab12_electricity.ipynb"} · [R](lab_r/lab12_electricity.qmd){download="lab12_electricity.qmd"} | [evds_electricity_weekly.csv](data/evds_electricity_weekly.csv), [evds_ipi.csv](data/evds_ipi.csv), [evds_meta.csv](data/evds_meta.csv) |
-| 13–14 | Project presentations: poster and oral defense, see the [syllabus](syllabus.pdf) (Assessment System: Final Exam, Poster Presentation Guidelines, Final Submission Documents) | | | |
+| Week | Topic | Lecture | Data |
+|------|-------|---------|------|
+| 1 | Introduction, the Python environment and reproducible reports | [Python](lectures/01_intro.qmd) · [R](lectures_r/01_intro.qmd) | [tur_gdp-un-inf.xlsx](data/tur_gdp-un-inf.xlsx) |
+| 2 | Data input-output and basic data structures | [Python](lectures/02_io.qmd) · [R](lectures_r/02_io.qmd) | [tur_gdp-un-inf.xlsx](data/tur_gdp-un-inf.xlsx), [elektrik_df.csv](data/elektrik_df.csv) |
+| 3 | Data transformation and manipulation | [Python](lectures/03_transform.qmd) · [R](lectures_r/03_transform.qmd) | [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv), [pwt10.parquet](data/pwt10.parquet) |
+| 4 | Data cleaning and merging | [Python](lectures/04_clean_merge.qmd) · [R](lectures_r/04_clean_merge.qmd) | [il_pop.xls](data/il_pop.xls), [il_gdp_pc.xls](data/il_gdp_pc.xls), [il_el_pc.xls](data/il_el_pc.xls), [il_x.xls](data/il_x.xls), [il_m.xls](data/il_m.xls), [il_birth_rate.xls](data/il_birth_rate.xls), [il_mar_rate.xls](data/il_mar_rate.xls), [il_div_rate.xls](data/il_div_rate.xls), [il_mig_rate.xls](data/il_mig_rate.xls), [nuts1_lab_market.xlsx](data/nuts1_lab_market.xlsx), [prov-nuts_match.xlsx](data/prov-nuts_match.xlsx) |
+| 5 | Exploratory data analysis and reporting | [Python](lectures/05_eda_report.qmd) · [R](lectures_r/05_eda_report.qmd) | [provinces.parquet](data/provinces.parquet), [nuts1.parquet](data/nuts1.parquet), [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv) |
+| 6 | Midterm exam: research design report and presentation. Template: [Python](templates/midterm_report.qmd){download="midterm_report.qmd"} · [R](templates/midterm_report_r.qmd){download="midterm_report_r.qmd"} | | |
+| 7 | Fundamentals of data visualization | [Python](lectures/07_viz.qmd) · [R](lectures_r/07_viz.qmd) | [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv), [provinces.parquet](data/provinces.parquet), [nuts1.parquet](data/nuts1.parquet), [pwt10.parquet](data/pwt10.parquet) |
+| 8 | Advanced visualization and exploratory graphics | [Python](lectures/08_viz_advanced.qmd) · [R](lectures_r/08_viz_advanced.qmd) | [provinces.parquet](data/provinces.parquet), [nuts1.parquet](data/nuts1.parquet), [pwt10.parquet](data/pwt10.parquet), [elektrik_df.csv](data/elektrik_df.csv) |
+| 9 | Data collection from national and international institutions | [Python](lectures/09_data_collection.qmd) · [R](lectures_r/09_data_collection.qmd) | [evds_groups.csv](data/evds_groups.csv), [evds_meta.csv](data/evds_meta.csv), [evds_ppi.csv](data/evds_ppi.csv), [evds_card.csv](data/evds_card.csv), [evds_fx_monthly.csv](data/evds_fx_monthly.csv) |
+| 10 | Case study 1: Price indices | [Python](lectures/10_price_indices.qmd) · [R](lectures_r/10_price_indices.qmd) | [evds_cpi.csv](data/evds_cpi.csv), [evds_cpi2003.csv](data/evds_cpi2003.csv), [evds_cpi_weights.csv](data/evds_cpi_weights.csv), [evds_ppi.csv](data/evds_ppi.csv), [evds_card.csv](data/evds_card.csv), [evds_meta.csv](data/evds_meta.csv) |
+| 11 | Case study 2: Provincial monthly foreign trade | [Python](lectures/11_foreign_trade.qmd) · [R](lectures_r/11_foreign_trade.qmd) | [il_xm_13jan-16dec.xlsx](data/il_xm_13jan-16dec.xlsx), [il_xm_17jan-21dec.xlsx](data/il_xm_17jan-21dec.xlsx), [il_xm_22jan-26nov.xlsx](data/il_xm_22jan-26nov.xlsx), [prov-nuts_match.xlsx](data/prov-nuts_match.xlsx), [provinces.parquet](data/provinces.parquet), [evds_trade_index.csv](data/evds_trade_index.csv) |
+| 12 | Case study 3: Electricity consumption in Türkiye | [Python](lectures/12_electricity.qmd) · [R](lectures_r/12_electricity.qmd) | [evds_electricity_weekly.csv](data/evds_electricity_weekly.csv), [evds_ipi.csv](data/evds_ipi.csv), [evds_meta.csv](data/evds_meta.csv) |
+| 13–14 | Project presentations: poster and oral defense, see the [syllabus](syllabus.pdf) (Assessment System: Final Exam, Poster Presentation Guidelines, Final Submission Documents) | | |
+
+## Optional exercises
+
+The exercises below are done in class when time permits, or can be used by
+students who wish to practice. They are not part of the assessment. Put the
+exercise file (Python notebook or R Quarto file) into your course folder; the
+data files are in the table above.
+
+| Exercise | Related week | Python | R |
+|---|---|---|---|
+| Introduction, the Python environment and reproducible reports | 1 | [Python](lab/lab01_intro.ipynb){download="lab01_intro.ipynb"} | [R](lab_r/lab01_intro.qmd){download="lab01_intro.qmd"} |
+| Data input-output and basic data structures | 2 | [Python](lab/lab02_io.ipynb){download="lab02_io.ipynb"} | [R](lab_r/lab02_io.qmd){download="lab02_io.qmd"} |
+| Data transformation and manipulation | 3 | [Python](lab/lab03_transform.ipynb){download="lab03_transform.ipynb"} | [R](lab_r/lab03_transform.qmd){download="lab03_transform.qmd"} |
+| Data cleaning and merging | 4 | [Python](lab/lab04_clean_merge.ipynb){download="lab04_clean_merge.ipynb"} | [R](lab_r/lab04_clean_merge.qmd){download="lab04_clean_merge.qmd"} |
+| Exploratory data analysis and reporting | 5 | [Python](lab/lab05_eda_report.ipynb){download="lab05_eda_report.ipynb"} | [R](lab_r/lab05_eda_report.qmd){download="lab05_eda_report.qmd"} |
+| Fundamentals of data visualization | 7 | [Python](lab/lab07_viz.ipynb){download="lab07_viz.ipynb"} | [R](lab_r/lab07_viz.qmd){download="lab07_viz.qmd"} |
+| Advanced visualization and exploratory graphics | 8 | [Python](lab/lab08_viz_advanced.ipynb){download="lab08_viz_advanced.ipynb"} | [R](lab_r/lab08_viz_advanced.qmd){download="lab08_viz_advanced.qmd"} |
+| Data collection from national and international institutions | 9 | [Python](lab/lab09_data_collection.ipynb){download="lab09_data_collection.ipynb"} | [R](lab_r/lab09_data_collection.qmd){download="lab09_data_collection.qmd"} |
+| Case study 1: Price indices | 10 | [Python](lab/lab10_price_indices.ipynb){download="lab10_price_indices.ipynb"} | [R](lab_r/lab10_price_indices.qmd){download="lab10_price_indices.qmd"} |
+| Case study 2: Provincial monthly foreign trade | 11 | [Python](lab/lab11_foreign_trade.ipynb){download="lab11_foreign_trade.ipynb"} | [R](lab_r/lab11_foreign_trade.qmd){download="lab11_foreign_trade.qmd"} |
+| Case study 3: Electricity consumption in Türkiye | 12 | [Python](lab/lab12_electricity.ipynb){download="lab12_electricity.ipynb"} | [R](lab_r/lab12_electricity.qmd){download="lab12_electricity.qmd"} |
 
 ## Resources
 
