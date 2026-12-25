@@ -988,7 +988,7 @@
     "href": "lectures_r/01_intro.html#quarto-documents",
     "title": "Week 1 (R): Introduction to Data Science and Setting Up the R Environment",
     "section": "3.5 Quarto documents",
-    "text": "3.5 Quarto documents\n\nA .qmd file is plain text: a YAML header, markdown text and code chunks. R chunks start with ```{r}.\n\n---\ntitle: \"My first report\"\nformat: html\n---\n\n## Inflation in Türkiye\n\n```{r}\nlibrary(readxl)\ndf &lt;- read_excel(\"data/tur_gdp-un-inf.xlsx\")\ntail(df[, c(\"year\", \"inf\")])\n```\n\nIn Positron, run a chunk with Ctrl + Enter (line by line) or with the chunk’s Run button. Chunks run in the order you run them; before you submit, render the whole file, which runs everything from the top.\nquarto preview report.qmd shows a live preview; quarto render report.qmd --to pdf (or docx, html) produces the final file.\nThese notes are Quarto documents.",
+    "text": "3.5 Quarto documents\n\nA .qmd file is plain text: a YAML header, markdown text and code chunks. R chunks start with ```{r}.\n\n---\ntitle: \"My first report\"\nformat: html\n---\n\n## The data\n\n```{r}\nlibrary(readxl)\ndf &lt;- read_excel(\"data/tur_gdp-un-inf.xlsx\")\nhead(df)\n```\n\nIn Positron, run a chunk with Ctrl + Enter (line by line) or with the chunk’s Run button. Chunks run in the order you run them; before you submit, render the whole file, which runs everything from the top.\nquarto preview report.qmd shows a live preview; quarto render report.qmd --to pdf (or docx, html) produces the final file.\nThese notes are Quarto documents.",
     "crumbs": [
       "Home",
       "Lectures (R)",
@@ -1000,7 +1000,7 @@
     "href": "lectures_r/01_intro.html#numbers-strings-variables",
     "title": "Week 1 (R): Introduction to Data Science and Setting Up the R Environment",
     "section": "4.1 Numbers, strings, variables",
-    "text": "4.1 Numbers, strings, variables\n\nThese are the building blocks we use every week.\n\n\np_2016 &lt;- 24456.88    # price index, 2016\np_2017 &lt;- 27182.43    # price index, 2017\ninflation &lt;- (p_2017 / p_2016 - 1) * 100\ninflation\n\n[1] 11.14431\n\nsprintf(\"Inflation in 2017: %.1f%%\", inflation)   # formatted output\n\n[1] \"Inflation in 2017: 11.1%\"\n\nc(class(inflation), class(2017L), class(\"Türkiye\"), class(TRUE))\n\n[1] \"numeric\"   \"integer\"   \"character\" \"logical\"  \n\n\n\nDecimal (numeric), integer (integer, written 2017L), text (character), logical (logical: TRUE/FALSE).\n&lt;- assigns a value to a name; == compares.",
+    "text": "4.1 Numbers, strings, variables\n\nThese are the building blocks we use every week.\n\n\nprice &lt;- 250        # TL\nquantity &lt;- 3\ntotal &lt;- price * quantity\ntotal\n\n[1] 750\n\nsprintf(\"Total: %.0f TL\", total)   # text with a value inside\n\n[1] \"Total: 750 TL\"\n\nc(class(price), class(3L), class(\"Türkiye\"), class(TRUE))\n\n[1] \"numeric\"   \"integer\"   \"character\" \"logical\"  \n\n\n\nDecimal (numeric), integer (integer, written 3L), text (character), logical (logical: TRUE/FALSE).\n&lt;- assigns a value to a name; == compares.",
     "crumbs": [
       "Home",
       "Lectures (R)",
@@ -1012,7 +1012,7 @@
     "href": "lectures_r/01_intro.html#vectors-and-lists",
     "title": "Week 1 (R): Introduction to Data Science and Setting Up the R Environment",
     "section": "4.2 Vectors and lists",
-    "text": "4.2 Vectors and lists\n\nyears &lt;- c(2014, 2015, 2016, 2017)          # vector: ordered, indexed from 1\ncpi &lt;- c(21075.82, 22692.51, 24456.88, 27182.43)\nyears[1]; years[length(years)]              # first and last element\n\n[1] 2014\n\n\n[1] 2017\n\nyears[2:3]                                  # elements 2 and 3\n\n[1] 2015 2016\n\ncapitals &lt;- list(TR = \"Ankara\", FR = \"Paris\")   # list: name -&gt; value\ncapitals$DE &lt;- \"Berlin\"\ncapitals$FR\n\n[1] \"Paris\"\n\n\n\nThe CPI values above are the cpi94 values of the data set used below (1994 = 100).\nIndexing in R starts at 1 (Python starts at 0).",
+    "text": "4.2 Vectors and lists\n\nyears &lt;- c(2014, 2015, 2016, 2017)          # vector: ordered, indexed from 1\nyears[1]; years[length(years)]              # first and last element\n\n[1] 2014\n\n\n[1] 2017\n\nyears[2:3]                                  # elements 2 and 3\n\n[1] 2015 2016\n\ncapitals &lt;- list(TR = \"Ankara\", FR = \"Paris\")   # list: name -&gt; value\ncapitals$DE &lt;- \"Berlin\"\ncapitals$FR\n\n[1] \"Paris\"\n\n\n\nIndexing in R starts at 1 (Python starts at 0).",
     "crumbs": [
       "Home",
       "Lectures (R)",
@@ -1024,7 +1024,7 @@
     "href": "lectures_r/01_intro.html#loops-vectorized-code-functions",
     "title": "Week 1 (R): Introduction to Data Science and Setting Up the R Environment",
     "section": "4.3 Loops, vectorized code, functions",
-    "text": "4.3 Loops, vectorized code, functions\n\n# loop: year-on-year inflation from a vector of price levels\ninfl &lt;- c()\nfor (i in 2:length(cpi)) {\n  infl &lt;- c(infl, round((cpi[i] / cpi[i - 1] - 1) * 100, 2))\n}\ninfl\n\n[1]  7.67  7.78 11.14\n\n# the same with vector arithmetic: no loop needed\nround((cpi[-1] / cpi[-length(cpi)] - 1) * 100, 2)\n\n[1]  7.67  7.78 11.14\n\n# the same as a reusable function\ngrowth &lt;- function(x) {\n  # percentage change between consecutive elements of x\n  (x[-1] / x[-length(x)] - 1) * 100\n}\nround(growth(cpi), 2)\n\n[1]  7.67  7.78 11.14\n\n\n\nCurly braces { } define the body of a loop or function. x[-1] drops the first element.\nArithmetic in R works on whole vectors; from next week on we do such calculations on the columns of a data frame with dplyr.",
+    "text": "4.3 Loops, vectorized code, functions\n\n# loop: do the same thing for every element\nfor (y in years) {\n  print(y)\n}\n\n[1] 2014\n[1] 2015\n[1] 2016\n[1] 2017\n\n# arithmetic works on the whole vector: no loop needed\nyears + 1\n\n[1] 2015 2016 2017 2018\n\n# function: a calculation with a name, used many times\ntotal_price &lt;- function(price, quantity) {\n  price * quantity\n}\nc(total_price(250, 3), total_price(80, 5))\n\n[1] 750 400\n\n\n\nCurly braces { } define the body of a loop or function.\nFrom next week on we work on whole columns of a data frame with dplyr; loops are rarely needed.",
     "crumbs": [
       "Home",
       "Lectures (R)",
@@ -2211,7 +2211,7 @@
     "href": "lectures/01_intro.html#check-the-environment",
     "title": "Week 1: Introduction to Data Science and Setting Up the Python Environment",
     "section": "3.4 Check the environment",
-    "text": "3.4 Check the environment\nThe first cell of every notebook can tell you which Python is running:\n\nprint(\"Python version:\", sys.version.split()[0])\nprint(\"Polars version:\", pl.__version__)\n\nPython version: 3.14.6\nPolars version: 2.2.0\n\n\n\nOn your computer, sys.executable must point to the .venv in your course folder. If it does not, you are using another Python.",
+    "text": "3.4 Check the environment\nThe first cell of every notebook can tell you which Python is running:\n\nprint(\"Python version:\", sys.version.split()[0])\nprint(\"Polars version:\", pl.__version__)\n\nPython version: 3.14.8\nPolars version: 2.2.0\n\n\n\nOn your computer, sys.executable must point to the .venv in your course folder. If it does not, you are using another Python.",
     "crumbs": [
       "Home",
       "Lectures (Python)",
@@ -2223,7 +2223,7 @@
     "href": "lectures/01_intro.html#jupyter-notebooks",
     "title": "Week 1: Introduction to Data Science and Setting Up the Python Environment",
     "section": "3.5 Jupyter notebooks",
-    "text": "3.5 Jupyter notebooks\n\nA notebook is a list of cells:\n\ncode cells: run with Shift + Enter; the output appears below the cell;\nmarkdown cells: text, headings, lists, math such as \\(\\pi_t = 100 \\times (P_t/P_{t-1} - 1)\\).\n\nCells run in the order you run them, not in the order they appear. Before you submit or render: Restart Kernel and Run All Cells.\nShortcuts: Esc + M (markdown cell), Esc + Y (code cell), Esc + A / B (new cell above / below).",
+    "text": "3.5 Jupyter notebooks\n\nA notebook is a list of cells:\n\ncode cells: run with Shift + Enter; the output appears below the cell;\nmarkdown cells: text, headings, lists, math such as \\(y = a + b x\\).\n\nCells run in the order you run them, not in the order they appear. Before you submit or render: Restart Kernel and Run All Cells.\nShortcuts: Esc + M (markdown cell), Esc + Y (code cell), Esc + A / B (new cell above / below).",
     "crumbs": [
       "Home",
       "Lectures (Python)",
@@ -2235,7 +2235,7 @@
     "href": "lectures/01_intro.html#quarto-documents",
     "title": "Week 1: Introduction to Data Science and Setting Up the Python Environment",
     "section": "3.6 Quarto documents",
-    "text": "3.6 Quarto documents\n\nA .qmd file is plain text: a YAML header, markdown text and code chunks.\n\n---\ntitle: \"My first report\"\nformat: html\n---\n\n## Inflation in Türkiye\n\n```{python}\nimport polars as pl\ndf = pl.read_excel(\"data/tur_gdp-un-inf.xlsx\")\ndf.select(\"year\", \"inf\").tail()\n```\n\nuv run quarto preview report.qmd shows a live preview; uv run quarto render report.qmd --to pdf (or docx, html) produces the final file.\nQuarto also renders notebooks: uv run quarto render lab01_intro.ipynb --to html.\nThese notes are Quarto documents.",
+    "text": "3.6 Quarto documents\n\nA .qmd file is plain text: a YAML header, markdown text and code chunks.\n\n---\ntitle: \"My first report\"\nformat: html\n---\n\n## The data\n\n```{python}\nimport polars as pl\ndf = pl.read_excel(\"data/tur_gdp-un-inf.xlsx\")\ndf.head()\n```\n\nuv run quarto preview report.qmd shows a live preview; uv run quarto render report.qmd --to pdf (or docx, html) produces the final file.\nQuarto also renders notebooks: uv run quarto render lab01_intro.ipynb --to html.\nThese notes are Quarto documents.",
     "crumbs": [
       "Home",
       "Lectures (Python)",
@@ -2247,7 +2247,7 @@
     "href": "lectures/01_intro.html#numbers-strings-variables",
     "title": "Week 1: Introduction to Data Science and Setting Up the Python Environment",
     "section": "4.1 Numbers, strings, variables",
-    "text": "4.1 Numbers, strings, variables\n\nThese are the building blocks we use every week. Chapters 2–3 of McKinney (2022) cover them in more detail.\n\n\np_2016 = 24456.88    # price index, 2016\np_2017 = 27182.43    # price index, 2017\ninflation = (p_2017 / p_2016 - 1) * 100\nprint(inflation)\nprint(f\"Inflation in 2017: {inflation:.1f}%\")   # f-string: formatted output\ntype(inflation), type(2017), type(\"Türkiye\")\n\n11.14430785938354\nInflation in 2017: 11.1%\n\n\n(float, int, str)\n\n\n\nInteger (int), decimal (float), text (str), logical (bool: True/False).\n= assigns a value to a name; == compares.",
+    "text": "4.1 Numbers, strings, variables\n\nThese are the building blocks we use every week. Chapters 2–3 of McKinney (2022) cover them in more detail.\n\n\nprice = 250        # TL\nquantity = 3\ntotal = price * quantity\nprint(total)\nprint(f\"Total: {total} TL\")   # f-string: text with a value inside\ntype(price), type(2.5), type(\"Türkiye\")\n\n750\nTotal: 750 TL\n\n\n(int, float, str)\n\n\n\nInteger (int), decimal (float), text (str), logical (bool: True/False).\n= assigns a value to a name; == compares.",
     "crumbs": [
       "Home",
       "Lectures (Python)",
@@ -2259,7 +2259,7 @@
     "href": "lectures/01_intro.html#lists-and-dictionaries",
     "title": "Week 1: Introduction to Data Science and Setting Up the Python Environment",
     "section": "4.2 Lists and dictionaries",
-    "text": "4.2 Lists and dictionaries\n\nyears = [2014, 2015, 2016, 2017]          # list: ordered, indexed from 0\ncpi = [21075.82, 22692.51, 24456.88, 27182.43]\nprint(years[0], years[-1])                  # first and last element\nprint(years[1:3])                           # slicing: elements 1 and 2\n\ncapitals = {\"TR\": \"Ankara\", \"FR\": \"Paris\"}  # dictionary: key -&gt; value\ncapitals[\"DE\"] = \"Berlin\"\nprint(capitals[\"FR\"])\n\n2014 2017\n[2015, 2016]\nParis\n\n\n\nThe CPI values above are the cpi94 values of the data set used below (1994 = 100).",
+    "text": "4.2 Lists and dictionaries\n\nyears = [2014, 2015, 2016, 2017]          # list: ordered, indexed from 0\nprint(years[0], years[-1])                  # first and last element\nprint(years[1:3])                           # slicing: elements 1 and 2\n\ncapitals = {\"TR\": \"Ankara\", \"FR\": \"Paris\"}  # dictionary: key -&gt; value\ncapitals[\"DE\"] = \"Berlin\"\nprint(capitals[\"FR\"])\n\n2014 2017\n[2015, 2016]\nParis",
     "crumbs": [
       "Home",
       "Lectures (Python)",
@@ -2267,11 +2267,11 @@
     ]
   },
   {
-    "objectID": "lectures/01_intro.html#loops-comprehensions-functions",
-    "href": "lectures/01_intro.html#loops-comprehensions-functions",
+    "objectID": "lectures/01_intro.html#loops-and-functions",
+    "href": "lectures/01_intro.html#loops-and-functions",
     "title": "Week 1: Introduction to Data Science and Setting Up the Python Environment",
-    "section": "4.3 Loops, comprehensions, functions",
-    "text": "4.3 Loops, comprehensions, functions\n\n# loop: year-on-year inflation from a list of price levels\ninfl = []\nfor i in range(1, len(cpi)):\n    infl.append(round((cpi[i] / cpi[i - 1] - 1) * 100, 2))\nprint(infl)\n\n# the same with a list comprehension\nprint([round((cpi[i] / cpi[i - 1] - 1) * 100, 2) for i in range(1, len(cpi))])\n\n# the same as a reusable function\ndef growth(x):\n    \"\"\"Percentage change between consecutive elements of x.\"\"\"\n    return [(b / a - 1) * 100 for a, b in zip(x[:-1], x[1:])]\n\nprint([round(g, 2) for g in growth(cpi)])\n\n[7.67, 7.78, 11.14]\n[7.67, 7.78, 11.14]\n[7.67, 7.78, 11.14]\n\n\n\nIndentation (4 spaces) defines the body of a loop or function.\nFrom next week on we do such calculations on whole columns with polars instead of loops.",
+    "section": "4.3 Loops and functions",
+    "text": "4.3 Loops and functions\n\n# loop: do the same thing for every element\nfor y in years:\n    print(\"Year:\", y)\n\n# the short form, when the result is a list\nprint([y + 1 for y in years])\n\n# function: a calculation with a name, used many times\ndef total_price(price, quantity):\n    \"\"\"Amount to pay.\"\"\"\n    return price * quantity\n\nprint(total_price(250, 3), total_price(80, 5))\n\nYear: 2014\nYear: 2015\nYear: 2016\nYear: 2017\n[2015, 2016, 2017, 2018]\n750 400\n\n\n\nIndentation (4 spaces) defines the body of a loop or function.\nFrom next week on we work on whole columns of a data frame with polars; loops are rarely needed.",
     "crumbs": [
       "Home",
       "Lectures (Python)",

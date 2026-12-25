@@ -112,10 +112,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 <script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
 
-
-
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
-
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -384,7 +381,7 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#numbers-strings-variables" id="toc-numbers-strings-variables" class="nav-link" data-scroll-target="#numbers-strings-variables"><span class="header-section-number">4.1</span> Numbers, strings, variables</a></li>
   <li><a href="#lists-and-dictionaries" id="toc-lists-and-dictionaries" class="nav-link" data-scroll-target="#lists-and-dictionaries"><span class="header-section-number">4.2</span> Lists and dictionaries</a></li>
-  <li><a href="#loops-comprehensions-functions" id="toc-loops-comprehensions-functions" class="nav-link" data-scroll-target="#loops-comprehensions-functions"><span class="header-section-number">4.3</span> Loops, comprehensions, functions</a></li>
+  <li><a href="#loops-and-functions" id="toc-loops-and-functions" class="nav-link" data-scroll-target="#loops-and-functions"><span class="header-section-number">4.3</span> Loops and functions</a></li>
   <li><a href="#modules-and-packages" id="toc-modules-and-packages" class="nav-link" data-scroll-target="#modules-and-packages"><span class="header-section-number">4.4</span> Modules and packages</a></li>
   </ul></li>
   <li><a href="#a-first-look-at-economic-data" id="toc-a-first-look-at-economic-data" class="nav-link" data-scroll-target="#a-first-look-at-economic-data"><span class="header-section-number">5</span> A first look at economic data</a>
@@ -672,11 +669,11 @@ window.Quarto = {
 <section id="check-the-environment" class="level2" data-number="3.4">
 <h2 data-number="3.4" class="anchored" data-anchor-id="check-the-environment"><span class="header-section-number">3.4</span> Check the environment</h2>
 <p>The first cell of every notebook can tell you which Python is running:</p>
-<div id="682b84d9" class="cell" data-execution_count="2">
+<div id="a59499d3" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Python version:"</span>, sys.version.split()[<span class="dv">0</span>])</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Polars version:"</span>, pl.__version__)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Python version: 3.14.6
+<pre><code>Python version: 3.14.8
 Polars version: 2.2.0</code></pre>
 </div>
 </div>
@@ -690,7 +687,7 @@ Polars version: 2.2.0</code></pre>
 <li>A notebook is a list of <strong>cells</strong>:
 <ul>
 <li>code cells: run with Shift + Enter; the output appears below the cell;</li>
-<li>markdown cells: text, headings, lists, math such as <span class="math inline">\(\pi_t = 100 \times (P_t/P_{t-1} - 1)\)</span>.</li>
+<li>markdown cells: text, headings, lists, math such as <span class="math inline">\(y = a + b x\)</span>.</li>
 </ul></li>
 <li>Cells run in the order <strong>you</strong> run them, not in the order they appear. Before you submit or render: <strong>Restart Kernel and Run All Cells</strong>.</li>
 <li>Shortcuts: Esc + M (markdown cell), Esc + Y (code cell), Esc + A / B (new cell above / below).</li>
@@ -706,12 +703,12 @@ Polars version: 2.2.0</code></pre>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">## Inflation in Türkiye</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">## The data</span></span>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
 <span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
 <span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pl.read_excel(<span class="st">"data/tur_gdp-un-inf.xlsx"</span>)</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>df.select(<span class="st">"year"</span>, <span class="st">"inf"</span>).tail()</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>df.head()</span>
 <span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li><code>uv run quarto preview report.qmd</code> shows a live preview; <code>uv run quarto render report.qmd --to pdf</code> (or <code>docx</code>, <code>html</code>) produces the final file.</li>
@@ -727,19 +724,19 @@ Polars version: 2.2.0</code></pre>
 <ul>
 <li>These are the building blocks we use every week. Chapters 2–3 of McKinney (2022) cover them in more detail.</li>
 </ul>
-<div id="9ab609f0" class="cell" data-execution_count="3">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>p_2016 <span class="op">=</span> <span class="fl">24456.88</span>    <span class="co"># price index, 2016</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>p_2017 <span class="op">=</span> <span class="fl">27182.43</span>    <span class="co"># price index, 2017</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>inflation <span class="op">=</span> (p_2017 <span class="op">/</span> p_2016 <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> <span class="dv">100</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(inflation)</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Inflation in 2017: </span><span class="sc">{</span>inflation<span class="sc">:.1f}</span><span class="ss">%"</span>)   <span class="co"># f-string: formatted output</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span>(inflation), <span class="bu">type</span>(<span class="dv">2017</span>), <span class="bu">type</span>(<span class="st">"Türkiye"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="d549ea59" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>price <span class="op">=</span> <span class="dv">250</span>        <span class="co"># TL</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>quantity <span class="op">=</span> <span class="dv">3</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>total <span class="op">=</span> price <span class="op">*</span> quantity</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(total)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Total: </span><span class="sc">{</span>total<span class="sc">}</span><span class="ss"> TL"</span>)   <span class="co"># f-string: text with a value inside</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span>(price), <span class="bu">type</span>(<span class="fl">2.5</span>), <span class="bu">type</span>(<span class="st">"Türkiye"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>11.14430785938354
-Inflation in 2017: 11.1%</code></pre>
+<pre><code>750
+Total: 750 TL</code></pre>
 </div>
 <div class="cell-output cell-output-display" data-execution_count="3">
-<pre><code>(float, int, str)</code></pre>
+<pre><code>(int, float, str)</code></pre>
 </div>
 </div>
 <ul>
@@ -749,52 +746,49 @@ Inflation in 2017: 11.1%</code></pre>
 </section>
 <section id="lists-and-dictionaries" class="level2" data-number="4.2">
 <h2 data-number="4.2" class="anchored" data-anchor-id="lists-and-dictionaries"><span class="header-section-number">4.2</span> Lists and dictionaries</h2>
-<div id="8705353d" class="cell" data-execution_count="4">
+<div id="81d8291f" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>years <span class="op">=</span> [<span class="dv">2014</span>, <span class="dv">2015</span>, <span class="dv">2016</span>, <span class="dv">2017</span>]          <span class="co"># list: ordered, indexed from 0</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>cpi <span class="op">=</span> [<span class="fl">21075.82</span>, <span class="fl">22692.51</span>, <span class="fl">24456.88</span>, <span class="fl">27182.43</span>]</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(years[<span class="dv">0</span>], years[<span class="op">-</span><span class="dv">1</span>])                  <span class="co"># first and last element</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(years[<span class="dv">1</span>:<span class="dv">3</span>])                           <span class="co"># slicing: elements 1 and 2</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>capitals <span class="op">=</span> {<span class="st">"TR"</span>: <span class="st">"Ankara"</span>, <span class="st">"FR"</span>: <span class="st">"Paris"</span>}  <span class="co"># dictionary: key -&gt; value</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>capitals[<span class="st">"DE"</span>] <span class="op">=</span> <span class="st">"Berlin"</span></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(capitals[<span class="st">"FR"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(years[<span class="dv">0</span>], years[<span class="op">-</span><span class="dv">1</span>])                  <span class="co"># first and last element</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(years[<span class="dv">1</span>:<span class="dv">3</span>])                           <span class="co"># slicing: elements 1 and 2</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>capitals <span class="op">=</span> {<span class="st">"TR"</span>: <span class="st">"Ankara"</span>, <span class="st">"FR"</span>: <span class="st">"Paris"</span>}  <span class="co"># dictionary: key -&gt; value</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>capitals[<span class="st">"DE"</span>] <span class="op">=</span> <span class="st">"Berlin"</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(capitals[<span class="st">"FR"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>2014 2017
 [2015, 2016]
 Paris</code></pre>
 </div>
 </div>
-<ul>
-<li>The CPI values above are the <code>cpi94</code> values of the data set used below (1994 = 100).</li>
-</ul>
 </section>
-<section id="loops-comprehensions-functions" class="level2" data-number="4.3">
-<h2 data-number="4.3" class="anchored" data-anchor-id="loops-comprehensions-functions"><span class="header-section-number">4.3</span> Loops, comprehensions, functions</h2>
-<div id="2d6be69a" class="cell" data-execution_count="5">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># loop: year-on-year inflation from a list of price levels</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>infl <span class="op">=</span> []</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(cpi)):</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    infl.append(<span class="bu">round</span>((cpi[i] <span class="op">/</span> cpi[i <span class="op">-</span> <span class="dv">1</span>] <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> <span class="dv">100</span>, <span class="dv">2</span>))</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(infl)</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="co"># the same with a list comprehension</span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([<span class="bu">round</span>((cpi[i] <span class="op">/</span> cpi[i <span class="op">-</span> <span class="dv">1</span>] <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> <span class="dv">100</span>, <span class="dv">2</span>) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(cpi))])</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co"># the same as a reusable function</span></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> growth(x):</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Percentage change between consecutive elements of x."""</span></span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [(b <span class="op">/</span> a <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> <span class="dv">100</span> <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(x[:<span class="op">-</span><span class="dv">1</span>], x[<span class="dv">1</span>:])]</span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([<span class="bu">round</span>(g, <span class="dv">2</span>) <span class="cf">for</span> g <span class="kw">in</span> growth(cpi)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="loops-and-functions" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="loops-and-functions"><span class="header-section-number">4.3</span> Loops and functions</h2>
+<div id="dd8b5bfb" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># loop: do the same thing for every element</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> y <span class="kw">in</span> years:</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Year:"</span>, y)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co"># the short form, when the result is a list</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([y <span class="op">+</span> <span class="dv">1</span> <span class="cf">for</span> y <span class="kw">in</span> years])</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co"># function: a calculation with a name, used many times</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> total_price(price, quantity):</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Amount to pay."""</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> price <span class="op">*</span> quantity</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(total_price(<span class="dv">250</span>, <span class="dv">3</span>), total_price(<span class="dv">80</span>, <span class="dv">5</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[7.67, 7.78, 11.14]
-[7.67, 7.78, 11.14]
-[7.67, 7.78, 11.14]</code></pre>
+<pre><code>Year: 2014
+Year: 2015
+Year: 2016
+Year: 2017
+[2015, 2016, 2017, 2018]
+750 400</code></pre>
 </div>
 </div>
 <ul>
 <li>Indentation (4 spaces) defines the body of a loop or function.</li>
-<li>From next week on we do such calculations on whole columns with polars instead of loops.</li>
+<li>From next week on we work on whole columns of a data frame with polars; loops are rarely needed.</li>
 </ul>
 </section>
 <section id="modules-and-packages" class="level2" data-number="4.4">
@@ -813,7 +807,7 @@ Paris</code></pre>
 <ul>
 <li><code>tur_gdp-un-inf.xlsx</code>: annual data for Türkiye. Main variables: <code>gdp_gr</code> (real GDP growth, %), <code>un</code> (unemployment rate, %), <code>inf</code> (inflation, %), <code>cpi94</code> (CPI, 1994 = 100), <code>ngdp</code> (nominal GDP).</li>
 </ul>
-<div id="a04e09fe" class="cell" data-execution_count="6">
+<div id="f67a6fa9" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pl.read_excel(<span class="st">"../data/tur_gdp-un-inf.xlsx"</span>)</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.shape)</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -929,7 +923,7 @@ Paris</code></pre>
 </section>
 <section id="summaries" class="level2" data-number="5.2">
 <h2 data-number="5.2" class="anchored" data-anchor-id="summaries"><span class="header-section-number">5.2</span> Summaries</h2>
-<div id="2757cbc5" class="cell" data-execution_count="7">
+<div id="de5740c1" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>df.select(<span class="st">"gdp_gr"</span>, <span class="st">"un"</span>, <span class="st">"inf"</span>).describe()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="7">
 <div><style>
@@ -1015,7 +1009,7 @@ Paris</code></pre>
 </div>
 </div>
 </div>
-<div id="b59ef5a7" class="cell" data-execution_count="8">
+<div id="9fad8163" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># the year with the highest inflation</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>df.sort(<span class="st">"inf"</span>, descending<span class="op">=</span><span class="va">True</span>).select(<span class="st">"year"</span>, <span class="st">"inf"</span>).head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="8">
@@ -1059,7 +1053,7 @@ Paris</code></pre>
 </section>
 <section id="a-first-plot" class="level2" data-number="5.3">
 <h2 data-number="5.3" class="anchored" data-anchor-id="a-first-plot"><span class="header-section-number">5.3</span> A first plot</h2>
-<div id="a68012e4" class="cell" data-execution_count="9">
+<div id="1635467f" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>ax.plot(df[<span class="st">"year"</span>], df[<span class="st">"inf"</span>], marker<span class="op">=</span><span class="st">"o"</span>, label<span class="op">=</span><span class="st">"Inflation"</span>)</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>ax.plot(df[<span class="st">"year"</span>], df[<span class="st">"un"</span>], marker<span class="op">=</span><span class="st">"s"</span>, label<span class="op">=</span><span class="st">"Unemployment"</span>)</span>
