@@ -46,8 +46,8 @@ Hint: a named vector `files <- c(pop = "il_pop", ...)` and a `for` loop over `na
 
 ```
 
-**1.2** For each table print: first and last year, number of distinct provinces, number of missing
-values, number of duplicated `province, year` pairs. Which file has no Türkiye column?
+**1.2** For each table print: first and last year, number of distinct provinces (`n_distinct()`),
+number of missing values, number of duplicated `province, year` pairs. Which file has no Türkiye column?
 
 ```{r}
 
@@ -59,8 +59,8 @@ values, number of duplicated `province, year` pairs. Which file has no Türkiye 
 
 ```
 
-**1.4** Check: do the provinces add up to Türkiye for imports (`m`) in each year? Show the largest
-absolute relative difference.
+**1.4** Check: do the provinces add up to Türkiye for exports (`x`) and for imports (`m`) in each
+year? Show the largest absolute relative difference for each.
 
 ```{r}
 
