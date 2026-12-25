@@ -25,8 +25,8 @@ desktop.ini
 # Solution files
 solutions/
 
-# Copyrighted references 
-references/
+# Books not shared with students (never published)
+resources/
 
 # Management files
 _create.sh
@@ -44,3 +44,6 @@ solutions_r/
 
 # Grades (never published)
 sinav/
+
+# My drafts (never published)
+drafts/
