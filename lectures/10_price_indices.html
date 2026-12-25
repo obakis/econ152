@@ -495,7 +495,7 @@ window.Quarto = {
 <h1 data-number="2"><span class="header-section-number">2</span> Preparing the data</h1>
 <section id="one-function-for-the-monthly-evds-files" class="level2" data-number="2.1">
 <h2 data-number="2.1" class="anchored" data-anchor-id="one-function-for-the-monthly-evds-files"><span class="header-section-number">2.1</span> One function for the monthly EVDS files</h2>
-<div id="effcbdec" class="cell" data-execution_count="2">
+<div id="57da12c6" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_evds_monthly(path, names):</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Read a monthly EVDS file saved as text; names: {column: short name}."""</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (</span>
@@ -512,7 +512,7 @@ window.Quarto = {
 </section>
 <section id="short-names-from-the-metadata" class="level2" data-number="2.2">
 <h2 data-number="2.2" class="anchored" data-anchor-id="short-names-from-the-metadata"><span class="header-section-number">2.2</span> Short names from the metadata</h2>
-<div id="87ae23f8" class="cell" data-execution_count="3">
+<div id="2b5bc5ba" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>meta <span class="op">=</span> pl.read_csv(<span class="st">"../data/evds_meta.csv"</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>cpi_meta <span class="op">=</span> meta.<span class="bu">filter</span>(pl.col(<span class="st">"FILE"</span>) <span class="op">==</span> <span class="st">"evds_cpi.csv"</span>).select(<span class="st">"SERIE_CODE"</span>, <span class="st">"SERIE_NAME_ENG"</span>)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>cpi_meta</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -598,7 +598,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="dff3e0fa" class="cell" data-execution_count="4">
+<div id="f4fbe4a9" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>short <span class="op">=</span> [<span class="st">"food"</span>, <span class="st">"alcohol"</span>, <span class="st">"clothing"</span>, <span class="st">"housing"</span>, <span class="st">"furnishing"</span>, <span class="st">"health"</span>, <span class="st">"transport"</span>,</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>         <span class="st">"communication"</span>, <span class="st">"recreation"</span>, <span class="st">"education"</span>, <span class="st">"restaurants"</span>, <span class="st">"insurance"</span>, <span class="st">"personal"</span>]</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>codes <span class="op">=</span> cpi_meta[<span class="st">"SERIE_CODE"</span>].<span class="bu">str</span>.replace_all(<span class="st">"."</span>, <span class="st">"_"</span>, literal<span class="op">=</span><span class="va">True</span>).to_list()</span>
@@ -667,7 +667,7 @@ window.Quarto = {
 <h1 data-number="3"><span class="header-section-number">3</span> Index numbers and base years</h1>
 <section id="the-same-index-with-two-bases" class="level2" data-number="3.1">
 <h2 data-number="3.1" class="anchored" data-anchor-id="the-same-index-with-two-bases"><span class="header-section-number">3.1</span> The same index with two bases</h2>
-<div id="1f7214b9" class="cell" data-execution_count="5">
+<div id="b1f2add2" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>cpi03 <span class="op">=</span> read_evds_monthly(<span class="st">"../data/evds_cpi2003.csv"</span>, {<span class="st">"TP_GENENDEKS_T1"</span>: <span class="st">"cpi03"</span>})</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>both <span class="op">=</span> cpi.select(<span class="st">"date"</span>, <span class="st">"cpi"</span>).join(cpi03, on<span class="op">=</span><span class="st">"date"</span>, how<span class="op">=</span><span class="st">"inner"</span>)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>both.with_columns(ratio<span class="op">=</span>pl.col(<span class="st">"cpi03"</span>) <span class="op">/</span> pl.col(<span class="st">"cpi"</span>)).select(</span>
@@ -713,7 +713,7 @@ window.Quarto = {
 I_t^{(b)} = 100 \times \frac{I_t}{\bar I_b}, \qquad \bar I_b = \text{mean of } I \text{ in year } b.
 \]</span></li>
 </ul>
-<div id="d5edfe35" class="cell" data-execution_count="6">
+<div id="8485151a" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rebase(df, col, year):</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    base <span class="op">=</span> df.<span class="bu">filter</span>(pl.col(<span class="st">"date"</span>).dt.year() <span class="op">==</span> year)[col].mean()</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">100</span> <span class="op">*</span> pl.col(col) <span class="op">/</span> base</span>
@@ -730,10 +730,10 @@ I_t^{(b)} = 100 \times \frac{I_t}{\bar I_b}, \qquad \bar I_b = \text{mean of } I
 </section>
 <section id="consumer-and-producer-prices-on-a-common-base" class="level2" data-number="3.3">
 <h2 data-number="3.3" class="anchored" data-anchor-id="consumer-and-producer-prices-on-a-common-base"><span class="header-section-number">3.3</span> Consumer and producer prices on a common base</h2>
-<div id="5bf01fb4" class="cell" data-execution_count="7">
+<div id="2ffb9b13" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>ppi <span class="op">=</span> read_evds_monthly(<span class="st">"../data/evds_ppi.csv"</span>, {</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"TP_TUFE1YI_T1"</span>: <span class="st">"ppi"</span>, <span class="st">"TP_TUFE1YI_T2"</span>: <span class="st">"mining"</span>, <span class="st">"TP_TUFE1YI_T15"</span>: <span class="st">"manuf"</span>,</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"TP_TUFE1YI_T118"</span>: <span class="st">"energy"</span>, <span class="st">"TP_TUFE1YI_T123"</span>: <span class="st">"water"</span>})</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"TP_YURTICIUFE_BE36"</span>: <span class="st">"ppi"</span>, <span class="st">"TP_YURTICIUFE_B"</span>: <span class="st">"mining"</span>, <span class="st">"TP_YURTICIUFE_C"</span>: <span class="st">"manuf"</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"TP_YURTICIUFE_D"</span>: <span class="st">"energy"</span>, <span class="st">"TP_YURTICIUFE_E"</span>: <span class="st">"water"</span>})</span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>cp <span class="op">=</span> (</span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    cpi.select(<span class="st">"date"</span>, <span class="st">"cpi"</span>).join(ppi.select(<span class="st">"date"</span>, <span class="st">"ppi"</span>), on<span class="op">=</span><span class="st">"date"</span>, how<span class="op">=</span><span class="st">"inner"</span>)</span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(pl.col(<span class="st">"date"</span>).dt.year() <span class="op">&gt;=</span> <span class="dv">2005</span>)</span>
@@ -796,7 +796,7 @@ I_t^{(b)} = 100 \times \frac{I_t}{\bar I_b}, \qquad \bar I_b = \text{mean of } I
 </tr>
 </tbody>
 </table>
-<div id="a863f45e" class="cell" data-execution_count="8">
+<div id="bf2d0d8e" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>infl <span class="op">=</span> cpi.select(<span class="st">"date"</span>, <span class="st">"cpi"</span>).with_columns(</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    monthly<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> pl.col(<span class="st">"cpi"</span>).pct_change(),</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    annual<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> pl.col(<span class="st">"cpi"</span>).pct_change(<span class="dv">12</span>),</span>
@@ -856,7 +856,7 @@ I_t^{(b)} = 100 \times \frac{I_t}{\bar I_b}, \qquad \bar I_b = \text{mean of } I
 </div>
 </div>
 </div>
-<div id="dffe717b" class="cell" data-execution_count="9">
+<div id="34ee1cfb" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">3.5</span>))</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>ax.plot(infl[<span class="st">"date"</span>], infl[<span class="st">"annual"</span>], label<span class="op">=</span><span class="st">"CPI"</span>)</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>ax.plot(ppi[<span class="st">"date"</span>], <span class="dv">100</span> <span class="op">*</span> ppi[<span class="st">"ppi"</span>].pct_change(<span class="dv">12</span>), label<span class="op">=</span><span class="st">"Domestic PPI"</span>)</span>
@@ -878,7 +878,7 @@ I_t^{(b)} = 100 \times \frac{I_t}{\bar I_b}, \qquad \bar I_b = \text{mean of } I
 <ul>
 <li>The 12-month change in December compares December with December: inflation <strong>over</strong> the calendar year. The annual-average measure compares the two years’ average levels; it reacts later.</li>
 </ul>
-<div id="89aa3b56" class="cell" data-execution_count="10">
+<div id="c2fca4a6" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>annual <span class="op">=</span> (</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    cpi.group_by(pl.col(<span class="st">"date"</span>).dt.year().alias(<span class="st">"year"</span>))</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    .agg(pl.col(<span class="st">"cpi"</span>).mean().alias(<span class="st">"mean"</span>), pl.col(<span class="st">"cpi"</span>).last().alias(<span class="st">"dec"</span>), pl.<span class="bu">len</span>().alias(<span class="st">"months"</span>))</span>
@@ -974,7 +974,7 @@ I_t^{(b)} = 100 \times \frac{I_t}{\bar I_b}, \qquad \bar I_b = \text{mean of } I
 <h1 data-number="5"><span class="header-section-number">5</span> Which groups drive inflation?</h1>
 <section id="weights" class="level2" data-number="5.1">
 <h2 data-number="5.1" class="anchored" data-anchor-id="weights"><span class="header-section-number">5.1</span> Weights</h2>
-<div id="dc9977e4" class="cell" data-execution_count="11">
+<div id="07487e34" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>w_raw <span class="op">=</span> pl.read_csv(<span class="st">"../data/evds_cpi_weights.csv"</span>, infer_schema_length<span class="op">=</span><span class="dv">0</span>).drop(<span class="st">"UNIXTIME"</span>)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>wcodes <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> w_raw.columns <span class="cf">if</span> c <span class="op">!=</span> <span class="st">"Tarih"</span>]</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> w_raw.rename({<span class="st">"Tarih"</span>: <span class="st">"year"</span>} <span class="op">|</span> <span class="bu">dict</span>(<span class="bu">zip</span>(wcodes, short))).with_columns(</span>
@@ -1059,7 +1059,7 @@ I_t^{(b)} = 100 \times \frac{I_t}{\bar I_b}, \qquad \bar I_b = \text{mean of } I
 \]</span></li>
 <li>Check it with the data, for December 2024 against December 2023:</li>
 </ul>
-<div id="ea4f92b2" class="cell" data-execution_count="12">
+<div id="f76cd26b" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rel_to_dec(year, month):</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Index in (year, month) relative to December of year-1, for all columns."""</span></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    now <span class="op">=</span> cpi.<span class="bu">filter</span>(pl.col(<span class="st">"date"</span>) <span class="op">==</span> pl.date(year, month, <span class="dv">1</span>))</span>
@@ -1083,7 +1083,7 @@ weighted average: 1.4438</code></pre>
 100\left(\frac{I_t}{I_{\text{Dec}}} - 1\right) = \sum_i \underbrace{100\, w_i \left(\frac{I_{i,t}}{I_{i,\text{Dec}}} - 1\right)}_{\text{contribution of group } i}.
 \]</span></li>
 </ul>
-<div id="be8dc5dd" class="cell" data-execution_count="13">
+<div id="76d58108" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> y <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2016</span>, <span class="dv">2026</span>):</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> rel_to_dec(y, <span class="dv">12</span>)</span>
@@ -1143,7 +1143,7 @@ weighted average: 1.4438</code></pre>
 </section>
 <section id="contributions-as-stacked-bars" class="level2" data-number="5.4">
 <h2 data-number="5.4" class="anchored" data-anchor-id="contributions-as-stacked-bars"><span class="header-section-number">5.4</span> Contributions as stacked bars</h2>
-<div id="a32bd022" class="cell" data-execution_count="14">
+<div id="bdb1023f" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>top <span class="op">=</span> [<span class="st">"food"</span>, <span class="st">"housing"</span>, <span class="st">"transport"</span>, <span class="st">"restaurants"</span>]</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>plot <span class="op">=</span> contrib.with_columns(other<span class="op">=</span>pl.sum_horizontal([g <span class="cf">for</span> g <span class="kw">in</span> short <span class="cf">if</span> g <span class="kw">not</span> <span class="kw">in</span> top]))</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">4.5</span>))</span>
@@ -1173,7 +1173,7 @@ weighted average: 1.4438</code></pre>
 <h1 data-number="6"><span class="header-section-number">6</span> From nominal to real</h1>
 <section id="card-spending-weekly-to-annual" class="level2" data-number="6.1">
 <h2 data-number="6.1" class="anchored" data-anchor-id="card-spending-weekly-to-annual"><span class="header-section-number">6.1</span> Card spending: weekly to annual</h2>
-<div id="594b6f16" class="cell" data-execution_count="15">
+<div id="a129e170" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>card <span class="op">=</span> (</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    pl.read_csv(<span class="st">"../data/evds_card.csv"</span>, infer_schema_length<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    .select(pl.col(<span class="st">"Tarih"</span>).<span class="bu">str</span>.to_date(<span class="st">"</span><span class="sc">%d</span><span class="st">-%m-%Y"</span>).alias(<span class="st">"date"</span>),</span>
@@ -1241,7 +1241,7 @@ weighted average: 1.4438</code></pre>
 \]</span></li>
 <li>A flow over a year is deflated with the <strong>average</strong> index of that year.</li>
 </ul>
-<div id="95d2b5f7" class="cell" data-execution_count="16">
+<div id="0d71e572" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> (</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    card_y.<span class="bu">filter</span>(pl.col(<span class="st">"year"</span>).is_between(<span class="dv">2015</span>, <span class="dv">2025</span>))</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    .join(annual.select(<span class="st">"year"</span>, pl.col(<span class="st">"mean"</span>).alias(<span class="st">"cpi"</span>)), on<span class="op">=</span><span class="st">"year"</span>)</span>
@@ -1335,7 +1335,7 @@ weighted average: 1.4438</code></pre>
 (1 + g_{\text{nominal}}) = (1 + \pi)(1 + g_{\text{real}}).
 \]</span></li>
 </ul>
-<div id="3ef322db" class="cell" data-execution_count="17">
+<div id="d24c5d6b" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>d.select(</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"year"</span>,</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    ((<span class="dv">1</span> <span class="op">+</span> pl.col(<span class="st">"price_gr"</span>) <span class="op">/</span> <span class="dv">100</span>) <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> pl.col(<span class="st">"real_gr"</span>) <span class="op">/</span> <span class="dv">100</span>) <span class="op">-</span> <span class="dv">1</span> <span class="op">-</span> pl.col(<span class="st">"nominal_gr"</span>) <span class="op">/</span> <span class="dv">100</span>)</span>
@@ -1374,7 +1374,7 @@ weighted average: 1.4438</code></pre>
 <ul>
 <li>In logs the split is additive: <span class="math inline">\(\ln(1+g_{\text{nominal}}) = \ln(1+\pi) + \ln(1+g_{\text{real}})\)</span>.</li>
 </ul>
-<div id="7fc48ddc" class="cell" data-execution_count="18">
+<div id="9e97a371" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>dd <span class="op">=</span> d.drop_nulls(<span class="st">"nominal_gr"</span>).with_columns(</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    price<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> pl.col(<span class="st">"price_gr"</span>) <span class="op">/</span> <span class="dv">100</span>).log(),</span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    real_part<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> pl.col(<span class="st">"real_gr"</span>) <span class="op">/</span> <span class="dv">100</span>).log(),</span>

@@ -43,9 +43,8 @@ name and the start date.
 ```
 
 **1.2** Write the code that downloads the domestic producer price index from January 2003 to December
-2026 with `request()` and saves it as `data/my_ppi.csv`, as in the lecture. EVDS has given
-this series a new code since the course files were downloaded: `TP.YURTICIUFE.BE36` (in `evds_ppi.csv`
-it is `TP_TUFE1YI_T1`).
+2026 with `request()` and saves it as `data/my_ppi.csv`, as in the lecture. The
+code of the series is `TP.YURTICIUFE.BE36`.
 
 The download runs only if the file does not exist and the key is set (`Sys.getenv("EVDS_KEY") != ""`). Then
 read `data/my_ppi.csv` if it exists, otherwise `data/evds_ppi.csv`, with all columns as text, and
@@ -60,8 +59,8 @@ print the first row. Never write the key into the file.
 # Part 2: Cleaning
 
 **2.1** Read `data/evds_ppi.csv` with all columns as text and build a table `ppi` with three columns:
-`date` (from `Tarih`, the first day of the month), `ppi` (`TP_TUFE1YI_T1`) and `energy`
-(`TP_TUFE1YI_T118`, electricity, gas and steam), the last two as numbers. Are there missing values? In
+`date` (from `Tarih`, the first day of the month), `ppi` (`TP_YURTICIUFE_BE36`) and `energy`
+(`TP_YURTICIUFE_D`, electricity, gas and steam), the last two as numbers. Are there missing values? In
 which year is the mean of `ppi` about 100?
 
 *Check: 287 months; the mean is 99.5 in that year.*

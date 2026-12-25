@@ -29,11 +29,11 @@ evds_cpi_weights.csv,bie_tukfiyagrlk,TP.TUKFIYAGRLK.10,10. Eğitim Hizmetleri (A
 evds_cpi_weights.csv,bie_tukfiyagrlk,TP.TUKFIYAGRLK.11,11. Lokantalar ve Konaklama Hizmetleri (Ana Grup Ağırlıkları),11. Restaurants and Accommodation Services (Weights by Main Expenditure Groups),YILLIK,ORTALAMA,01-01-2016,01-01-2026
 evds_cpi_weights.csv,bie_tukfiyagrlk,TP.TUKFIYAGRLK.12,12. Sigorta ve Finansal Hizmetler (Ana Grup Ağırlıkları),12. Insurance and Financial Services (Weights by Main Expenditure Groups),YILLIK,ORTALAMA,01-01-2016,01-01-2026
 evds_cpi_weights.csv,bie_tukfiyagrlk,TP.TUKFIYAGRLK.13,"13. Kişisel Bakım, Sosyal Koruma ve Çeşitli Mal ve Hizmetler","13. Personal Care, Social Protection, and Miscellaneous Goods and Services (Weights by Main Expenditure Groups)",YILLIK,ORTALAMA,01-01-2016,01-01-2026
-evds_ppi.csv,bie_tufe1yi,TP.TUFE1YI.T1,1.Yurt İçi Üretici Fiyat Endeksi,1. Domestic PPI general,AYLIK,ORTALAMA,01-01-1982,01-11-2026
-evds_ppi.csv,bie_tufe1yi,TP.TUFE1YI.T2,2. Madencilik ve Taşocakçılığı,2. Mining and Quarrying,AYLIK,ORTALAMA,01-01-1982,01-11-2026
-evds_ppi.csv,bie_tufe1yi,TP.TUFE1YI.T15,3. İmalat,3. Manufacturing,AYLIK,ORTALAMA,01-01-1982,01-11-2026
-evds_ppi.csv,bie_tufe1yi,TP.TUFE1YI.T118,4. Elektrik Gaz Buhar ve İklimlendirme Üretimi ve Dağıtımı,4. Electricity Gas Steam and Air Conditioning,AYLIK,ORTALAMA,01-01-1982,01-11-2026
-evds_ppi.csv,bie_tufe1yi,TP.TUFE1YI.T123,5. Su Temini Kanalizasyon Atık Yönetimi ve İyileştirme  Faaliyetleri,5. Water Water Treatment and Supply Services,AYLIK,ORTALAMA,01-01-1982,01-11-2026
+evds_ppi.csv,bie_yuiufe,TP.YURTICIUFE.BE36,Yurt İçi Üretici Fiyat Endeksi,Domestic PPI genera,AYLIK,ORTALAMA,01-01-1982,01-11-2026
+evds_ppi.csv,bie_yuiufe,TP.YURTICIUFE.B,Madencilik ve Taş Ocakçılığı,Mining and Quarring,AYLIK,ORTALAMA,01-01-1982,01-11-2026
+evds_ppi.csv,bie_yuiufe,TP.YURTICIUFE.C,İmalat Ürünleri,Manufactured Products,AYLIK,ORTALAMA,01-01-1982,01-11-2026
+evds_ppi.csv,bie_yuiufe,TP.YURTICIUFE.D,"Elektrik, Gaz, Buhar ve İklimlendirme","Electricity, Gas, Steam and Air Conditioning",AYLIK,ORTALAMA,01-01-1982,01-11-2026
+evds_ppi.csv,bie_yuiufe,TP.YURTICIUFE.E,"Su Temini, Kanalizasyon, Atık Yönetimi ve İyileştirme Faaliyetleri","Water Supply Sewerage, Waste Management and Remediatıon Services",AYLIK,ORTALAMA,01-01-1982,01-11-2026
 evds_card.csv,bie_kkhartut,TP.KKHARTUT.KT1,TOPLAM (*),TOTAL (*),HAFTALIK(CUMA),KÜMÜLATİF,07-03-2014,27-11-2026
 evds_card.csv,bie_kkhartut,TP.KKHARTUT.KT2,Araba Kiralama,Car Rental,HAFTALIK(CUMA),KÜMÜLATİF,07-03-2014,27-11-2026
 evds_card.csv,bie_kkhartut,TP.KKHARTUT.KT3,Araç Kiralama-Satış/Servis/Yedek Parça,"Car Rental, Sales, Service, Parts",HAFTALIK(CUMA),KÜMÜLATİF,07-03-2014,27-11-2026
