@@ -217,7 +217,7 @@ el_y.join(gdp.select("year", "gdp_gr"), on="year", how="left")
 
 - Always keep the number of months (`n`): an annual sum of 11 months is not an annual value.
 - `how="left"`: keep all years of the electricity data; GDP growth is missing (`null`) where the GDP file has no year.
-- Week 4: joins and period alignment in more detail.
+- Week 4: joins in more detail.
 
 # Summary
 
