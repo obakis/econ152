@@ -310,7 +310,7 @@ head(regions, 3)
 ```
 
 - Same column name, different content: here `nuts1` is a number (1–12) and the code is in `ibbs_1`. Rename before joining.
-- Some names end with a space in the file (`"Batı Marmara "`). readxl removes leading and trailing spaces by default (`trim_ws = TRUE`); with other readers, `trimws()` does it:
+- One name ends with a space in the file (`"Batı Marmara "`). readxl removes leading and trailing spaces by default (`trim_ws = TRUE`); with other readers, `trimws()` does it:
 
 ```{r}
 read_excel("../data/prov-nuts_match.xlsx", sheet = "Sheet2", trim_ws = FALSE) |>

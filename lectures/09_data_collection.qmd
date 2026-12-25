@@ -139,6 +139,8 @@ path = Path("data/evds_fx_monthly.csv")
 if not path.exists():
     rows = evds.get_data(["TP.DK.USD.A.YTL", "TP.DK.EUR.A.YTL"], startdate="01-01-2000",
                          enddate="01-12-2026", frequency=5, aggregation_types="avg", raw=True)
+    # every value as text: UNIXTIME arrives as a nested value, which CSV cannot hold
+    rows = [{k: None if v is None else str(v) for k, v in r.items()} for r in rows]
     pl.DataFrame(rows).write_csv(path)
 fx_raw = pl.read_csv(path, infer_schema_length=0)
 ```
@@ -178,7 +180,7 @@ meta = pl.read_csv("../data/evds_meta.csv")
 fx_raw.select(pl.col("Tarih").str.to_date("%Y-%m"))
 ```
 
-- `%Y-%m` does not read `2000-1`: a date needs a day, and the month has no leading zero. Add the day and use `%Y-%m-%d`:
+- `%Y-%m` does not read `2000-1`: without a day, polars expects a month with two digits (`2000-01`). Add the day and use `%Y-%m-%d`, which also reads `2000-1-1`:
 
 ```{python}
 fx = (

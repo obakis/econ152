@@ -189,7 +189,7 @@ as.Date(head(fx_raw$Tarih, 3), format = "%Y-%m")
 
 ```{r}
 fx <- fx_raw |>
-  select(-UNIXTIME) |>
+  select(-starts_with("UNIXTIME")) |>      # your own download: UNIXTIME.$numberLong
   rename(date = Tarih, usd = TP_DK_USD_A_YTL, eur = TP_DK_EUR_A_YTL) |>
   mutate(
     date = as.Date(paste0(date, "-1"), format = "%Y-%m-%d"),
