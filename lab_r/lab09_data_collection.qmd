@@ -7,10 +7,13 @@ execute:
   warning: false
 ---
 
-Put this file into your `econ152` folder and these files into its `data` subfolder: `evds_groups.csv`,
-`evds_meta.csv`, `evds_ppi.csv`, `evds_card.csv`. For Part 1.2 with your own download you need an
-EVDS account and API key (set `EVDS_KEY` in the terminal before you start R or Positron, or in
-the `.Renviron` file of your home folder; week 9 notes). Write your code in the empty chunks.
+Put this file into your `econ152` folder and `evds_groups.csv`, `evds_ppi.csv` and `evds_card.csv`
+into its `data` subfolder (course page, weekly schedule). Write your code in the empty chunks and run
+them in order.
+
+Task 1.2 downloads data only if you have an EVDS key. Set `EVDS_KEY` in the terminal before you start
+R or Positron, or in the `.Renviron` file of your home folder (week 9 notes); without a key the task
+reads the course file.
 
 ## Setup
 
@@ -20,27 +23,35 @@ Run this chunk first.
 #| label: setup
 library(dplyr)
 library(readr)
-library(ggplot2)
 library(httr2)
 library(jsonlite)
 
-options(pillar.sigfig = 6)
+options(pillar.sigfig = 6)   # tables: 6 significant digits (default 3)
 ```
 
 # Part 1: Finding and downloading a series
 
-**1.1** Read `data/evds_groups.csv` (all columns as text: `col_types = cols(.default = "c")`). Which
-current data groups (not marked "Archive") have "Producer Price Index" in their English name? Show
-code, name, frequency and start date.
+**1.1** Read `data/evds_groups.csv` with all columns as text (`col_types = cols(.default = "c")`).
+Which data groups have "Producer Price Index" in their English name (`DATAGROUP_NAME_ENG`) and are not
+marked "Archive"? In a filter, `!` before a condition means "not": `!grepl("b", a)`. Show the code, the
+name and the start date.
+
+*Check: 4 data groups.*
 
 ```{r}
 
 ```
 
-**1.2** Write the code that downloads the general domestic PPI (`TP.TUFE1YI.T1`), monthly, from
-January 2003, and saves it as `data/my_ppi.csv`. Download only if the file does not exist **and** the
-key `EVDS_KEY` is set (`Sys.getenv("EVDS_KEY") != ""`); otherwise read `data/evds_ppi.csv`,
-which has the same series. Never write the key into the file.
+**1.2** Write the code that downloads the domestic producer price index from January 2003 to December
+2026 with `request()` and saves it as `data/my_ppi.csv`, as in the lecture. EVDS has given
+this series a new code since the course files were downloaded: `TP.YURTICIUFE.BE36` (in `evds_ppi.csv`
+it is `TP_TUFE1YI_T1`).
+
+The download runs only if the file does not exist and the key is set (`Sys.getenv("EVDS_KEY") != ""`). Then
+read `data/my_ppi.csv` if it exists, otherwise `data/evds_ppi.csv`, with all columns as text, and
+print the first row. Never write the key into the file.
+
+*Check: 94.32 in January 2003.*
 
 ```{r}
 
@@ -48,23 +59,12 @@ which has the same series. Never write the key into the file.
 
 # Part 2: Cleaning
 
-**2.1** Read `data/evds_ppi.csv` with all columns as text. Use `data/evds_meta.csv` to find the names
-of its five series.
+**2.1** Read `data/evds_ppi.csv` with all columns as text and build a table `ppi` with three columns:
+`date` (from `Tarih`, the first day of the month), `ppi` (`TP_TUFE1YI_T1`) and `energy`
+(`TP_TUFE1YI_T118`, electricity, gas and steam), the last two as numbers. Are there missing values? In
+which year is the mean of `ppi` about 100?
 
-```{r}
-
-```
-
-**2.2** Build a clean table `ppi`: drop `UNIXTIME`, turn `Tarih` into a date (first day of the
-month), give the series short names (`ppi`, `mining`, `manuf`, `energy`, `water`) and turn them into
-numbers.
-
-```{r}
-
-```
-
-**2.3** Check: missing values, first and last month, and that consecutive months are 28–31 days
-apart. In which year is the index about 100 on average, and what does that tell you about its base?
+*Check: 287 months; the mean is 99.5 in that year.*
 
 ```{r}
 
@@ -72,33 +72,14 @@ apart. In which year is the index about 100 on average, and what does that tell 
 
 # Part 3: Weekly data
 
-**3.1** Read `data/evds_card.csv` (card spending, thousand TL, weekly). Keep the date and the total
-(`TP_KKHARTUT_KT1`, see the metadata), turn the date (`dd-mm-yyyy`) into a date and the total into
-billion TL. From which week on is the total available?
+**3.1** Read `data/evds_card.csv` (weekly card spending, thousand TL) with all columns as text. Keep
+the date (`Tarih`, `dd-mm-yyyy`) and the total (`TP_KKHARTUT_KT1`) in billion TL, and drop the weeks
+without a total. Add up the weeks of each month and count them (`as.Date(format(date, "%Y-%m-01"))` is
+the first day of the month). Write one sentence: why can the total of October 2026 not be compared
+directly with that of November 2026?
+
+*Check: 3,291 in October 2026, 2,825 in November 2026.*
 
 ```{r}
 
 ```
-
-**3.2** Aggregate to months: the sum of the weekly values and the number of weeks per month (hint:
-`as.Date(format(date, "%Y-%m-01"))` is the first day of the month). Why is the number of weeks not
-always the same, and why is a monthly sum of weekly flows only an approximation of the true monthly
-flow?
-
-```{r}
-
-```
-
-# Part 4: From data to information
-
-**4.1** Compute the annual percentage change (over 12 months) of the PPI and of monthly card spending.
-Plot both in one figure from 2016 on. Which one is a price, which one a nominal value?
-
-```{r}
-
-```
-
-# Final question
-
-Your file reads a CSV file instead of calling the API each time it runs. Give two reasons why, and
-say what you would write in your report so that a reader can repeat the download.

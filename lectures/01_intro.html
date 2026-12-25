@@ -112,10 +112,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 <script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
 
-
-
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
-
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -661,8 +658,8 @@ window.Quarto = {
 ├── pyproject.toml, uv.lock   (from the course page)
 ├── .venv/                    (created by uv sync; never edit, never share)
 ├── data/                     (data files used by the labs)
-├── lab01_intro.ipynb
-├── lab02_....ipynb
+├── lab02_io.ipynb
+├── lab03_....ipynb
 └── ...</code></pre>
 <ul>
 <li>Labs read data with relative paths such as <code>"data/tur_gdp-un-inf.xlsx"</code>. Python looks for the file relative to the <strong>working directory</strong>, i.e.&nbsp;the folder of the notebook.</li>
@@ -672,7 +669,7 @@ window.Quarto = {
 <section id="check-the-environment" class="level2" data-number="3.4">
 <h2 data-number="3.4" class="anchored" data-anchor-id="check-the-environment"><span class="header-section-number">3.4</span> Check the environment</h2>
 <p>The first cell of every notebook can tell you which Python is running:</p>
-<div id="a59499d3" class="cell" data-execution_count="2">
+<div id="17720ef1" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Python version:"</span>, sys.version.split()[<span class="dv">0</span>])</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Polars version:"</span>, pl.__version__)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -715,7 +712,7 @@ Polars version: 2.2.0</code></pre>
 <span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li><code>uv run quarto preview report.qmd</code> shows a live preview; <code>uv run quarto render report.qmd --to pdf</code> (or <code>docx</code>, <code>html</code>) produces the final file.</li>
-<li>Quarto also renders notebooks: <code>uv run quarto render lab01_intro.ipynb --to html</code>.</li>
+<li>Quarto also renders notebooks: <code>uv run quarto render lab02_io.ipynb --to html</code>.</li>
 <li>These notes are Quarto documents.</li>
 </ul>
 </section>
@@ -727,7 +724,7 @@ Polars version: 2.2.0</code></pre>
 <ul>
 <li>These are the building blocks we use every week. Chapters 2–3 of McKinney (2022) cover them in more detail.</li>
 </ul>
-<div id="d549ea59" class="cell" data-execution_count="3">
+<div id="a56134c8" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>price <span class="op">=</span> <span class="dv">250</span>        <span class="co"># TL</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>quantity <span class="op">=</span> <span class="dv">3</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>total <span class="op">=</span> price <span class="op">*</span> quantity</span>
@@ -749,7 +746,7 @@ Total: 750 TL</code></pre>
 </section>
 <section id="lists-and-dictionaries" class="level2" data-number="4.2">
 <h2 data-number="4.2" class="anchored" data-anchor-id="lists-and-dictionaries"><span class="header-section-number">4.2</span> Lists and dictionaries</h2>
-<div id="81d8291f" class="cell" data-execution_count="4">
+<div id="fa8abedd" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>years <span class="op">=</span> [<span class="dv">2014</span>, <span class="dv">2015</span>, <span class="dv">2016</span>, <span class="dv">2017</span>]          <span class="co"># list: ordered, indexed from 0</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(years[<span class="dv">0</span>], years[<span class="op">-</span><span class="dv">1</span>])                  <span class="co"># first and last element</span></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(years[<span class="dv">1</span>:<span class="dv">3</span>])                           <span class="co"># slicing: elements 1 and 2</span></span>
@@ -766,7 +763,7 @@ Paris</code></pre>
 </section>
 <section id="loops-and-functions" class="level2" data-number="4.3">
 <h2 data-number="4.3" class="anchored" data-anchor-id="loops-and-functions"><span class="header-section-number">4.3</span> Loops and functions</h2>
-<div id="dd8b5bfb" class="cell" data-execution_count="5">
+<div id="d5a37347" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># loop: do the same thing for every element</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> y <span class="kw">in</span> years:</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Year:"</span>, y)</span>
@@ -810,7 +807,7 @@ Year: 2017
 <ul>
 <li><code>tur_gdp-un-inf.xlsx</code>: annual data for Türkiye. Main variables: <code>gdp_gr</code> (real GDP growth, %), <code>un</code> (unemployment rate, %), <code>inf</code> (inflation, %), <code>cpi94</code> (CPI, 1994 = 100), <code>ngdp</code> (nominal GDP).</li>
 </ul>
-<div id="f67a6fa9" class="cell" data-execution_count="6">
+<div id="b1b46e9d" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pl.read_excel(<span class="st">"../data/tur_gdp-un-inf.xlsx"</span>)</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.shape)</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -926,7 +923,7 @@ Year: 2017
 </section>
 <section id="summaries" class="level2" data-number="5.2">
 <h2 data-number="5.2" class="anchored" data-anchor-id="summaries"><span class="header-section-number">5.2</span> Summaries</h2>
-<div id="de5740c1" class="cell" data-execution_count="7">
+<div id="558ecda6" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>df.select(<span class="st">"gdp_gr"</span>, <span class="st">"un"</span>, <span class="st">"inf"</span>).describe()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="7">
 <div><style>
@@ -1012,7 +1009,7 @@ Year: 2017
 </div>
 </div>
 </div>
-<div id="9fad8163" class="cell" data-execution_count="8">
+<div id="14813c9d" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># the year with the highest inflation</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>df.sort(<span class="st">"inf"</span>, descending<span class="op">=</span><span class="va">True</span>).select(<span class="st">"year"</span>, <span class="st">"inf"</span>).head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="8">
@@ -1056,7 +1053,7 @@ Year: 2017
 </section>
 <section id="a-first-plot" class="level2" data-number="5.3">
 <h2 data-number="5.3" class="anchored" data-anchor-id="a-first-plot"><span class="header-section-number">5.3</span> A first plot</h2>
-<div id="1635467f" class="cell" data-execution_count="9">
+<div id="c2d4b409" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>ax.plot(df[<span class="st">"year"</span>], df[<span class="st">"inf"</span>], marker<span class="op">=</span><span class="st">"o"</span>, label<span class="op">=</span><span class="st">"Inflation"</span>)</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>ax.plot(df[<span class="st">"year"</span>], df[<span class="st">"un"</span>], marker<span class="op">=</span><span class="st">"s"</span>, label<span class="op">=</span><span class="st">"Unemployment"</span>)</span>
@@ -1080,7 +1077,7 @@ Year: 2017
 <h2 data-number="5.4" class="anchored" data-anchor-id="what-comes-next"><span class="header-section-number">5.4</span> What comes next</h2>
 <ul>
 <li>Week 2: reading and writing data in different formats (CSV, Excel, JSON, Parquet), polars data structures.</li>
-<li>Before next week: finish the installation (<code>notes_setup.txt</code>), create your <code>econ152</code> folder and run <code>lab01_intro.ipynb</code>.</li>
+<li>Before next week: finish the installation (<code>notes_setup.txt</code>), create your <code>econ152</code> folder and render the example report of this page.</li>
 <li>Start thinking about your project group and a topic.</li>
 </ul>
 

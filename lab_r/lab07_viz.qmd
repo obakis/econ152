@@ -8,7 +8,8 @@ execute:
 ---
 
 Put this file into your `econ152` folder and `tur_gdp-un-inf.csv`, `provinces.parquet`,
-`nuts1.parquet` and `pwt10.parquet` into its `data` subfolder. Write your code in the empty chunks.
+`nuts1.parquet` and `pwt10.parquet` into its `data` subfolder (course page, weekly schedule). Write
+your code in the empty chunks and run them in order.
 
 ## Setup
 
@@ -17,7 +18,6 @@ Run this chunk first.
 ```{r}
 #| label: setup
 library(dplyr)
-library(tidyr)
 library(readr)
 library(nanoparquet)
 library(ggplot2)
@@ -27,77 +27,55 @@ theme_set(theme_minimal())
 
 ## Task 0: Load the data
 
-Read `data/tur_gdp-un-inf.csv` into `gdp` (`read_csv()`), `data/provinces.parquet` into `prov` (add
-the region names from `data/nuts1.parquet` with a `left_join()`) and `data/pwt10.parquet` into `pwt`
-(convert `country` to text with `as.character()`).
+Read `data/tur_gdp-un-inf.csv` into `gdp`. Read `data/provinces.parquet`, keep 2024 and add the
+region names from `data/nuts1.parquet` (`distinct(nuts1, region)`, `left_join()` by `nuts1`): call the
+result `p24`. Read `data/pwt10.parquet` into `pwt` and convert `country` to text.
 
 ```{r}
 
 ```
 
-# Part 1: Time series
+# Part 1: A time series
 
-**1.1** Plot the unemployment rate over time. Add a horizontal line at its mean, axis labels with
-units, a title and the source below the figure (`labs(caption = )`).
+**1.1** Plot the unemployment rate (`un`) over time with a horizontal line at its mean
+(`geom_hline()`), axis labels with units, a title and the source below the figure (`caption`). Save
+the figure as `unemployment.png` (300 dpi) and as `unemployment.pdf`, 6 × 3 inches (`ggsave()`).
 
-```{r}
-
-```
-
-**1.2** Plot nominal GDP (`ngdp`) and real GDP deflated by the CPI (`ngdp / cpi94 * 100`) in two
-panels with a common x-axis: two plots in one chunk, placed one above the other with the chunk
-option `#| layout-nrow: 2`. Use a log scale for nominal GDP (`scale_y_log10()`). Why does it need
-one and real GDP not?
+*Check: the line is at 8.77%.*
 
 ```{r}
 
 ```
 
-# Part 2: Categories and distributions
+# Part 2: Provinces
 
-**2.1** Horizontal bar chart of the ten provinces with the highest **exports per capita** (US\$) in
-2024, sorted (`reorder()`). (`x` is in thousand US\$.)
+**2.1** Draw a horizontal bar chart of the ten provinces with the highest exports per person in 2024,
+in US\$, sorted (`x` is in thousand US\$, `pop` in persons).
 
-```{r}
-
-```
-
-**2.2** Histogram of the net migration rate (`mig_rate`) in 2024. Then a box plot by region, ordered
-by the median (`reorder(region, mig_rate, FUN = median)`), with the individual provinces as points
-and a horizontal line at zero.
+*Check: İstanbul 7,354, Çorum 6,652; the tenth is Manisa with 2,283.*
 
 ```{r}
 
 ```
 
-# Part 3: Relations
+**2.2** Draw box plots of the net migration rate (`mig_rate`) in 2024 by region, ordered by the
+median (`reorder(region, mig_rate, FUN = median)`), with the provinces as points and a horizontal line
+at zero. Which region has the lowest median and which one the highest?
 
-**3.1** Scatter plot for 2019 of GDP per capita (`rgdpna / pop`, log scale) against the investment
-share `csh_i`. Highlight and label Turkey and two other countries of your choice.
-
-```{r}
-
-```
-
-**3.2** Line plot (`colour = country`) of GDP per capita for Turkey and three countries of your
-choice, 1990–2019.
+*Check: the two medians are -20.3 and 5.3.*
 
 ```{r}
 
 ```
 
-# Part 4: Saving
+# Part 3: Countries
 
-**4.1** Save the figure of 1.1 as `unemployment.pdf` and `unemployment.png` (300 dpi) with
-`ggsave(..., width = 6, height = 3)`. Insert the PNG into a Word document and compare it with a
-screenshot of the plot.
+**3.1** Draw a scatter plot of the countries of `pwt` in 2019: GDP per capita (`rgdpna / pop`, log
+scale) against the share of investment in GDP (`csh_i`). Leave out the countries without one of the
+two values, and highlight and label Turkey. Write one sentence on the relation you see.
+
+*Check: 183 countries; Turkey has 0.268 and 26,883 US\$.*
 
 ```{r}
 
 ```
-
-# Final question
-
-Take one figure you made today and check it against the checklist of the lecture (question, labels
-and units, source, scale, sorting, size). What would you change before putting it into your project
-report?

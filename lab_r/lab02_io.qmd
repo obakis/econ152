@@ -8,8 +8,8 @@ execute:
 ---
 
 Put this file into your `econ152` folder and `tur_gdp-un-inf.xlsx` and `elektrik_df.csv` into its
-`data` subfolder (download them from the course page). The lab writes a few small files into your
-course folder.
+`data` subfolder (course page, weekly schedule). The lab writes three small files into your course
+folder. Write your code in the empty chunks and run them in order.
 
 ## Setup
 
@@ -20,106 +20,54 @@ Run this chunk first.
 library(dplyr)
 library(readr)
 library(readxl)
-library(jsonlite)
 library(nanoparquet)
 library(DBI)
 library(RSQLite)
 ```
 
-# Part 1: Basic data structures
+# Part 1: One column
 
-**1.1** Read `data/tur_gdp-un-inf.xlsx` into `gdp`. Print its dimensions and the type of every
-column (`glimpse(gdp)`). Which type does `year` have? Is that the type you expected for years?
+**1.1** Read `data/tur_gdp-un-inf.xlsx` into `gdp` (`read_excel()`). Take the unemployment rate as a
+vector, `un <- gdp$un`, and print its type (`class(un)`), its length (`length(un)`) and its mean
+(`mean(un)`).
 
-```{r}
-
-```
-
-**1.2** Extract the unemployment column as a vector `un` (`gdp$un`). Print its type, its length and
-its mean.
+*Check: 37 values, mean 8.77.*
 
 ```{r}
 
 ```
 
-**1.3** Which columns have missing values, and how many (`colSums(is.na(gdp))`)? The column
-`gdp_gr_1` is the growth rate of the previous year. Why is its first value missing?
+# Part 2: An SQL query
 
-```{r}
-
-```
-
-**1.4** Convert `year` to integer (`as.integer`) and `un` to text (`as.character`) with `mutate()`.
-Print the new types (`glimpse()`). Why is it a problem if numbers are stored as text?
-
-```{r}
-
-```
-
-# Part 2: File formats
-
-**2.1** Read `data/elektrik_df.csv` into `el` and show its first rows. Which file did you read with
-`read_excel()`, which one with `read_csv()`, and why?
-
-```{r}
-
-```
-
-**2.2** Save `el` in your course folder as JSON (`write_json(el, "el.json", digits = NA)`), Parquet
-(`el.parquet`) and CSV (`el_copy.csv`).
-
-```{r}
-
-```
-
-**2.3** Read each of the three files back and check that nothing changed:
-`all.equal(as.data.frame(<file read back>), as.data.frame(el))`.
-
-```{r}
-
-```
-
-**2.4** Print the size of each file (`file.size()`). Then open `el.json` and `el_copy.csv` in your
-editor: how do they differ?
-
-```{r}
-
-```
-
-# Part 3: A first SQL query
-
-**3.1** Run the code below: it creates a small SQLite database `energy.db` with the electricity
-data, as in the lecture.
+**2.1** Start your chunk with this code. It reads the monthly electricity consumption and writes it
+into a small database, as in the lecture:
 
 ```r
+el <- read_csv("data/elektrik_df.csv", show_col_types = FALSE)
 con <- dbConnect(SQLite(), "energy.db")
 dbExecute(con, "DROP TABLE IF EXISTS el")
 dbExecute(con, "CREATE TABLE el (year INTEGER, month INTEGER, el REAL)")
 dbAppendTable(con, "el", el)
 ```
 
-```{r}
+The query of the lecture returns the total of each year (`SUM(el)`). Change it so that it returns
+the monthly average of each year (`AVG(el)`), and run it with `dbGetQuery()`.
 
-```
-
-**3.2** The query of the lecture computes the total consumption of each year (`SUM(el)`). Change it
-so that it returns the monthly average of each year (`AVG(el)`), and run it with `dbGetQuery()`.
-Close the connection with `dbDisconnect(con)`.
+*Check: 17.46 million in 2010, 24.16 million in 2017.*
 
 ```{r}
 
 ```
 
-# Part 4: A date column
+# Part 3: File formats
 
-**4.1** `el` has the columns `year` and `month`. Add a `date` column (first day of each month; hint:
-`as.Date(paste(year, month, 1, sep = "-"))`) and sort by it. What is the type of the new column?
+**3.1** Save `el` in your course folder as `el_copy.csv` (`write_csv()`) and as `el.parquet`
+(`write_parquet()`). Read both files back and compare each one with `el`
+(`all.equal(as.data.frame(...), as.data.frame(el))`). Write one sentence: which of the two files
+would you send to a friend who uses Excel, and why?
+
+*Check: both comparisons give `TRUE`.*
 
 ```{r}
 
 ```
-
-# Final question
-
-You have a cleaned data set. In which format would you (a) send it to a friend who uses Excel, (b)
-keep it for your own work in R? Explain in two sentences.
