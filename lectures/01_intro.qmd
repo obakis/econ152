@@ -156,7 +156,7 @@ print("Polars version:", pl.__version__)
 
 - A notebook is a list of **cells**:
   - code cells: run with Shift + Enter; the output appears below the cell;
-  - markdown cells: text, headings, lists, math such as $\pi_t = 100 \times (P_t/P_{t-1} - 1)$.
+  - markdown cells: text, headings, lists, math such as $y = a + b x$.
 - Cells run in the order **you** run them, not in the order they appear. Before you submit or render: **Restart Kernel and Run All Cells**.
 - Shortcuts: Esc + M (markdown cell), Esc + Y (code cell), Esc + A / B (new cell above / below).
 
@@ -170,12 +170,12 @@ title: "My first report"
 format: html
 ---
 
-## Inflation in Türkiye
+## The data
 
 ```{{python}}
 import polars as pl
 df = pl.read_excel("data/tur_gdp-un-inf.xlsx")
-df.select("year", "inf").tail()
+df.head()
 ```
 ````
 
@@ -190,12 +190,12 @@ df.select("year", "inf").tail()
 - These are the building blocks we use every week. Chapters 2–3 of McKinney (2022) cover them in more detail.
 
 ```{python}
-p_2016 = 24456.88    # price index, 2016
-p_2017 = 27182.43    # price index, 2017
-inflation = (p_2017 / p_2016 - 1) * 100
-print(inflation)
-print(f"Inflation in 2017: {inflation:.1f}%")   # f-string: formatted output
-type(inflation), type(2017), type("Türkiye")
+price = 250        # TL
+quantity = 3
+total = price * quantity
+print(total)
+print(f"Total: {total} TL")   # f-string: text with a value inside
+type(price), type(2.5), type("Türkiye")
 ```
 
 - Integer (`int`), decimal (`float`), text (`str`), logical (`bool`: `True`/`False`).
@@ -205,7 +205,6 @@ type(inflation), type(2017), type("Türkiye")
 
 ```{python}
 years = [2014, 2015, 2016, 2017]          # list: ordered, indexed from 0
-cpi = [21075.82, 22692.51, 24456.88, 27182.43]
 print(years[0], years[-1])                  # first and last element
 print(years[1:3])                           # slicing: elements 1 and 2
 
@@ -214,30 +213,26 @@ capitals["DE"] = "Berlin"
 print(capitals["FR"])
 ```
 
-- The CPI values above are the `cpi94` values of the data set used below (1994 = 100).
-
-## Loops, comprehensions, functions
+## Loops and functions
 
 ```{python}
-# loop: year-on-year inflation from a list of price levels
-infl = []
-for i in range(1, len(cpi)):
-    infl.append(round((cpi[i] / cpi[i - 1] - 1) * 100, 2))
-print(infl)
+# loop: do the same thing for every element
+for y in years:
+    print("Year:", y)
 
-# the same with a list comprehension
-print([round((cpi[i] / cpi[i - 1] - 1) * 100, 2) for i in range(1, len(cpi))])
+# the short form, when the result is a list
+print([y + 1 for y in years])
 
-# the same as a reusable function
-def growth(x):
-    """Percentage change between consecutive elements of x."""
-    return [(b / a - 1) * 100 for a, b in zip(x[:-1], x[1:])]
+# function: a calculation with a name, used many times
+def total_price(price, quantity):
+    """Amount to pay."""
+    return price * quantity
 
-print([round(g, 2) for g in growth(cpi)])
+print(total_price(250, 3), total_price(80, 5))
 ```
 
 - Indentation (4 spaces) defines the body of a loop or function.
-- From next week on we do such calculations on whole columns with polars instead of loops.
+- From next week on we work on whole columns of a data frame with polars; loops are rarely needed.
 
 ## Modules and packages
 

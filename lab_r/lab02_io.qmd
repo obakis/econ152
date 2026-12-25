@@ -35,23 +35,22 @@ column (`glimpse(gdp)`). Which type does `year` have? Is that the type you expec
 
 ```
 
-**1.2** Extract the inflation column as a vector `inf`. Print its type, length, number of missing
-values, mean and maximum.
+**1.2** Extract the unemployment column as a vector `un` (`gdp$un`). Print its type, its length and
+its mean.
 
 ```{r}
 
 ```
 
-**1.3** Which columns have missing values, and how many? (`colSums(is.na(gdp))`). Why do the lagged
-columns (`gdp_gr_1`, `gdp_gr_2`) have missing values at the start?
+**1.3** Which columns have missing values, and how many (`colSums(is.na(gdp))`)? The column
+`gdp_gr_1` is the growth rate of the previous year. Why is its first value missing?
 
 ```{r}
 
 ```
 
-**1.4** Convert `year` to integer (`as.integer`) and `inf` to text (`as.character`). Print the types of
-the two columns and the first three values of `inf`. What happens to `mean()` of `inf` after the
-conversion?
+**1.4** Convert `year` to integer (`as.integer`) and `un` to text (`as.character`) with `mutate()`.
+Print the new types (`glimpse()`). Why is it a problem if numbers are stored as text?
 
 ```{r}
 
@@ -59,70 +58,62 @@ conversion?
 
 # Part 2: File formats
 
-**2.1** Read `data/elektrik_df.csv` into `el`. Save it as JSON (`write_json(..., digits = NA)`), NDJSON
-(`stream_out(el, file("el.ndjson"), digits = NA)`), Parquet and CSV (in your course folder, e.g.
-`el.json`, `el_copy.csv`). Read each file back and check that nothing changed:
+**2.1** Read `data/elektrik_df.csv` into `el` and show its first rows. Which file did you read with
+`read_excel()`, which one with `read_csv()`, and why?
+
+```{r}
+
+```
+
+**2.2** Save `el` in your course folder as JSON (`write_json(el, "el.json", digits = NA)`), Parquet
+(`el.parquet`) and CSV (`el_copy.csv`).
+
+```{r}
+
+```
+
+**2.3** Read each of the three files back and check that nothing changed:
 `all.equal(as.data.frame(<file read back>), as.data.frame(el))`.
 
 ```{r}
 
 ```
 
-**2.2** Compare the file sizes (`file.size()`). Which format is the smallest?
+**2.4** Print the size of each file (`file.size()`). Then open `el.json` and `el_copy.csv` in your
+editor: how do they differ?
 
 ```{r}
 
 ```
 
-# Part 3: SQL
+# Part 3: A first SQL query
 
-**3.1** Create a SQLite database `energy.db` (`dbConnect(SQLite(), "energy.db")`) with a table `el`
-that contains the electricity data (`CREATE TABLE` with `dbExecute()`, then `dbAppendTable()`).
+**3.1** Run the code below: it creates a small SQLite database `energy.db` with the electricity
+data, as in the lecture.
+
+```r
+con <- dbConnect(SQLite(), "energy.db")
+dbExecute(con, "DROP TABLE IF EXISTS el")
+dbExecute(con, "CREATE TABLE el (year INTEGER, month INTEGER, el REAL)")
+dbAppendTable(con, "el", el)
+```
 
 ```{r}
 
 ```
 
-**3.2** With one SQL query (`dbGetQuery()`), compute the average consumption of each calendar month
-over all years (`GROUP BY month`), sorted from the highest to the lowest. Which months have the
-highest consumption?
+**3.2** The query of the lecture computes the total consumption of each year (`SUM(el)`). Change it
+so that it returns the monthly average of each year (`AVG(el)`), and run it with `dbGetQuery()`.
+Close the connection with `dbDisconnect(con)`.
 
 ```{r}
 
 ```
 
-**3.3** Compute the same table with dplyr (`group_by`, `summarise`, `arrange`) and check that the
-results agree. Close the connection with `dbDisconnect(con)`.
+# Part 4: A date column
 
-```{r}
-
-```
-
-# Part 4: Time series and period alignment
-
-**4.1** Add a `date` column (first day of each month; hint: `as.Date(paste(year, month, 1, sep = "-"))`)
-and sort by it.
-
-```{r}
-
-```
-
-**4.2** Compute quarterly totals: group by the first day of the quarter
-(`as.Date(cut(date, "quarter"))`). Keep the number of months in each quarter.
-
-```{r}
-
-```
-
-**4.3** Compute annual totals and the annual growth rate of electricity consumption in percent
-(`100 * (el / lag(el) - 1)`). Join them with real GDP growth (`gdp_gr`) from `gdp`.
-
-```{r}
-
-```
-
-**4.4** Compute the correlation between electricity growth and GDP growth for 2011–2017. How many
-observations is it based on?
+**4.1** `el` has the columns `year` and `month`. Add a `date` column (first day of each month; hint:
+`as.Date(paste(year, month, 1, sep = "-"))`) and sort by it. What is the type of the new column?
 
 ```{r}
 
@@ -130,6 +121,5 @@ observations is it based on?
 
 # Final question
 
-Electricity is a monthly flow and GDP growth an annual rate. Explain in two or three sentences why
-you summed (not averaged) the months, and what you can and cannot conclude from a correlation based
-on so few years.
+You have a cleaned data set. In which format would you (a) send it to a friend who uses Excel, (b)
+keep it for your own work in R? Explain in two sentences.

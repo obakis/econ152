@@ -158,12 +158,12 @@ title: "My first report"
 format: html
 ---
 
-## Inflation in Türkiye
+## The data
 
 ```{{r}}
 library(readxl)
 df <- read_excel("data/tur_gdp-un-inf.xlsx")
-tail(df[, c("year", "inf")])
+head(df)
 ```
 ````
 
@@ -178,22 +178,21 @@ tail(df[, c("year", "inf")])
 - These are the building blocks we use every week.
 
 ```{r}
-p_2016 <- 24456.88    # price index, 2016
-p_2017 <- 27182.43    # price index, 2017
-inflation <- (p_2017 / p_2016 - 1) * 100
-inflation
-sprintf("Inflation in 2017: %.1f%%", inflation)   # formatted output
-c(class(inflation), class(2017L), class("Türkiye"), class(TRUE))
+price <- 250        # TL
+quantity <- 3
+total <- price * quantity
+total
+sprintf("Total: %.0f TL", total)   # text with a value inside
+c(class(price), class(3L), class("Türkiye"), class(TRUE))
 ```
 
-- Decimal (`numeric`), integer (`integer`, written `2017L`), text (`character`), logical (`logical`: `TRUE`/`FALSE`).
+- Decimal (`numeric`), integer (`integer`, written `3L`), text (`character`), logical (`logical`: `TRUE`/`FALSE`).
 - `<-` assigns a value to a name; `==` compares.
 
 ## Vectors and lists
 
 ```{r}
 years <- c(2014, 2015, 2016, 2017)          # vector: ordered, indexed from 1
-cpi <- c(21075.82, 22692.51, 24456.88, 27182.43)
 years[1]; years[length(years)]              # first and last element
 years[2:3]                                  # elements 2 and 3
 
@@ -202,32 +201,28 @@ capitals$DE <- "Berlin"
 capitals$FR
 ```
 
-- The CPI values above are the `cpi94` values of the data set used below (1994 = 100).
 - Indexing in R starts at 1 (Python starts at 0).
 
 ## Loops, vectorized code, functions
 
 ```{r}
-# loop: year-on-year inflation from a vector of price levels
-infl <- c()
-for (i in 2:length(cpi)) {
-  infl <- c(infl, round((cpi[i] / cpi[i - 1] - 1) * 100, 2))
+# loop: do the same thing for every element
+for (y in years) {
+  print(y)
 }
-infl
 
-# the same with vector arithmetic: no loop needed
-round((cpi[-1] / cpi[-length(cpi)] - 1) * 100, 2)
+# arithmetic works on the whole vector: no loop needed
+years + 1
 
-# the same as a reusable function
-growth <- function(x) {
-  # percentage change between consecutive elements of x
-  (x[-1] / x[-length(x)] - 1) * 100
+# function: a calculation with a name, used many times
+total_price <- function(price, quantity) {
+  price * quantity
 }
-round(growth(cpi), 2)
+c(total_price(250, 3), total_price(80, 5))
 ```
 
-- Curly braces `{ }` define the body of a loop or function. `x[-1]` drops the first element.
-- Arithmetic in R works on whole vectors; from next week on we do such calculations on the columns of a data frame with dplyr.
+- Curly braces `{ }` define the body of a loop or function.
+- From next week on we work on whole columns of a data frame with dplyr; loops are rarely needed.
 
 ## Packages and help
 
