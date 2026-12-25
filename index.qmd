@@ -60,7 +60,7 @@ of week 4 and used from week 5 on.
 | 8 | Advanced visualization and exploratory graphics | [Python](lectures/08_viz_advanced.qmd) · [R](lectures_r/08_viz_advanced.qmd) | [provinces.parquet](data/provinces.parquet), [nuts1.parquet](data/nuts1.parquet), [pwt10.parquet](data/pwt10.parquet), [elektrik_df.csv](data/elektrik_df.csv) |
 | 9 | Data collection from national and international institutions | [Python](lectures/09_data_collection.qmd) · [R](lectures_r/09_data_collection.qmd) | [evds_groups.csv](data/evds_groups.csv), [evds_meta.csv](data/evds_meta.csv), [evds_ppi.csv](data/evds_ppi.csv), [evds_card.csv](data/evds_card.csv), [evds_fx_monthly.csv](data/evds_fx_monthly.csv) |
 | 10 | Case study 1: Price indices | [Python](lectures/10_price_indices.qmd) · [R](lectures_r/10_price_indices.qmd) | [evds_cpi.csv](data/evds_cpi.csv), [evds_cpi2003.csv](data/evds_cpi2003.csv), [evds_cpi_weights.csv](data/evds_cpi_weights.csv), [evds_ppi.csv](data/evds_ppi.csv), [evds_card.csv](data/evds_card.csv), [evds_meta.csv](data/evds_meta.csv) |
-| 11 | Case study 2: Provincial monthly foreign trade | [Python](lectures/11_foreign_trade.qmd) · [R](lectures_r/11_foreign_trade.qmd) | [il_xm_13jan-16dec.xlsx](data/il_xm_13jan-16dec.xlsx), [il_xm_17jan-21dec.xlsx](data/il_xm_17jan-21dec.xlsx), [il_xm_22jan-26nov.xlsx](data/il_xm_22jan-26nov.xlsx), [prov-nuts_match.xlsx](data/prov-nuts_match.xlsx), [provinces.parquet](data/provinces.parquet), [evds_trade_index.csv](data/evds_trade_index.csv) |
+| 11 | Case study 2: Provincial monthly foreign trade | [Python](lectures/11_foreign_trade.qmd) · [R](lectures_r/11_foreign_trade.qmd) | [il_xm_13jan-16dec.xlsx](data/il_xm_13jan-16dec.xlsx), [il_xm_17jan-21dec.xlsx](data/il_xm_17jan-21dec.xlsx), [il_xm_22jan-26nov.xlsx](data/il_xm_22jan-26nov.xlsx), [prov-nuts_match.xlsx](data/prov-nuts_match.xlsx), [provinces.parquet](data/provinces.parquet) |
 | 12 | Case study 3: Electricity consumption in Türkiye | [Python](lectures/12_electricity.qmd) · [R](lectures_r/12_electricity.qmd) | [evds_electricity_weekly.csv](data/evds_electricity_weekly.csv), [evds_ipi.csv](data/evds_ipi.csv), [evds_meta.csv](data/evds_meta.csv) |
 | 13–14 | Project presentations: poster and oral defense, see the [syllabus](syllabus.pdf) (Assessment System: Final Exam, Poster Presentation Guidelines, Final Submission Documents) | | |
 
@@ -73,7 +73,6 @@ data files are in the table above.
 
 | Exercise | Related week | Python | R |
 |---|---|---|---|
-| Introduction, the Python environment and reproducible reports | 1 | [Python](lab/lab01_intro.ipynb){download="lab01_intro.ipynb"} | [R](lab_r/lab01_intro.qmd){download="lab01_intro.qmd"} |
 | Data input-output and basic data structures | 2 | [Python](lab/lab02_io.ipynb){download="lab02_io.ipynb"} | [R](lab_r/lab02_io.qmd){download="lab02_io.qmd"} |
 | Data transformation and manipulation | 3 | [Python](lab/lab03_transform.ipynb){download="lab03_transform.ipynb"} | [R](lab_r/lab03_transform.qmd){download="lab03_transform.qmd"} |
 | Data cleaning and merging | 4 | [Python](lab/lab04_clean_merge.ipynb){download="lab04_clean_merge.ipynb"} | [R](lab_r/lab04_clean_merge.qmd){download="lab04_clean_merge.qmd"} |

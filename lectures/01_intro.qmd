@@ -133,8 +133,8 @@ econ152/
 ├── pyproject.toml, uv.lock   (from the course page)
 ├── .venv/                    (created by uv sync; never edit, never share)
 ├── data/                     (data files used by the labs)
-├── lab01_intro.ipynb
-├── lab02_....ipynb
+├── lab02_io.ipynb
+├── lab03_....ipynb
 └── ...
 ```
 
@@ -180,7 +180,7 @@ df.head()
 ````
 
 - `uv run quarto preview report.qmd` shows a live preview; `uv run quarto render report.qmd --to pdf` (or `docx`, `html`) produces the final file.
-- Quarto also renders notebooks: `uv run quarto render lab01_intro.ipynb --to html`.
+- Quarto also renders notebooks: `uv run quarto render lab02_io.ipynb --to html`.
 - These notes are Quarto documents.
 
 # Python essentials
@@ -283,5 +283,5 @@ plt.show()
 ## What comes next
 
 - Week 2: reading and writing data in different formats (CSV, Excel, JSON, Parquet), polars data structures.
-- Before next week: finish the installation (`notes_setup.txt`), create your `econ152` folder and run `lab01_intro.ipynb`.
+- Before next week: finish the installation (`notes_setup.txt`), create your `econ152` folder and render the example report of this page.
 - Start thinking about your project group and a topic.

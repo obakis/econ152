@@ -7,13 +7,18 @@ execute:
   warning: false
 ---
 
-Put this file into your `econ152` folder and these files into its `data` subfolder: the nine
-`il_*.xls` files, `prov-nuts_match.xlsx`, `nuts1_lab_market.xlsx`. The file writes
-`data/provinces.parquet` and `data/nuts1.parquet`; you need them from week 5 on.
+Put this file into your `econ152` folder and these files into its `data` subfolder (course page,
+weekly schedule): the nine files `il_pop.xls`, `il_gdp_pc.xls`, `il_el_pc.xls`, `il_x.xls`,
+`il_m.xls`, `il_birth_rate.xls`, `il_mar_rate.xls`, `il_div_rate.xls`, `il_mig_rate.xls`, and
+`nuts1_lab_market.xlsx` and `prov-nuts_match.xlsx`. Write your code in the empty chunks and run them
+in order.
+
+The lab writes `data/provinces.parquet` and `data/nuts1.parquet`; you need them from week 5 on.
 
 ## Setup
 
-Run this chunk first.
+Run this chunk first. `read_tuik()` is the function of the lecture; `files` gives the variable name
+and the file name of the nine tables.
 
 ```{r}
 #| label: setup
@@ -21,46 +26,47 @@ library(dplyr)
 library(tidyr)
 library(readxl)
 library(nanoparquet)
+
+read_tuik <- function(path, name) {
+  raw <- read_excel(path, col_names = FALSE, col_types = "text",
+                    .name_repair = "unique_quiet")
+  first <- which(!is.na(raw[[1]]))[1]
+  header <- unname(unlist(raw[first - 1, ]))
+  keep <- which(!is.na(header))
+  wide <- raw[first:nrow(raw), c(1, keep)]
+  names(wide) <- c("year", header[keep])
+  wide |>
+    mutate(year = as.integer(year)) |>
+    pivot_longer(-year, names_to = "province", values_to = "value") |>
+    mutate(value = as.numeric(gsub(",", ".", gsub(".", "", value, fixed = TRUE),
+                                   fixed = TRUE))) |>
+    rename("{name}" := value)
+}
+
+files <- c(pop = "il_pop", gdp_pc = "il_gdp_pc", el_pc = "il_el_pc", x = "il_x", m = "il_m",
+           birth_rate = "il_birth_rate", mar_rate = "il_mar_rate", div_rate = "il_div_rate",
+           mig_rate = "il_mig_rate")
 ```
 
-# Part 1: Reading the TurkStat files
+# Part 1: Read and check
 
-**1.1** Copy the function `read_tuik` from the lecture. Use it to read the nine provincial files into
-a named list `tabs` (name: variable name, value: long table):
+**1.1** Read the nine files into a list `tabs`: start with `tabs <- list()`, then a loop
+`for (name in names(files))` with
+`tabs[[name]] <- read_tuik(paste0("data/", files[[name]], ".xls"), name)`. For each table print the
+first and the last year, the number of missing values and the number of different names in `province`
+(`n_distinct()`). Which table has no Türkiye column?
 
-| name | file |
-|------|------|
-| `pop` | `il_pop.xls` |
-| `gdp_pc` | `il_gdp_pc.xls` |
-| `el_pc` | `il_el_pc.xls` |
-| `x` | `il_x.xls` |
-| `m` | `il_m.xls` |
-| `birth_rate` | `il_birth_rate.xls` |
-| `mar_rate` | `il_mar_rate.xls` |
-| `div_rate` | `il_div_rate.xls` |
-| `mig_rate` | `il_mig_rate.xls` |
-
-Hint: a named vector `files <- c(pop = "il_pop", ...)` and a `for` loop over `names(files)`.
+*Check: `x` has 1 missing value and `m` has 3; `mig_rate` has 81 names, the other tables 82.*
 
 ```{r}
 
 ```
 
-**1.2** For each table print: first and last year, number of distinct provinces (`n_distinct()`),
-number of missing values, number of duplicated `province, year` pairs. Which file has no Türkiye column?
+**1.2** Do the provinces add up to Türkiye for exports (`x`) and for imports (`m`)? For each of the
+two compare the sum of the provinces with the Türkiye value, year by year, and show the largest
+absolute difference in %.
 
-```{r}
-
-```
-
-**1.3** Where are the missing values of `x` and `m`? Show the rows.
-
-```{r}
-
-```
-
-**1.4** Check: do the provinces add up to Türkiye for exports (`x`) and for imports (`m`) in each
-year? Show the largest absolute relative difference for each.
+*Check: 0.16% for exports (2013), 18.3% for imports (2022).*
 
 ```{r}
 
@@ -68,78 +74,47 @@ year? Show the largest absolute relative difference for each.
 
 # Part 2: The province panel
 
-**2.1** Read `data/prov-nuts_match.xlsx` (first sheet) and rename `il` to `province`. Build a key
-table with all provinces and the years 2013–2024 (`cross_join()`), then add the nine variables with
-left joins (`relationship = "one-to-one"`). Drop the Türkiye rows before joining. Check: number of
-rows, duplicates, missing values.
+**2.1** Build the panel `prov`: 81 provinces × the years 2013-2024.
+
+- Read the first sheet of `data/prov-nuts_match.xlsx` and rename `il` to `province`.
+- Cross join with the years: `cross_join(key, tibble(year = 2013:2024))`.
+- Add the nine tables with a loop of left joins on `province` and `year`
+  (`relationship = "one-to-one"`), each without its Türkiye rows.
+- Sort by `plaka` and `year` and save as `data/provinces.parquet` (`write_parquet()`).
+
+Print the dimensions and the missing values.
+
+*Check: 972 rows and 15 columns; 1 missing value in `x`, 3 in `m`, none elsewhere.*
 
 ```{r}
 
 ```
 
-**2.2** Before 2.1 you should have checked that the province names are the same in all files. Do it
-now with anti joins against `key`.
+# Part 3: The regional panel
+
+**3.1** This is the code of the lecture that cleans the labor-market table of the 12 regions:
+
+```r
+regions <- read_excel("data/prov-nuts_match.xlsx", sheet = "Sheet2") |>
+  transmute(nuts1 = ibbs_1, region = trimws(Bolge))
+nuts1 <- read_excel("data/nuts1_lab_market.xlsx", skip = 1) |>
+  rename(year = yil) |>
+  mutate(year = as.integer(year),
+         nuts1 = tolower(nuts1),
+         across(c(lfp, unemp, unemp_na, emp),
+                \(v) as.numeric(gsub(",", ".", v, fixed = TRUE)))) |>
+  select(-region) |>
+  left_join(regions, by = "nuts1", relationship = "many-to-one") |>
+  select(nuts1, region, year, lfp, unemp, unemp_na, emp) |>
+  arrange(nuts1, year)
+```
+
+Run it and save the result as `data/nuts1.parquet`. In which years is the non-agricultural
+unemployment rate `unemp_na` missing (`is.na()`)? Write one sentence: up to which year can you use
+`unemp_na` in a report?
+
+*Check: 264 rows; `unemp_na` is missing in 2021-2025.*
 
 ```{r}
 
 ```
-
-**2.3** Save `prov`, sorted by `plaka` and `year`, as `data/provinces.parquet`
-(`write_parquet()` from nanoparquet).
-
-```{r}
-
-```
-
-# Part 3: The NUTS-1 panel
-
-**3.1** Read `data/nuts1_lab_market.xlsx` with the short names as header. Rename `yil` to `year`
-(as an integer), make the codes lowercase, turn the four rates into numbers.
-
-```{r}
-
-```
-
-**3.2** Replace the broken region names with the names of the second sheet of
-`prov-nuts_match.xlsx` (watch the column names, remove trailing spaces). Check: 12 regions × 22
-years, no duplicates. In which years is `unemp_na` missing?
-
-```{r}
-
-```
-
-**3.3** Save `nuts1` as `data/nuts1.parquet`.
-
-```{r}
-
-```
-
-# Part 4: Joining the two levels
-
-**4.1** For 2024, aggregate the provinces to NUTS-1 regions: total population, total GDP
-(`pop * gdp_pc`), total exports. Compute GDP per capita and exports per capita of each region from
-the sums. Then add the unemployment rate from `nuts1` (`relationship = "one-to-one"`).
-
-```{r}
-
-```
-
-**4.2** Add `mean_gdp_pc`, the simple mean of the provinces' `gdp_pc` (as in the lecture), and compare
-`gdp_pc` with it. In which region is the difference largest, and why?
-
-```{r}
-
-```
-
-**4.3** Add the regional unemployment rate of each year to the province panel
-(`relationship = "many-to-one"`). How many distinct values of `unemp` are there in 2024, and why not
-81?
-
-```{r}
-
-```
-
-# Final question
-
-After 4.3 you could compute the correlation between `gdp_pc` and `unemp` over the 81 provinces. Why
-would this look like 81 observations but carry the information of only 12?

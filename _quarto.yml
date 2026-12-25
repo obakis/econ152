@@ -11,7 +11,9 @@ project:
     - /data/*.xls
     - /data/*.parquet
     - /lab/*.ipynb
+    - "!/lab/lab01_intro.ipynb"
     - /lab_r/*.qmd
+    - "!/lab_r/lab01_intro.qmd"
     - /mypackages.txt
     - /install_packages.R
     - /test/

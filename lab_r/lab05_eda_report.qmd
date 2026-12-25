@@ -8,8 +8,9 @@ execute:
 ---
 
 Put this file into your `econ152` folder. Its `data` subfolder needs `provinces.parquet` and
-`nuts1.parquet` (from lab 4) and `tur_gdp-un-inf.csv`. For Part 4 you also need
-`midterm_report_r.qmd` (course page).
+`nuts1.parquet` (you saved them in lab 4; they are also on the course page, weekly schedule) and
+`tur_gdp-un-inf.csv`. For Part 4 you also need `midterm_report_r.qmd` (course page, week 6). Write
+your code in the empty chunks and run them in order.
 
 ## Setup
 
@@ -18,82 +19,39 @@ Run this chunk first.
 ```{r}
 #| label: setup
 library(dplyr)
-library(tidyr)
 library(readr)
-library(ggplot2)
 library(nanoparquet)
-
-theme_set(theme_minimal())
 ```
 
 ## Task 0: Load the data
 
-Read `data/provinces.parquet` and `data/nuts1.parquet` (you saved them in lab 4) with
-`read_parquet()`. Add GDP in billion US\$ (`pop * gdp_pc / 1e9`) and exports as a share of GDP in %
-(`x` is in thousand US\$). Keep 2023 in `p23` and add the region name and the unemployment rate of
-2023 from `nuts1`.
+Read `data/provinces.parquet` into `prov` (`read_parquet()`) and add GDP in billion US\$
+(`gdp = pop * gdp_pc / 1e9`). Read `data/nuts1.parquet` into `nuts1`. Keep the year 2023 of `prov` in
+`p23` and add the `region` and `unemp` columns of 2023 from `nuts1` (`left_join()` by `nuts1`,
+`relationship = "many-to-one"`).
 
 ```{r}
 
 ```
 
-# Part 1: Distributions
+# Part 1: Outliers
 
-**1.1** Summary statistics (n, mean, standard deviation, minimum, quartiles, maximum) of `gdp`,
-`gdp_pc`, `x_share`, `el_pc`, `mar_rate`, `mig_rate` for 2023. For which variables is the mean far
-from the median?
+**1.1** Which provinces are outliers in the net migration rate `mig_rate` in 2023 by the IQR rule,
+below or above? And in 2024?
 
-```{r}
-
-```
-
-**1.2** Compute the skewness of `x_share` and `log(x_share)`, and of `el_pc` and `log(el_pc)` (copy
-the function `skew` from the lecture).
+*Check: 8 provinces in 2023, from Malatya (-87.8) to Gümüşhane (71.9); 1 province in 2024.*
 
 ```{r}
 
 ```
 
-**1.3** Plot the histograms of `x_share` and of its logarithm side by side. Label the axes. (Two
-plots in one chunk appear side by side when the first line of the chunk is `#| layout-ncol: 2`.)
+# Part 2: Provinces and regions
 
-```{r}
+**2.1** Compute the correlation between GDP per capita and the unemployment rate in 2023 twice
+(`cor()`): over the 81 provinces of `p23`, and over the 12 regions. For the regions, first add up
+`gdp` and `pop` of the provinces and compute GDP per capita from the sums.
 
-```
-
-**1.4** Which provinces are outliers in `mig_rate` by the IQR rule, on either side? Check whether
-the same provinces are outliers in 2022 and 2024. What does that suggest?
-
-```{r}
-
-```
-
-# Part 2: Relations and groups
-
-**2.1** Compute the Pearson and Spearman correlations between `gdp_pc` and `el_pc`, and between
-`gdp_pc` and `mar_rate`.
-
-```{r}
-
-```
-
-**2.2** Draw a scatter plot of `el_pc` (log scale) against `gdp_pc` (log scale), with the points
-colored by `region` (`scale_x_log10()`, `scale_y_log10()`).
-
-```{r}
-
-```
-
-**2.3** By region: number of provinces, median GDP per capita, median marriage rate and the regional
-unemployment rate in 2023. Draw a box plot of `mar_rate` by region, ordered by the median.
-
-```{r}
-
-```
-
-**2.4** Correlate the regional unemployment rate with GDP per capita twice: over the 81 provinces of
-`p23`, and over the 12 regions (aggregate GDP and population first). Which correlation would you
-report, and why?
+*Check: -0.42 over the provinces, -0.39 over the regions.*
 
 ```{r}
 
@@ -101,45 +59,30 @@ report, and why?
 
 # Part 3: A break in the mean
 
-**3.1** Read `data/tur_gdp-un-inf.csv` with `read_csv()`. Test whether the mean of real GDP growth
-(`gdp_gr`) is different before and after 2002, first with the Chow formula (`deviance()` of an `lm`
-fit is its residual sum of squares) and then with `anova()` of two `lm` fits (with and without a
-dummy `post`).
+**3.1** Read `data/tur_gdp-un-inf.csv` (`read_csv()`) and add the dummy `post` (1 from 2002 on, 0
+before). Is the mean different before and after 2002, for GDP growth (`gdp_gr`) and for unemployment
+(`un`)? For each of the two compare the regression on a constant with the regression on `post`, using
+`anova()` as in the lecture.
+
+*Check: F = 1.8 for growth (p = 0.19), F = 60.1 for unemployment.*
 
 ```{r}
 
 ```
 
-**3.2** Do the same for the unemployment rate (`un`). Compare the results for growth, unemployment
-and (from the lecture) inflation.
+# Part 4: A table in a report
+
+**4.1** Make a table from `p23` with one row per region: number of provinces, median GDP per capita,
+median marriage rate (`mar_rate`) and the unemployment rate. Round the medians and print the table
+with readable column names (`knitr::kable()`), as in the lecture.
+
+Then copy `midterm_report_r.qmd` to `my_report_r.qmd`. Replace its example table with your table (copy
+your code of Task 0 too), with the unit of the marriage rate (per 1,000) in the caption, and refer to
+it in the text with `@tbl-...`. Write one sentence about the table with a number computed inline
+(lecture, "Numbers in the text") and render the report to HTML.
+
+*Check: the marriage rate is 7.2 in Batı Anadolu and 5.4 in Ortadoğu Anadolu.*
 
 ```{r}
 
 ```
-
-# Part 4: Reporting
-
-**4.1** Print the regional table of 2.3 with `knitr::kable()` (rounded, readable column names), as
-in the lecture.
-
-```{r}
-
-```
-
-**4.2** Download `midterm_report_r.qmd` from the course page into your `econ152` folder. Render it to
-HTML and to Word in the terminal:
-
-```bash
-quarto render midterm_report_r.qmd --to html
-quarto render midterm_report_r.qmd --to docx
-```
-
-Then replace the example table and figure with the table of 4.1 and the scatter plot of 2.2, give
-both a caption and a label (`#| label: tbl-...` with `#| tbl-cap:`, `#| label: fig-...` with
-`#| fig-cap:`), and refer to them in the text with `@tbl-...` and `@fig-...`. Write one sentence with
-a number computed inline (lecture, "Numbers in the text"). Render again.
-
-# Final question
-
-The mean of inflation clearly changed around 2002, the mean of growth much less. Why is a test at a
-year you chose after looking at the plot weaker evidence than its p-value suggests?

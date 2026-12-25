@@ -7,12 +7,13 @@ execute:
   warning: false
 ---
 
-Put this file into your `econ152` folder and `evds_electricity_weekly.csv` into its `data`
-subfolder.
+Put this file into your `econ152` folder and `evds_electricity_weekly.csv` into its `data` subfolder
+(course page, weekly schedule). Write your code in the empty chunks and run them in order.
 
 ## Setup
 
-Run this chunk first.
+Run this chunk first. `new_names` gives the short names of the columns and `roll_mean_centered()` the
+centered moving average, as in the lecture.
 
 ```{r}
 #| label: setup
@@ -21,85 +22,91 @@ library(tidyr)
 library(readr)
 library(ggplot2)
 
+theme_set(theme_minimal())
+
 new_names <- c(date = "Tarih", yearweek = "YEARWEEK",
                production = "TP_ELEKTUKETIM_URT", nonrenewable = "TP_ELEKTUKETIM_URTYMZ",
                renewable = "TP_ELEKTUKETIM_URTYB", storage_out = "TP_ELEKTUKETIM_DEPODJ",
                storage_in = "TP_ELEKTUKETIM_DEPOSJ", imports = "TP_ELEKTUKETIM_ITH",
                exports = "TP_ELEKTUKETIM_IHR", consumption = "TP_ELEKTUKETIM_TKT1")
+
+roll_mean_centered <- function(x, k) {
+  n <- length(x)
+  out <- rep(NA_real_, n)
+  for (i in (k / 2 + 1):(n - k / 2 + 1)) out[i] <- mean(x[(i - k / 2):(i + k / 2 - 1)])
+  out
+}
 ```
 
-# Part 1: The weekly data
+## Task 0: Load the data
 
-**1.1** Read `data/evds_electricity_weekly.csv` with all columns as text
-(`col_types = cols(.default = "c")`), drop `UNIXTIME`, rename the columns with `new_names`
-(`rename(all_of(new_names))`), parse the date (`dd-mm-yyyy`) and turn all series into numbers in
-**GWh** (the file is in MWh).
+Run this code of the lecture. `el` has one row per week (Saturday to Friday, dated by the Friday), in
+**GWh**, with the number of its days; `daily` splits each week into its days.
+
+```r
+el <- read_csv("data/evds_electricity_weekly.csv", col_types = cols(.default = "c")) |>
+  select(-UNIXTIME) |>
+  rename(all_of(new_names)) |>
+  mutate(date = as.Date(date, format = "%d-%m-%Y"),
+         across(-c(date, yearweek), function(x) as.numeric(x) / 1000),   # MWh -> GWh
+         start = pmax(date - 6, as.Date("2016-01-01")),
+         end = pmin(date, as.Date("2026-12-06")),
+         days = as.integer(end - start) + 1L)
+daily <- el |>
+  select(start, days, consumption, imports, exports) |>
+  mutate(across(c(consumption, imports, exports), function(x) x / days)) |>
+  uncount(days, .id = "k") |>
+  mutate(day = start + k - 1) |>
+  select(day, consumption, imports, exports)
+```
+
+*Check: `daily` has 3,993 rows.*
 
 ```{r}
 
 ```
 
-**1.2** Weeks run from Saturday to Friday and are dated by the Friday; the data cover 1 January 2016 –
-6 December 2026. Add the first day, the last day and the number of days of each week (hint:
-`pmax()`, `pmin()`). Which weeks are not complete?
+# Part 1: The year
+
+**1.1** Compute consumption per day for each month of 2016-2025 (the mean of `consumption` in `daily`).
+Then average it over the ten years for each calendar month and draw a bar chart. Which month is the
+highest and which one the lowest?
+
+*Check: the highest value is 976 GWh per day, the lowest 785.*
 
 ```{r}
 
 ```
 
-**1.3** Check the identity production + imports − exports = consumption for every week. From
-February 2026 on there are also storage charge and discharge: does adding them (discharge − charge)
-make the gap smaller or larger? (Hint: `coalesce(storage_out, 0)` replaces `NA` by 0.)
+# Part 2: Unusual weeks
+
+**2.1** For the complete weeks of `el` (7 days), compute the ratio of consumption to its 52-week
+centered mean (`roll_mean_centered(consumption, 52)`). List the ten weeks with the lowest ratio. Look
+up two of them in a calendar: is there a public holiday in the week?
+
+*Check: 0.727 in the week ending on 29 May 2020, 0.734 in the week ending on 12 April 2024.*
 
 ```{r}
 
 ```
 
-# Part 2: Weeks to months
+# Part 3: Trade and the energy mix
 
-**2.1** Split each week into its days (`uncount()` as in the lecture), giving each day an equal share
-of the week. Check that every day from 1 January 2016 to 6 December 2026 appears exactly once and
-that the total consumption is unchanged.
+**3.1** Compute net imports (imports - exports) as a share of consumption in %, for each year
+2016-2025, from `daily`. In which years did Türkiye export more electricity than it imported?
 
-```{r}
-
-```
-
-**2.2** Monthly consumption per day (GWh per day). For each calendar month, compute the average over
-the complete years 2016–2025 and draw the profile. Which months are the highest and the lowest?
+*Check: 1.80 in 2016, 1.23 in 2023, -0.59 in 2025.*
 
 ```{r}
 
 ```
 
-# Part 3: Unusual weeks
+**3.2** Compute the share of renewables in production in %, `renewable / (renewable + nonrenewable)`,
+for the complete weeks from the one ending on 13 February 2026 on, and draw it as a line. Write one
+sentence: in which months is the share highest?
 
-**3.1** For the complete weeks, compute the ratio of consumption to its 52-week centered moving
-average (the function `roll_mean_centered()` of the lecture). List the ten weeks with the lowest
-ratio (dates of the Fridays). Many of them fall in the same weeks as public holidays; check two of
-them in a calendar.
-
-```{r}
-
-```
-
-# Part 4: Trade and the energy mix
-
-**4.1** Annual electricity imports and exports (by day, complete years 2016–2025), in TWh, and net
-imports as a share of consumption (%). Plot imports and exports as bars.
+*Check: the lowest value is 51.1 (13 February), the highest 78.8 (29 May).*
 
 ```{r}
 
 ```
-
-**4.2** Share of renewable production in total production, weekly, from the first **complete** week
-of the renewable series. Plot it. Why must the week ending on 6 February 2026 be left out?
-
-```{r}
-
-```
-
-# Final question
-
-In 2.1 you assumed that consumption is the same on every day of a week. Using what you saw in Part 3,
-say when this assumption is most wrong and which monthly values it affects most.
